@@ -1,0 +1,56 @@
+[English](../ui-ux.md) · **Español**
+
+# InnovaBirthday: UI/UX (v0.1)
+
+> Traducción de `ui-ux.md` v0.1. Si difieren, manda la versión en inglés.
+
+Deriva de [product-spec.md](product-spec.md) v0.7. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+## 1. Principios
+- **Primero lo simple:** pocas pantallas, pocas opciones, acciones evidentes. Herramienta interna para un equipo pequeño.
+- **Interfaz en español (es-MX).** Los términos salen de la columna en español de [glossary.md](../glossary.md).
+- **Pensada primero para escritorio**, usable en el teléfono (las listas pasan a tarjetas apiladas, sin desplazamiento horizontal en formularios).
+- **Hecha con componentes de Tailwind CSS + shadcn/ui**, sin diseño propio más allá de los colores y el logo de la marca, si los hay.
+- **Nunca perder trabajo por sorpresa:** confirmar las acciones destructivas; conservar los datos del formulario cuando falla la validación.
+- **Accesibilidad básica:** etiqueta en cada campo, foco visible, contraste suficiente, uso con teclado.
+
+## 2. Navegación
+Menú lateral (plegable en móvil) después del login:
+
+| Menú | Pantalla | Etapa |
+|---|---|---|
+| — | Iniciar sesión (`/login`) | 0 |
+| Cumpleaños | Hoy / Semana / Mes, vista previa y envío | 3 |
+| Clientes | Lista, alta y edición de clientes | 1 |
+| Empresas internas | Lista y formulario de empresas internas | 1 |
+| Empresas cliente | Lista y formulario de empresas cliente | 1 |
+| Plantillas | Plantillas por empresa interna, vista previa | 2 |
+| Feriados | Calendario de feriados | 6 |
+| Historial | Historial de envíos (solo lectura) | 4 |
+| Importar | Importación de hoja de cálculo | 5 |
+| Ajustes | Correo destinatario | 4 |
+
+Inicio después del login: **Cumpleaños** (cuando exista la Etapa 3; antes, Clientes).
+
+## 3. Patrones comunes
+| Patrón | Regla |
+|---|---|
+| Listas | Tabla con buscador y filtros arriba; paginación o "cargar más" cuando haga falta; acciones de la fila en un menú al final |
+| Formularios | Una columna; campos obligatorios marcados; validación con Zod en el servidor, mostrada junto a cada campo; botones Guardar / Cancelar abajo |
+| Eliminar / desactivar | Diálogo de confirmación que nombra el elemento; bloqueado con explicación cuando aplica [BR-12](business-rules.md#br-12-desactivación-de-empresas) |
+| Respuesta | Toast para éxito; mensaje en línea para errores que el usuario puede corregir |
+| Estado vacío | Texto corto más la acción principal (ej. "No hay clientes. Agregar cliente") |
+| Cargando | Skeletons en listas; botón deshabilitado con indicador al enviar |
+| Errores | Mensaje amable en español, sin detalle técnico; el detalle va a los logs del servidor |
+| Etiquetas de estado | Activo / Inactivo; Enviado / Fallido; Oficial / Empresa |
+
+## 4. Formatos
+| Elemento | Formato | Ejemplo |
+|---|---|---|
+| Fechas en la UI | `d 'de' MMMM` o `dd/MM/yyyy` (es-MX) | 9 de diciembre · 09/12/2026 |
+| Cumpleaños sin edad | solo día y mes | 9 de diciembre |
+| Horas | 24 h, hora de México | 08:00 |
+| Nombres | Como se capturaron; nunca se cambian automáticamente | — |
+
+## 5. Detalle de pantallas
+Cada spec de etapa describe sus pantallas: campos, filtros, estados (vacío, cargando, error) y acciones. Este documento se actualiza cuando una spec introduce un patrón nuevo.

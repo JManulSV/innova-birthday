@@ -1,0 +1,54 @@
+**English** · [Español](es/ui-ux.md)
+
+# InnovaBirthday: UI/UX (v0.1)
+
+Derived from [product-spec.md](product-spec.md) v0.7. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+## 1. Principles
+- **Simple first:** few screens, few options, obvious actions. Internal tool for a small team.
+- **Interface in Spanish (es-MX).** Terms come from the Spanish column of [glossary.md](glossary.md).
+- **Desktop first**, usable on a phone (lists become stacked cards, no horizontal scroll on forms).
+- **Built with Tailwind CSS + shadcn/ui** components, without custom design beyond the brand colors and logo, if any.
+- **Never lose work by surprise:** confirm destructive actions; keep form data when validation fails.
+- **Accessibility basics:** labels on every field, visible focus, sufficient contrast, keyboard-friendly.
+
+## 2. Navigation
+Side menu (collapsible on mobile) after login. Spanish labels as they appear in the interface:
+
+| Menu item | Screen | Stage |
+|---|---|---|
+| — | Iniciar sesión (`/login`) | 0 |
+| Cumpleaños | Today / Week / Month, preview and send | 3 |
+| Clientes | Client list, create, edit | 1 |
+| Empresas internas | Internal company list and form | 1 |
+| Empresas cliente | Client company list and form | 1 |
+| Plantillas | Templates per internal company, preview | 2 |
+| Feriados | Holiday calendar | 6 |
+| Historial | Send history (read-only) | 4 |
+| Importar | Spreadsheet import | 5 |
+| Ajustes | Recipient email | 4 |
+
+Home after login: **Cumpleaños** (once Stage 3 exists; before that, Clientes).
+
+## 3. Common patterns
+| Pattern | Rule |
+|---|---|
+| Lists | Table with search box and filters above it; pagination or "load more" when needed; row actions in a menu at the end of the row |
+| Forms | One column; required fields marked; validation with Zod on the server and shown next to each field; Save / Cancel buttons at the bottom |
+| Delete / deactivate | Confirmation dialog that names the item; blocked with an explanation when [BR-12](business-rules.md#br-12-company-deactivation) applies |
+| Feedback | Toast for success; inline message for errors the user can fix |
+| Empty state | Short text plus the main action (e.g. "No hay clientes. Agregar cliente") |
+| Loading | Skeletons in lists; disabled button with spinner on submit |
+| Errors | Friendly message in Spanish, with no technical detail; details go to the server logs |
+| Status badges | Active / Inactive; Sent / Failed; Official / Company |
+
+## 4. Formats
+| Item | Format | Example |
+|---|---|---|
+| Dates in the UI | `d 'de' MMMM` or `dd/MM/yyyy` (es-MX) | 9 de diciembre · 09/12/2026 |
+| Birthday without age | day and month only | 9 de diciembre |
+| Times | 24 h, Mexico time | 08:00 |
+| Names | As entered; never changed automatically | — |
+
+## 5. Screen detail
+Each stage spec describes its screens: fields, filters, states (empty, loading, error) and actions. This document is updated when a spec introduces a new pattern.

@@ -1,0 +1,80 @@
+[English](../business-rules.md) · **Español**
+
+# InnovaBirthday: Reglas de negocio (v0.1)
+
+> Traducción de `business-rules.md` v0.1. Si difieren, manda la versión en inglés.
+
+Deriva de [product-spec.md](product-spec.md) v0.7. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+
+Todas las fechas son cadenas `YYYY-MM-DD` en hora de México (America/Mexico_City). "Hoy" siempre significa hoy en México, nunca la fecha del servidor.
+
+## BR-01: Día hábil
+Un día hábil es un día de lunes a viernes cuya fecha no está en el calendario de feriados (de cualquier tipo).
+
+| Fecha | Día | ¿Feriado? | Día hábil |
+|---|---|---|---|
+| 2026-12-07 | Lun | No | Sí |
+| 2026-12-12 | Sáb | No | No |
+| 2026-12-25 | Vie | Sí | No |
+
+## BR-02: Feriados
+- Dos tipos: `official` (feriados oficiales de México, precargados cada año) y `company` (los agrega el administrador).
+- Ambos tipos cuentan igual para BR-01.
+- Como máximo un feriado por fecha.
+- La lista oficial se revisa cada año, incluidos casos especiales como el cambio de gobierno cada seis años (el próximo es el 1 de octubre de 2030).
+
+## BR-03: Cobertura diaria
+En un día hábil, la ejecución diaria cubre hoy más todos los días no hábiles consecutivos que le siguen, hasta el siguiente día hábil (sin incluirlo). En un día no hábil la ejecución diaria no envía nada.
+
+| Fecha de ejecución | Situación | Fechas cubiertas |
+|---|---|---|
+| Lun 2026-12-07 | Día normal | 12-07 |
+| Vie 2026-12-11 | Sigue fin de semana | 12-11, 12-12, 12-13 |
+| Sáb 2026-12-12 | No es día hábil | (nada) |
+| Mar (feriado el miércoles) | Sigue un feriado | Mar, Mié |
+| Jue (viernes feriado) | Feriado + fin de semana | Jue, Vie, Sáb, Dom |
+| Jue 2026-12-24 | Vie 12-25 feriado + fin de semana | 12-24, 12-25, 12-26, 12-27 |
+| Jue 2026-12-31 | Vie 2027-01-01 feriado + fin de semana | 2026-12-31, 2027-01-01, 2027-01-02, 2027-01-03 |
+
+## BR-04: Fecha objetivo del cumpleaños
+La fecha objetivo de un cumpleaños es la fecha cubierta en la que cae, **con el año de esa fecha**. En el último ejemplo de BR-03, un cliente nacido el 1990-01-02 tiene fecha objetivo `2027-01-02`, no `2026-01-02`.
+
+## BR-05: 29 de febrero
+Los clientes nacidos el 29 de febrero cumplen años el 28 de febrero en los años no bisiestos.
+
+| Año | Nacido el 02-29: cumpleaños |
+|---|---|
+| 2027 | 2027-02-28 |
+| 2028 | 2028-02-29 |
+
+## BR-06: Selección de plantilla
+Para un cliente, se usa la plantilla activa de su empresa interna cuya audiencia coincide con su género. Si no existe, la plantilla Universal activa de esa empresa. Si no hay ninguna, el resultado es el error controlado "sin plantilla".
+
+| Género del cliente | Plantillas activas de la empresa | Resultado |
+|---|---|---|
+| female | female, male | female |
+| male | universal | universal |
+| unspecified | female, male, universal | universal |
+| unspecified | female, male | sin plantilla |
+| female | (ninguna) | sin plantilla |
+
+## BR-07: Sin envíos dobles
+El cumpleaños de un cliente (cliente, fecha objetivo) se felicita como máximo una vez con un envío exitoso. La ejecución diaria omite los cumpleaños que ya tienen un envío exitoso, manual o diario. Un envío fallido no cuenta. Si se permite reenviar manualmente después de un envío exitoso es una pregunta abierta de la Etapa 3.
+
+## BR-08: Fallos parciales en el correo diario
+Si una imagen no se puede generar (por ejemplo, "sin plantilla"), el correo se envía igual con las demás imágenes y lista los fallos. Cada fallo queda registrado.
+
+## BR-09: Resumen mensual
+Se envía el día 1 de cada mes, sin importar el día de la semana (hábil o no). Cuenta los cumpleaños del mes desglosados por semana. No se envía si no hay cumpleaños. Como máximo un resumen mensual exitoso por mes.
+
+## BR-10: Resumen semanal
+Se envía cada lunes, sea hábil o no. Lista los cumpleaños de lunes a domingo de esa semana. No se envía si no hay cumpleaños. Como máximo un resumen semanal exitoso por semana. Si el lunes es día 1, se envían ambos resúmenes.
+
+## BR-11: Solo clientes activos
+Solo los clientes activos (no eliminados) entran en los resúmenes y las felicitaciones.
+
+## BR-12: Desactivación de empresas
+Una empresa interna o cliente con clientes activos no se puede eliminar ni desactivar hasta reasignar esos clientes.
+
+## BR-13: Borrado lógico
+Eliminar una empresa o un cliente es un borrado lógico (`active = false`). El historial conserva sus referencias.

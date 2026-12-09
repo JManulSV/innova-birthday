@@ -1,0 +1,107 @@
+[English](../architecture.md) · **Español**
+
+# InnovaBirthday: Arquitectura (v0.5)
+
+> Traducción de `architecture.md` v0.5. Si difieren, manda la versión en inglés.
+
+Deriva de [product-spec.md](product-spec.md) v0.7. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.5:** se separa en arquitectura y base de datos; se agregan el diagrama del sistema y la estructura de carpetas; nuevo riesgo sobre la hora del cron en el plan Hobby de Vercel.
+
+## 1. Stack y servicios
+| Capa | Elección | Nota |
+|---|---|---|
+| Frontend y API | Next.js (App Router, TypeScript) en Vercel | Server Actions y Route Handlers |
+| Base de datos y auth | Supabase (PostgreSQL + Auth + Storage) | RLS en todas las tablas |
+| Imágenes | `next/og` (Satori + Resvg) | Candidata; se confirma en la Etapa 2 |
+| Correo | Resend (plan gratuito) | Ver restricción en §6 |
+| Tareas programadas | Vercel Cron | Un solo cron diario que despacha las tareas |
+| Importación | `xlsx` (SheetJS) | Se confirma en la Etapa 5 |
+| UI | Tailwind CSS + shadcn/ui | Pantallas sencillas ([ui-ux.md](ui-ux.md)) |
+| Validación | Zod | Formularios, importación, variables de entorno |
+| Pruebas | Vitest | Lógica de negocio pura |
+
+## 2. Vista general del sistema
+```mermaid
+flowchart LR
+  U[Usuario interno] -->|navegador| N[Next.js en Vercel]
+  C[Vercel Cron 14:00 UTC] -->|CRON_SECRET| D["/api/cron/daily"]
+  D --> N
+  N -->|clave anon + sesión| S[(Supabase: Postgres, Auth, Storage)]
+  N -->|clave de servicio, solo servidor| S
+  N -->|PNG con next/og| I[Generación de imágenes]
+  N -->|SDK| R[Resend]
+  R -->|correo| E[Destinatario]
+  E -->|reenvía| K[Cliente]
+```
+
+## 3. Estructura de carpetas propuesta
+Se confirma en la spec de la Etapa 0.
+```
+src/
+  app/                    rutas (App Router); (auth)/login, (app)/... protegidas
+    api/cron/daily/       despachador del cron
+  components/             componentes de UI (shadcn/ui en components/ui)
+  lib/
+    domain/               lógica de negocio pura, sin I/O, con pruebas Vitest
+                          (fechas, días hábiles, cobertura, selección de plantilla)
+    db/                   clientes de Supabase (navegador, servidor, clave de servicio)
+    email/                envoltorio de Resend y armado de correos
+    images/               generación de la imagen de felicitación
+    env.ts                variables de entorno validadas con Zod
+supabase/
+  migrations/             SQL versionado
+  seed.sql                solo datos falsos
+```
+
+## 4. Reglas transversales
+- **Zona horaria:** America/Mexico_City (UTC-6 fijo, sin horario de verano). Los crons de Vercel corren en UTC: 8:00 México = 14:00 UTC. Las fechas de negocio son cadenas `YYYY-MM-DD` en hora de México para evitar errores de desfase.
+- **Hora de envío:** fija en 8:00, definida en `vercel.json`; no se configura desde la pantalla de ajustes en el MVP.
+- **Lógica del dominio:** días hábiles, cobertura, 29 de febrero y selección de plantilla siguen [business-rules.md](business-rules.md) y viven en `src/lib/domain/` con pruebas unitarias.
+- **Seguridad:** variables de entorno validadas al arranque; clave de servicio solo en archivos de servidor; sin registro público en Supabase Auth; middleware que protege todas las rutas salvo `/login`; RLS en todas las tablas ([database.md](database.md#seguridad-a-nivel-de-fila-rls)).
+- **Pruebas:** unitarias con Vitest en fechas, días hábiles, cobertura, selección de plantilla y, en su etapa, validación de la importación.
+
+## 5. Automatización: un cron diario que despacha
+Un solo cron `0 14 * * *` llama a `/api/cron/daily` (protegida con `CRON_SECRET`). La ruta decide qué ejecutar según la fecha de hoy en México:
+
+| Condición | Tarea |
+|---|---|
+| Hoy es día 1 | Resumen mensual ([BR-09](business-rules.md#br-09-resumen-mensual)) |
+| Hoy es lunes | Resumen semanal ([BR-10](business-rules.md#br-10-resumen-semanal)) |
+| Hoy es día hábil | Felicitación diaria ([BR-03](business-rules.md#br-03-cobertura-diaria)) |
+
+Si coinciden varias condiciones (por ejemplo, lunes 1), se envían todos los correos correspondientes. Un solo cron evita depender de cuántos crons permite cada plan de Vercel.
+
+### Flujo de la felicitación diaria
+```
+hoy = fecha en México
+si no isBusinessDay(hoy): terminar
+cubiertas = coveredDates(hoy)                      -- BR-03
+cumpleaños = clientes activos cuyo cumpleaños cae en una fecha cubierta (BR-05, BR-11)
+pendientes = cumpleaños sin envío exitoso para (client_id, target_date)   -- BR-04, BR-07
+generar cada imagen, enviar UN correo con todas, registrar una fila por cliente  -- BR-08
+```
+- Idempotencia: el índice único en `(client_id, target_date)` y la consulta previa evitan duplicados si Vercel reintenta o si ya hubo un envío manual.
+- Si falla un día completo, no hay recuperación automática en el MVP: queda en el historial y se envía manualmente (por confirmar en la Etapa 6).
+
+## 6. Restricción conocida: Resend sin dominio propio
+Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede enviar al correo con el que se registró la cuenta. Funciona en el MVP si la cuenta se crea con el correo del destinatario. Verificar este comportamiento y los límites del plan gratuito en la documentación vigente antes de la Etapa 3.
+
+## 7. Decisiones preliminares por etapa (se confirman en cada spec)
+- **Etapa 2:** `next/og` genera el PNG bajo demanda (fondo desde Storage + nombre encima); las fuentes se cargan como archivos .ttf; Satori soporta un subconjunto de CSS, suficiente para fondo más texto. Validar una plantilla real al inicio de la etapa.
+- **Etapa 3:** envío con el SDK de Resend, imagen adjunta; el aviso de "ya enviado" consulta `email_log` por `(client_id, target_date)`.
+- **Etapa 4:** correos de resumen como tabla HTML sencilla con enlace al sistema.
+- **Etapa 5:** mapeo de columnas, validación fila por fila con Zod, vista previa antes de confirmar.
+- **Etapa 6:** un correo por ejecución con todas las imágenes adjuntas; verificar el límite de tamaño total de adjuntos de Resend y decidir qué hacer un día con muchos cumpleaños. Pantalla de feriados con alta y baja, precargada con los feriados oficiales de México del año.
+- El plan Hobby de Vercel limita la frecuencia de los crons y sus términos son de uso no comercial: revisar si la empresa necesita el plan Pro.
+
+## 8. Riesgos
+| Riesgo | Mitigación |
+|---|---|
+| Resend sin dominio solo envía al dueño de la cuenta | Crear la cuenta con el correo del destinatario; dominio propio después |
+| Satori no reproduce exactamente un diseño de Canva | Plantillas como fondo PNG más texto; validar una real al empezar la Etapa 2 |
+| Cron de Vercel con retrasos o fallos un día | Idempotencia, historial visible y envío manual como respaldo |
+| En el plan Hobby el cron puede ejecutarse en cualquier minuto de esa hora (8:00–8:59 México) | Aceptable para felicitaciones; avisar al destinatario; verificar la documentación vigente de Vercel; plan Pro si la hora exacta importa |
+| Un día con muchas felicitaciones supera el tamaño de adjuntos | Verificar el límite; dividir en más de un correo si hace falta |
+| Feriados mal cargados provocan envíos tarde o de más | Calendario editable, precargado y revisado cada año |
+| Datos personales de clientes | RLS, claves solo en servidor, sin registro público |

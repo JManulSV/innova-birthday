@@ -1,0 +1,177 @@
+[English](../database.md) · **Español**
+
+# InnovaBirthday: Base de datos (v0.5)
+
+> Traducción de `database.md` v0.5. Si difieren, manda la versión en inglés.
+
+Deriva de [product-spec.md](product-spec.md) v0.7. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.5:** `target_date` es la fecha cubierta con su propio año (antes decía "en el año en curso"); el índice de `clients` usa una sintaxis de expresión válida; la unicidad de plantillas aplica solo a las activas; preguntas abiertas sobre reenvíos manuales y fechas de nacimiento sin año.
+
+## Diagrama de entidades
+```mermaid
+erDiagram
+  internal_companies ||--o{ clients : "has"
+  client_companies |o--o{ clients : "groups"
+  internal_companies ||--o{ templates : "owns"
+  clients ||--o{ email_log : "greeted in"
+  internal_companies {
+    uuid id PK
+    text name
+    boolean active
+  }
+  client_companies {
+    uuid id PK
+    text name
+    text notes
+    boolean active
+  }
+  clients {
+    uuid id PK
+    text full_name
+    date birth_date
+    gender gender
+    uuid internal_company_id FK
+    uuid client_company_id FK
+    boolean active
+  }
+  templates {
+    uuid id PK
+    uuid internal_company_id FK
+    audience audience
+    text background_path
+    jsonb config
+    boolean active
+  }
+  holidays {
+    date date PK
+    text name
+    holiday_kind kind
+  }
+  email_log {
+    uuid id PK
+    email_type type
+    uuid client_id FK
+    date target_date
+    date period_start
+    send_status status
+  }
+  settings {
+    int id PK
+    text notify_email
+  }
+```
+
+## Esquema
+```sql
+create type gender as enum ('female','male','unspecified');
+create type audience as enum ('female','male','universal');
+create type email_type as enum ('manual','daily','weekly','monthly');
+create type send_status as enum ('sent','failed');
+create type holiday_kind as enum ('official','company');
+
+create table internal_companies (          -- empresas propias
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table client_companies (            -- empresas de los clientes
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  notes text,
+  active boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create table clients (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null,
+  email text,
+  phone text,
+  birth_date date not null,                -- ver pregunta abierta sobre filas sin año
+  gender gender not null default 'unspecified',
+  internal_company_id uuid not null references internal_companies(id),
+  client_company_id uuid references client_companies(id),   -- opcional
+  notes text,
+  active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create index clients_birthday_idx
+  on clients ((extract(month from birth_date)), (extract(day from birth_date)));
+
+create table templates (                   -- detalle de config en la Etapa 2
+  id uuid primary key default gen_random_uuid(),
+  internal_company_id uuid not null references internal_companies(id),
+  name text not null,
+  audience audience not null,
+  background_path text not null,           -- ruta en Supabase Storage
+  width int not null default 1080,
+  height int not null default 1080,
+  config jsonb not null,
+  active boolean not null default true
+);
+create unique index templates_active_uniq
+  on templates (internal_company_id, audience) where active;
+
+create table holidays (                    -- calendario de feriados (editable)
+  date date primary key,
+  name text not null,
+  kind holiday_kind not null default 'company',
+  created_at timestamptz not null default now()
+);
+
+create table email_log (
+  id uuid primary key default gen_random_uuid(),
+  type email_type not null,
+  client_id uuid references clients(id),   -- manual y daily
+  target_date date,                        -- manual y daily: fecha de cumpleaños cubierta, con su propio año (BR-04)
+  period_start date,                       -- weekly (lunes) y monthly (día 1)
+  recipient text not null,
+  status send_status not null,
+  provider_id text,                        -- id del mensaje en Resend
+  error text,
+  sent_at timestamptz not null default now()
+);
+
+create table settings (                    -- una sola fila
+  id int primary key default 1 check (id = 1),
+  notify_email text not null,
+  updated_at timestamptz not null default now()
+);
+```
+
+## Idempotencia
+```sql
+create unique index email_log_summary_uniq
+  on email_log (type, period_start) where type in ('weekly','monthly') and status = 'sent';
+create unique index email_log_daily_uniq
+  on email_log (client_id, target_date) where type = 'daily' and status = 'sent';
+```
+- La ejecución diaria también revisa, antes de enviar, si ya hay un envío `manual` exitoso ([BR-07](business-rules.md#br-07-sin-envíos-dobles)).
+- **Abierta (Etapa 3):** si no se permiten reenvíos manuales, el segundo índice pasa a ser `where type in ('manual','daily') and status = 'sent'`.
+- Aunque el correo diario es uno por ejecución, `email_log` tiene una fila por cliente cubierto, para evitar duplicados y mostrar el historial por cliente.
+
+## Reglas
+- Un cliente tiene una empresa interna (obligatoria) y, opcionalmente, una empresa cliente.
+- Las plantillas pertenecen a la empresa interna, no a la empresa cliente.
+- Día hábil = lunes a viernes cuya fecha no está en `holidays`, de cualquier tipo ([BR-01](business-rules.md#br-01-día-hábil)).
+- Una empresa con clientes activos no se puede eliminar ni desactivar sin reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)).
+- `updated_at` se mantiene con un trigger.
+
+## Seguridad a nivel de fila (RLS)
+- RLS activado en todas las tablas.
+- Los usuarios autenticados pueden leer y escribir todas las tablas (sin roles en el MVP); `email_log` es de solo lectura para ellos.
+- Los usuarios anónimos no tienen acceso.
+- Las tareas programadas y el envío de correos usan la clave de servicio, solo en código de servidor.
+
+## Migraciones y datos de prueba
+- El esquema cambia solo con migraciones en `supabase/migrations/` (Supabase CLI), nunca a mano en producción.
+- Toda spec que cambie el esquema actualiza este documento (y su versión en inglés) en el mismo cambio.
+- `supabase/seed.sql` solo contiene datos falsos, nunca datos reales de clientes. Los feriados oficiales se cargan por migración o seed cada año.
+
+## Preguntas abiertas
+- **Etapa 3:** reenvíos manuales (ver Idempotencia).
+- **Etapa 5:** si el Excel trae filas sin año de nacimiento, o `birth_date` guarda un año de relleno, o el esquema cambia a `birth_month` + `birth_day` + `birth_year` opcional.
