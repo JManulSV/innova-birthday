@@ -1,0 +1,104 @@
+**English** · [Español](es/product-spec.md)
+
+# InnovaBirthday: Product spec (v0.7)
+
+> Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.7:** translated to English (canonical) with a Spanish copy; glossary moved to [glossary.md](glossary.md); detailed rules moved to [business-rules.md](business-rules.md); email details moved to [emails.md](emails.md); build order moved to [roadmap.md](roadmap.md); new open questions on manual resends and on birth dates without a year.
+
+**Changes v0.6:** monthly and weekly summaries confirmed as separate emails; holidays (official plus company-specific); a single daily email with all greetings; send time 8:00 Mexico time.
+
+## 1. Context and problem
+Today the flow is manual: look up dates in Excel → duplicate a Canva template and change the data → send it by email or WhatsApp. It takes time, depends on one person, and a birthday can be forgotten.
+
+## 2. Goal
+An internal system that centralizes clients and birthdays, generates the greeting image automatically and sends it on the same day to a designated person, who forwards it to the client. Periodic summaries help anticipate the workload.
+
+## 3. Glossary
+See [glossary.md](glossary.md) (Spanish ↔ English ↔ code identifiers).
+
+Example: Client 1 → Internal company A; Client 2 → Internal company B. Client 1 and Client 3 can share the same client company.
+
+## 4. MVP scope
+- Login (internal access)
+- Management of internal companies, client companies and clients (create, view, edit, delete)
+- Image templates per internal company (Female / Male / Universal)
+- Greeting image generation with libraries
+- Manual sending of the greeting from the system
+- Automatic sending: monthly summary, weekly summary and daily greeting (covering weekends and holidays), always to a single recipient
+- Holiday calendar
+- Simple spreadsheet import
+- Simple screens
+
+**Out of the MVP:** direct, automatic sending to the client (email and WhatsApp), visual template editor, advanced roles and permissions, reports, custom email domain.
+
+## 5. Stages
+Status: **Defined** = enough to write its spec(s). **Partially defined** = has decisions but open questions remain. **To be detailed** = needs its own clarification session. Build order and the spec(s) of each stage are in [roadmap.md](roadmap.md).
+
+### Stage 0: Foundation and access (Defined)
+Next.js project, Supabase and deployment on Vercel. Login with email and password, protected routes, no public sign-up.
+
+### Stage 1: Catalogs and clients (Defined)
+CRUD for internal companies, client companies and clients.
+- Client fields: name, email, phone, birth date, gender (female / male / unspecified), internal company (required, exactly one), client company (optional), notes, active.
+- List with search and filters by internal company, client company and birth month.
+- Soft delete; a company with associated clients cannot be deleted or deactivated until they are reassigned ([BR-12](business-rules.md#br-12-company-deactivation)).
+- Email and date validation.
+
+### Stage 2: Templates and greeting images (To be detailed)
+Templates per internal company with audience Female / Male / Universal (e.g. Internal company A: Female and Male; Internal company B: Universal). Image generated with the client's name over the selected template. Selection rule: [BR-06](business-rules.md#br-06-template-selection).
+*To detail:* background designs and size, fonts, how the text is configured, long names, preview.
+
+### Stage 3: Manual sending (Partially defined)
+"Cumpleaños" screen (Today / Week / Month) with an image preview and a send button. The email goes to the recipient with the image attached; the send is logged and the user is warned if that birthday was already sent. Email: [emails.md](emails.md#e1-manual-greeting).
+*To detail:* email content, exact screen, resend handling.
+
+### Stage 4: Monthly and weekly summaries, history and settings (Partially defined)
+Two separate emails, both at 8:00 Mexico time ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-monthly-summary)):
+- **Monthly summary:** on day 1 of each month, how many clients have a birthday in the month, broken down by week.
+- **Weekly summary:** every Monday, the birthdays of that week (Monday to Sunday).
+- Not duplicated and not sent when there are no birthdays. Sent even on holidays or weekends, because they are informational.
+- Send history (read-only) and settings screen (recipient email).
+*To detail:* content and format of each email (e.g. whether the breakdown also includes internal company).
+
+### Stage 5: Spreadsheet import (To be detailed)
+Upload .xlsx/.csv with column mapping, preview, duplicate handling and final summary.
+*To detail:* format and columns of the real Excel file, how companies (internal and client) are resolved from the file, duplicate rules, rows without a birth year.
+
+### Stage 6: Automatic daily greeting and holiday calendar (Partially defined)
+The system generates and sends the greeting on the birthday itself.
+- Runs every day at 8:00 Mexico time and **only sends on business days** ([BR-01](business-rules.md#br-01-business-day)).
+- Each business day covers that day's birthdays **plus those of the non-business days that follow**, up to the next business day ([BR-03](business-rules.md#br-03-daily-coverage)).
+- **One email per run** with all of the day's greetings (images attached). No email when there is nothing to cover ([emails.md](emails.md#e2-daily-greeting)).
+- A missing template or an error is logged and flagged in the email.
+- A birthday is never sent twice, including manual sends ([BR-07](business-rules.md#br-07-no-double-send)).
+- **Holiday calendar** editable from a screen, with two kinds: official Mexican holidays (preloaded) and company holidays (added by the administrator) ([BR-02](business-rules.md#br-02-holidays)).
+- February 29 birthdays are treated as February 28 in non-leap years ([BR-05](business-rules.md#br-05-february-29)).
+
+*To detail:* daily email content (how each client is presented when there are several), what to do if the process fails for a whole day (recovery), holiday screen. If one email per client is preferred in the future, it is a change to this stage.
+
+### Post-MVP
+Direct sending to the client (email and WhatsApp), custom email domain, one email per client if preferred.
+
+## 6. Decisions taken
+- Two separate entities: internal companies and client companies. No sub-companies.
+- A client belongs to exactly one internal company (required); the client company is optional.
+- The client's internal company determines the template.
+- Three levels of automatic sending: monthly summary (day 1), weekly summary (Monday) and daily greeting on the birthday itself.
+- The monthly summary (with weekly breakdown) and the weekly summary are separate emails.
+- The daily greeting is sent only on business days and covers the weekends and holidays that follow.
+- Business day = Monday to Friday that is not a holiday.
+- Holidays: official Mexican ones plus company-specific days.
+- A single daily email with all of the day's greetings.
+- Send time of all automatic emails: 8:00 Mexico time.
+- Email with Resend on the free plan, no custom domain for now; everything goes to a single internal recipient who forwards.
+- Excel columns and image details are defined in their stages.
+
+## 7. Open questions (by stage)
+- **Stage 2:** Are background designs ready (without the name), and at what size? Which font is used today in Canva?
+- **Stage 3:** Does a manual send always go to the forwarding recipient, or sometimes directly to the client? (the recipient is assumed)
+- **Stage 3:** Can a birthday be resent manually after it was sent (manual or daily)? This decides whether the no-double-send index also covers `manual` sends ([database.md](database.md#idempotency)).
+- **Stage 5:** Which columns does the Excel file have today?
+- **Stage 5:** What happens to rows whose birth date has no year? `birth_date` is currently required ([database.md](database.md)).
+- **Stage 6:** What to do if the process fails for a whole day? (today: history and manual send)
+- **Cross-cutting:** Roughly how many clients and internal users will there be? (needed before choosing the Vercel and Resend plans)

@@ -1,0 +1,56 @@
+**English** · [Español](es/roadmap.md)
+
+# InnovaBirthday: Roadmap (v0.1)
+
+Derived from [product-spec.md](product-spec.md) v0.7. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+## Dependencies
+```mermaid
+flowchart LR
+  S0[0 Foundation and access] --> S1[1 Catalogs and clients]
+  S1 --> S2[2 Templates and images]
+  S2 --> S3[3 Manual sending]
+  S1 --> S4[4 Summaries, history, settings]
+  S3 --> S4
+  S3 --> S6[6 Daily greeting and holidays]
+  S2 --> S6
+  S1 --> S5[5 Spreadsheet import]
+```
+Stage 4 depends on Stage 3 for the email sending and the history it reuses.
+
+## Stages
+| Order | Stage | Product status | Planned spec(s) | Spec status | Blocked by |
+|---|---|---|---|---|---|
+| 1 | 0. Foundation and access | Defined | `01-base-and-auth` | Not started | — |
+| 2 | 1. Catalogs and clients | Defined | `02-companies`, `03-clients` | Not started | Stage 0 |
+| 3 | 2. Templates and images | To be detailed | `04-templates-and-images` | Not started | Stage 2 open questions (designs, font) |
+| 4 | 3. Manual sending | Partially defined | `05-manual-send` | Not started | Resend account; resend policy |
+| 5 | 4. Summaries, history, settings | Partially defined | `06-summaries-history-settings` | Not started | Email format |
+| 6 | 6. Daily greeting and holidays | Partially defined | `07-holidays`, `08-daily-greeting` | Not started | Recovery policy |
+| 7 | 5. Spreadsheet import | To be detailed | `09-import` | Not started | Real Excel file |
+
+**Order note:** import goes last because it needs the real Excel file. If loading the existing clients is urgent, it can move right after Stage 1; nothing else depends on it.
+
+Spec status values follow the skills: `Draft`, `In review`, `Approved`, `Implemented`, `Obsolete`.
+
+## Milestones
+| Milestone | Done when |
+|---|---|
+| M1: Internal access | Stage 0 in production: login works and every route except `/login` is protected |
+| M2: Clients centralized | Stage 1 in production (and Stage 5 if moved earlier): clients loaded in the system instead of Excel |
+| M3: Greeting from the system | Stages 2 and 3 in production: an image is generated and emailed with one click |
+| M4: Planning ahead | Stage 4 in production: summaries arrive on Mondays and on day 1 |
+| M5: Fully automatic | Stage 6 in production: greetings arrive every business day without intervention |
+| M6: MVP complete | Every stage, including import, in production |
+
+A stage is done when every acceptance criterion of its specs has been checked in production and the specs are `Implemented`.
+
+## Before starting
+- Answer the cross-cutting question on number of clients and users (affects Vercel and Resend plans).
+- Create the Resend account with the recipient's email (before Stage 3).
+- Get the background designs and font (before Stage 2) and a sample of the real Excel file (before Stage 5).
+
+## Post-MVP
+- Direct sending to the client (email and WhatsApp).
+- Custom email domain.
+- One email per client instead of one daily email, if preferred.

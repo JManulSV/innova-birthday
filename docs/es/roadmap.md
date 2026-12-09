@@ -1,0 +1,58 @@
+[English](../roadmap.md) · **Español**
+
+# InnovaBirthday: Roadmap (v0.1)
+
+> Traducción de `roadmap.md` v0.1. Si difieren, manda la versión en inglés.
+
+Deriva de [product-spec.md](product-spec.md) v0.7. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+## Dependencias
+```mermaid
+flowchart LR
+  S0[0 Base y acceso] --> S1[1 Catálogos y clientes]
+  S1 --> S2[2 Plantillas e imágenes]
+  S2 --> S3[3 Envío manual]
+  S1 --> S4[4 Resúmenes, historial, ajustes]
+  S3 --> S4
+  S3 --> S6[6 Felicitación diaria y feriados]
+  S2 --> S6
+  S1 --> S5[5 Importación de hoja de cálculo]
+```
+La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reutiliza.
+
+## Etapas
+| Orden | Etapa | Estado de producto | Spec(s) previstas | Estado de la spec | Bloqueada por |
+|---|---|---|---|---|---|
+| 1 | 0. Base y acceso | Definida | `01-base-and-auth` | Sin empezar | — |
+| 2 | 1. Catálogos y clientes | Definida | `02-companies`, `03-clients` | Sin empezar | Etapa 0 |
+| 3 | 2. Plantillas e imágenes | Por detallar | `04-templates-and-images` | Sin empezar | Preguntas abiertas de la Etapa 2 (diseños, fuente) |
+| 4 | 3. Envío manual | Parcialmente definida | `05-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
+| 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `06-summaries-history-settings` | Sin empezar | Formato de los correos |
+| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `07-holidays`, `08-daily-greeting` | Sin empezar | Política de recuperación |
+| 7 | 5. Importación de hoja de cálculo | Por detallar | `09-import` | Sin empezar | Excel real |
+
+**Nota sobre el orden:** la importación va al final porque necesita el Excel real. Si cargar los clientes existentes es urgente, puede pasar justo después de la Etapa 1; nada más depende de ella.
+
+Los estados de las specs siguen los de las skills: `Draft`, `In review`, `Approved`, `Implemented`, `Obsolete`.
+
+## Hitos
+| Hito | Se cumple cuando |
+|---|---|
+| M1: Acceso interno | Etapa 0 en producción: el login funciona y todas las rutas salvo `/login` están protegidas |
+| M2: Clientes centralizados | Etapa 1 en producción (y Etapa 5 si se adelanta): los clientes están en el sistema en lugar del Excel |
+| M3: Felicitación desde el sistema | Etapas 2 y 3 en producción: la imagen se genera y se envía por correo con un clic |
+| M4: Planeación anticipada | Etapa 4 en producción: los resúmenes llegan los lunes y el día 1 |
+| M5: Totalmente automático | Etapa 6 en producción: las felicitaciones llegan cada día hábil sin intervención |
+| M6: MVP completo | Todas las etapas, incluida la importación, en producción |
+
+Una etapa está terminada cuando todos los criterios de aceptación de sus specs se verificaron en producción y las specs están en `Implemented`.
+
+## Antes de empezar
+- Responder la pregunta transversal sobre número de clientes y usuarios (afecta los planes de Vercel y Resend).
+- Crear la cuenta de Resend con el correo del destinatario (antes de la Etapa 3).
+- Conseguir los diseños de fondo y la fuente (antes de la Etapa 2) y una muestra del Excel real (antes de la Etapa 5).
+
+## Post-MVP
+- Envío directo al cliente (correo y WhatsApp).
+- Dominio propio de correo.
+- Un correo por cliente en lugar de un correo diario, si se prefiere.

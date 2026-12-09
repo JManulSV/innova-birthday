@@ -1,0 +1,106 @@
+[English](../product-spec.md) · **Español**
+
+# InnovaBirthday: Spec del producto (v0.7)
+
+> Traducción de `product-spec.md` v0.7. Si difieren, manda la versión en inglés.
+
+> Método: desarrollo guiado por specs (ver [process.md](process.md)). Este documento define el alcance global y las etapas. Cada etapa se construye con una o más specs numeradas en `specs/`. Todo cambio de alcance se refleja primero aquí.
+
+**Cambios v0.7:** se pasa al inglés (versión principal) con copia en español; el glosario pasa a [glossary.md](../glossary.md); las reglas detalladas pasan a [business-rules.md](business-rules.md); el detalle de los correos pasa a [emails.md](emails.md); el orden de construcción pasa a [roadmap.md](roadmap.md); nuevas preguntas abiertas sobre reenvíos manuales y fechas de nacimiento sin año.
+
+**Cambios v0.6:** se confirman los resúmenes mensual y semanal como correos separados; los feriados (oficiales más propios de la empresa); un correo diario único con todas las felicitaciones; hora de envío 8:00, hora de México.
+
+## 1. Contexto y problema
+Hoy el flujo es manual: buscar fechas en Excel → duplicar plantilla en Canva cambiando datos → enviar por correo o WhatsApp. Consume tiempo, depende de una persona y se puede olvidar un cumpleaños.
+
+## 2. Objetivo
+Sistema interno que centraliza clientes y cumpleaños, genera la imagen de felicitación automáticamente y la envía el mismo día a una persona designada, quien la reenvía al cliente. Los resúmenes periódicos ayudan a anticipar la carga.
+
+## 3. Glosario
+Ver [glossary.md](../glossary.md) (español ↔ inglés ↔ identificadores de código).
+
+Ejemplo: Cliente 1 → Empresa interna A; Cliente 2 → Empresa interna B. Cliente 1 y Cliente 3 pueden compartir la misma empresa cliente.
+
+## 4. Alcance del MVP
+- Login (acceso interno)
+- Gestión de empresas internas, empresas cliente y clientes (agregar, ver, modificar, eliminar)
+- Plantillas de imagen por empresa interna (Mujer / Hombre / Universal)
+- Generación de imágenes de felicitación con librerías
+- Envío manual de la felicitación desde el sistema
+- Envío automático: resumen mensual, resumen semanal y felicitación diaria (con cobertura de fines de semana y feriados), siempre a un único destinatario
+- Calendario de feriados
+- Importación de hoja de cálculo sencilla
+- Pantallas sencillas
+
+**Fuera del MVP:** envío directo y automático al cliente (correo y WhatsApp), editor visual de plantillas, roles y permisos avanzados, reportes, dominio propio de correo.
+
+## 5. Etapas
+Estado: **Definida** = suficiente para escribir su(s) spec(s). **Parcialmente definida** = hay decisiones pero quedan preguntas abiertas. **Por detallar** = requiere su propia sesión de aclaración. El orden de construcción y las specs de cada etapa están en [roadmap.md](roadmap.md).
+
+### Etapa 0: Base y acceso (Definida)
+Proyecto Next.js, Supabase y despliegue en Vercel. Login con correo y contraseña, rutas protegidas, sin registro público.
+
+### Etapa 1: Catálogos y clientes (Definida)
+CRUD de empresas internas, empresas cliente y clientes.
+- Campos del cliente: nombre, correo, teléfono, fecha de cumpleaños, género (mujer / hombre / no especificado), empresa interna (obligatoria, una sola), empresa cliente (opcional), notas, activo.
+- Lista con búsqueda y filtros por empresa interna, empresa cliente y mes de cumpleaños.
+- Borrado lógico; una empresa con clientes asociados no se puede eliminar ni desactivar sin reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)).
+- Validación de correo y fecha.
+
+### Etapa 2: Plantillas e imágenes de felicitación (Por detallar)
+Plantillas por empresa interna con audiencia Mujer / Hombre / Universal (ej. Empresa interna A: Mujer y Hombre; Empresa interna B: Universal). Generación de la imagen con el nombre del cliente sobre la plantilla elegida. Regla de selección: [BR-06](business-rules.md#br-06-selección-de-plantilla).
+*A detallar:* diseños de fondo y tamaño, tipografías, cómo se configura el texto, nombres largos, vista previa.
+
+### Etapa 3: Envío manual (Parcialmente definida)
+Pantalla "Cumpleaños" (Hoy / Semana / Mes) con vista previa de la imagen y botón de envío. El correo va al destinatario con la imagen adjunta; el envío queda registrado y se avisa si ya se envió ese cumpleaños. Correo: [emails.md](emails.md#e1-felicitación-manual).
+*A detallar:* contenido del correo, pantalla exacta, manejo de reenvíos.
+
+### Etapa 4: Resúmenes mensual y semanal, historial y ajustes (Parcialmente definida)
+Dos correos separados, ambos a las 8:00, hora de México ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-resumen-mensual)):
+- **Resumen mensual:** el día 1 de cada mes, con cuántos clientes cumplen años en el mes, desglosado por semana.
+- **Resumen semanal:** cada lunes, con los cumpleaños de esa semana (lunes a domingo).
+- No se duplican y no se envían si no hay cumpleaños. Se envían aunque el día sea feriado o fin de semana, porque son informativos.
+- Historial de envíos (solo lectura) y pantalla de ajustes (correo destinatario).
+*A detallar:* contenido y formato de cada correo (por ejemplo, si el desglose incluye también empresa interna).
+
+### Etapa 5: Importación de hoja de cálculo (Por detallar)
+Carga de .xlsx/.csv con mapeo de columnas, vista previa, manejo de duplicados y resumen final.
+*A detallar:* formato y columnas del Excel real, cómo se resuelven las empresas (internas y cliente) desde el archivo, reglas de duplicados, filas sin año de nacimiento.
+
+### Etapa 6: Felicitación diaria automática y calendario de feriados (Parcialmente definida)
+El sistema genera y envía la felicitación el mismo día del cumpleaños.
+- Corre cada día a las 8:00, hora de México, y **solo envía en día hábil** ([BR-01](business-rules.md#br-01-día-hábil)).
+- Cada día hábil cubre los cumpleaños de ese día **más los de los días no hábiles que le siguen**, hasta el próximo día hábil ([BR-03](business-rules.md#br-03-cobertura-diaria)).
+- **Un solo correo por ejecución** con todas las felicitaciones del día (imágenes adjuntas). Si no hay nada que cubrir, no se envía correo ([emails.md](emails.md#e2-felicitación-diaria)).
+- Si falta plantilla o hay un error, queda en el historial y el correo lo indica.
+- Un cumpleaños nunca se envía dos veces, incluidos los envíos manuales ([BR-07](business-rules.md#br-07-sin-envíos-dobles)).
+- **Calendario de feriados** editable desde una pantalla, con dos tipos: oficiales de México (precargados) y propios de la empresa (los agrega el administrador) ([BR-02](business-rules.md#br-02-feriados)).
+- Los cumpleaños del 29 de febrero se tratan como 28 de febrero en años no bisiestos ([BR-05](business-rules.md#br-05-29-de-febrero)).
+
+*A detallar:* contenido del correo diario (cómo se presenta cada cliente cuando hay varios), qué hacer si falla el proceso un día completo (recuperación), pantalla de feriados. Si en el futuro se prefiere un correo por cliente, es un cambio de esta etapa.
+
+### Post-MVP
+Envío directo al cliente (correo y WhatsApp), dominio propio de correo, un correo por cliente si se prefiere.
+
+## 6. Decisiones tomadas
+- Dos entidades separadas: empresas internas y empresas cliente. No hay sub-empresas.
+- Un cliente pertenece a una sola empresa interna (obligatoria); la empresa cliente es opcional.
+- La empresa interna del cliente determina la plantilla.
+- Envío automático en tres niveles: resumen mensual (día 1), resumen semanal (lunes) y felicitación diaria el mismo día del cumpleaños.
+- El resumen mensual (con desglose por semana) y el semanal son correos separados.
+- La felicitación diaria se envía solo en días hábiles y cubre los fines de semana y feriados que le siguen.
+- Día hábil = lunes a viernes que no es feriado.
+- Feriados: oficiales de México más días propios de la empresa.
+- Un solo correo diario con todas las felicitaciones del día.
+- Hora de envío de todos los correos automáticos: 8:00, hora de México.
+- Correo con Resend en plan gratuito, sin dominio propio por ahora; todo va a un único destinatario interno que reenvía.
+- Las columnas del Excel y el detalle de imágenes se definen en sus etapas.
+
+## 7. Preguntas abiertas (por etapa)
+- **Etapa 2:** ¿Hay diseños de fondo listos (sin el nombre) y en qué tamaño? ¿Qué fuente usan hoy en Canva?
+- **Etapa 3:** ¿El envío manual va siempre al destinatario que reenvía, o a veces directo al cliente? (se asume el destinatario)
+- **Etapa 3:** ¿Se puede reenviar manualmente un cumpleaños que ya se envió (manual o diario)? Esto decide si el índice contra duplicados también cubre los envíos `manual` ([database.md](database.md#idempotencia)).
+- **Etapa 5:** ¿Qué columnas trae hoy el Excel?
+- **Etapa 5:** ¿Qué pasa con las filas cuya fecha de nacimiento no tiene año? Hoy `birth_date` es obligatorio ([database.md](database.md)).
+- **Etapa 6:** ¿Qué hacer si falla el proceso un día completo? (hoy: historial y envío manual)
+- **Transversal:** ¿Cuántos clientes y usuarios internos habrá, aproximadamente? (se necesita antes de elegir plan de Vercel y Resend)
