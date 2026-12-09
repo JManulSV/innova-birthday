@@ -1,8 +1,10 @@
 **English** · [Español](es/process.md)
 
-# InnovaBirthday: Development process (v0.3)
+# InnovaBirthday: Development process (v0.4)
 
 How an idea becomes code in this project.
+
+**Changes v0.4:** adds [coding-guidelines.md](coding-guidelines.md) to the document map.
 
 **Changes v0.3:** Spanish copies of the documents move to `docs/es/` (same file names), matching `specs/es/`.
 
@@ -21,6 +23,7 @@ Each topic has one source document; the others link to it instead of repeating i
 | [emails.md](emails.md) | Every email: trigger, content, idempotency | A spec defines or changes an email |
 | [ui-ux.md](ui-ux.md) | UI principles, navigation, patterns | A spec adds a screen or pattern |
 | [glossary.md](glossary.md) | Spanish ↔ English ↔ code terms | A new term appears |
+| [coding-guidelines.md](coding-guidelines.md) | Code style, Next.js rules, TSDoc comments, step report format | The team changes a coding rule |
 | [implementation-guidelines.md](implementation-guidelines.md) | Checklist the AI applies on every `/spec` and `/spec-impl` | The team adds a rule |
 | `specs/NN-slug.md` | One feature: scope, data, steps, acceptance criteria, decisions | While Draft; after Approved only through an explicit change |
 

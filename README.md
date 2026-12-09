@@ -15,6 +15,7 @@ Internal system to manage client birthdays, generate the greeting image and emai
 | [docs/emails.md](docs/emails.md) | Catalog of emails |
 | [docs/ui-ux.md](docs/ui-ux.md) | Interface principles, navigation and patterns |
 | [docs/glossary.md](docs/glossary.md) | Spanish ↔ English ↔ code glossary |
+| [docs/coding-guidelines.md](docs/coding-guidelines.md) | Coding standards, TSDoc comments and step report format |
 | [docs/process.md](docs/process.md) | Development process (spec-driven, git, environments) |
 | [docs/implementation-guidelines.md](docs/implementation-guidelines.md) | Checklist the AI applies on every spec and implementation |
 | `specs/` | One spec per feature (`/spec`, `/spec-impl`); Spanish copies in `specs/es/` |

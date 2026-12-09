@@ -21,6 +21,7 @@ The team extends this file: add items under the matching section (in English or 
 <!-- Add your items here -->
 
 ## 3. During each step
+- Follow [coding-guidelines.md](coding-guidelines.md): simple code, Next.js rules, naming, errors and TSDoc comments.
 - Business dates are `YYYY-MM-DD` strings in America/Mexico_City; never use the server's time zone or `new Date()` for "today" without converting.
 - The Supabase service role key is used only in server code.
 - Every new table has RLS enabled with its policies in the same migration.
@@ -35,7 +36,8 @@ The team extends this file: add items under the matching section (in English or 
 - Build, lint and type check pass.
 - Tests pass, with new tests for any domain logic touched.
 - The change is runnable and was checked manually where it has UI.
-- Summarize the files touched and wait for review before the next step.
+- Every new or changed module has its TSDoc comments ([coding-guidelines.md §7](coding-guidelines.md#7-documentation-comments-tsdoc)).
+- Report the step with the step report format ([coding-guidelines.md §1](coding-guidelines.md#1-step-report)): what each created file does, what changed and why, briefly. Then wait for review before the next step.
 
 <!-- Add your items here -->
 

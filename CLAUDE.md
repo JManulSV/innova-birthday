@@ -5,6 +5,7 @@ Internal system that centralizes clients and birthdays, generates greeting image
 ## Spec-driven workflow
 - **No code without an `Approved` spec in `specs/`.** Specs are written with `/spec` and implemented with `/spec-impl` (skills in `.claude/skills/`). If a request needs code without an approved spec, propose writing the spec first.
 - **Before any `/spec` or `/spec-impl`, read `docs/implementation-guidelines.md` and apply every item.** If a guideline conflicts with an Approved spec, stop and ask.
+- **While implementing, follow `docs/coding-guidelines.md`** and report every step with its step report format (created / changed / why / how to check).
 - Full process: `docs/process.md`.
 
 ## Documentation map (English canonical; Spanish copies in `docs/es/` with the same file names)
@@ -15,6 +16,7 @@ Internal system that centralizes clients and birthdays, generates greeting image
 - `docs/business-rules.md`: domain rules `BR-xx` with examples (test cases)
 - `docs/emails.md`: every email the system sends
 - `docs/ui-ux.md`: UI principles, navigation, patterns
+- `docs/coding-guidelines.md`: how code is written, documented (TSDoc) and explained per step
 - `docs/glossary.md`: Spanish ↔ English ↔ code terms
 
 ## Language rule

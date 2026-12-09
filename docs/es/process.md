@@ -1,10 +1,12 @@
 [English](../process.md) · **Español**
 
-# InnovaBirthday: Proceso de desarrollo (v0.3)
+# InnovaBirthday: Proceso de desarrollo (v0.4)
 
-> Traducción de `process.md` v0.3. Si difieren, manda la versión en inglés.
+> Traducción de `process.md` v0.4. Si difieren, manda la versión en inglés.
 
 Cómo se pasa de una idea a código en este proyecto.
+
+**Cambios v0.4:** se agrega [coding-guidelines.md](coding-guidelines.md) al mapa de documentos.
 
 **Cambios v0.3:** las copias en español de los documentos pasan a `docs/es/` (mismos nombres de archivo), igual que `specs/es/`.
 
@@ -23,6 +25,7 @@ Cada tema tiene un documento fuente; los demás lo enlazan en lugar de repetirlo
 | [emails.md](emails.md) | Cada correo: disparador, contenido, idempotencia | Una spec define o cambia un correo |
 | [ui-ux.md](ui-ux.md) | Principios de UI, navegación, patrones | Una spec agrega una pantalla o un patrón |
 | [glossary.md](../glossary.md) | Términos español ↔ inglés ↔ código | Aparece un término nuevo |
+| [coding-guidelines.md](coding-guidelines.md) | Estilo de código, reglas de Next.js, comentarios TSDoc, formato del reporte por paso | El equipo cambia una regla de código |
 | [implementation-guidelines.md](../implementation-guidelines.md) | Lista que la IA aplica en cada `/spec` y `/spec-impl` | El equipo agrega una regla |
 | `specs/NN-slug.md` | Una funcionalidad: alcance, datos, pasos, criterios de aceptación, decisiones | Mientras está en Draft; después de Approved, solo con un cambio explícito |
 

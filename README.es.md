@@ -15,6 +15,7 @@ Sistema interno para gestionar los cumpleaños de clientes, generar la imagen de
 | [docs/es/emails.md](docs/es/emails.md) | Catálogo de correos |
 | [docs/es/ui-ux.md](docs/es/ui-ux.md) | Principios de interfaz, navegación y patrones |
 | [docs/glossary.md](docs/glossary.md) | Glosario español ↔ inglés ↔ código |
+| [docs/es/coding-guidelines.md](docs/es/coding-guidelines.md) | Guía de código, comentarios TSDoc y formato del reporte por paso |
 | [docs/es/process.md](docs/es/process.md) | Proceso de desarrollo (guiado por specs, git, entornos) |
 | [docs/implementation-guidelines.md](docs/implementation-guidelines.md) | Lista que la IA aplica en cada spec e implementación (en inglés) |
 | `specs/` | Una spec por funcionalidad (`/spec`, `/spec-impl`); copias en español en `specs/es/` |
