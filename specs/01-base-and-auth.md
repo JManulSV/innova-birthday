@@ -2,8 +2,15 @@
 
 > **Status:** Approved
 > **Depends on:** —
-> **Date:** 2026-12-09
+> **Date:** 2026-12-09 (updated 2026-12-10)
 > **Objective:** Set up the Next.js + Supabase project, deployed on Vercel, where internal users sign in with email and password and every route except `/login` is protected.
+
+**Changes 2026-12-10 (during implementation, still `Approved`):** four points updated to match what was built. Each is explained in [Decisions](#decisions):
+
+1. The Supabase config file is `supabase/config.jsonc`, not `config.toml`.
+2. `npm run typecheck` runs `next typegen && tsc --noEmit`.
+3. `signIn` returns its own `LoginState` instead of `ActionResult`.
+4. The TSDoc criterion excludes the vendored shadcn/ui files in `src/components/ui/`.
 
 ## Why this spec exists
 
@@ -71,6 +78,16 @@ Server Action result shape (`src/lib/action-result.ts`, from [coding-guidelines.
 type ActionResult<T = void> = { ok: true; data: T } | { ok: false; error: string };
 ```
 
+Login form state (`src/app/(auth)/login/actions.ts`), returned by `signIn` instead of `ActionResult` because the form needs one error per field:
+
+```ts
+type LoginState = {
+  email: string;                                          // typed email, kept after an error
+  fieldErrors?: Partial<Record<keyof LoginInput, string>>; // Zod message per field
+  error?: string;                                          // e.g. "Correo o contraseña incorrectos."
+};
+```
+
 Local test user (in `supabase/seed.sql`, fake data): `admin@example.com` / `password123`.
 
 ### Commands
@@ -81,7 +98,7 @@ Local test user (in `supabase/seed.sql`, fake data): `admin@example.com` / `pass
 | `npm run build` | Production build |
 | `npm run start` | Serves the production build |
 | `npm run lint` | ESLint |
-| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typecheck` | `next typegen && tsc --noEmit` |
 | `npm run format` | Prettier, write |
 | `npm run format:check` | Prettier, check only |
 | `npm test` | Vitest, single run |
@@ -109,7 +126,7 @@ src/
     utils.ts               shadcn cn() helper
   middleware.ts            (or proxy.ts, whichever name the installed Next.js version uses)
 supabase/
-  config.toml              enable_signup = false
+  config.jsonc             enable_signup = false
   migrations/              empty (.gitkeep)
   seed.sql                 fake test user
 .env.example
@@ -121,7 +138,7 @@ supabase/
 2. **Formatting and type-check scripts.** Add Prettier with `.prettierrc` and `.prettierignore`, plus the `format`, `format:check` and `typecheck` scripts. Format the whole tree once. Check: `npm run format:check`, `npm run lint` and `npm run typecheck` pass.
 3. **Vitest.** Add Vitest with `vitest.config.ts` (node environment, `@/` alias, `src/**/*.test.ts`), plus the `test` and `test:watch` scripts. Add `src/app/(auth)/login/schema.ts` with `loginSchema` and `schema.test.ts`. The tests cover a valid input, an invalid email, an empty password and email trimming. Check: `npm test` passes.
 4. **Environment.** Add `zod` and `server-only`. Create `src/lib/env.ts`, which validates the variables in [Data model](#data-model) and is the only reader of `process.env`. Create `.env.example`, and make sure `.gitignore` ignores `.env*.local`. Check: `npm run build` fails with a clear message when a variable is missing.
-5. **Local Supabase.** Add the `supabase` CLI as a devDependency. Run `supabase init` and set `enable_signup = false` in `supabase/config.toml`. Add `supabase/migrations/.gitkeep`, and a `seed.sql` that creates the fake user `admin@example.com` / `password123` in `auth.users` and `auth.identities`. Add the `db:start`, `db:stop` and `db:reset` scripts. Check: after `npm run db:start`, Supabase Studio shows the user, and a sign-up call through the API is rejected.
+5. **Local Supabase.** Add the `supabase` CLI as a devDependency. Run `supabase init` and set `enable_signup = false` in `supabase/config.jsonc`. Add `supabase/migrations/.gitkeep`, and a `seed.sql` that creates the fake user `admin@example.com` / `password123` in `auth.users` and `auth.identities`. Add the `db:start`, `db:stop` and `db:reset` scripts. Check: after `npm run db:start`, Supabase Studio shows the user, and a sign-up call through the API is rejected.
 6. **Supabase server client and session check.** Add `@supabase/ssr` and `@supabase/supabase-js`. Create `src/lib/db/supabase-server.ts` (the cookie-based server client, `server-only`) and `src/lib/auth.ts`. In `auth.ts`, `getUser()` returns the user or `null`, and `requireUser()` redirects to `/login` when there is no user. Create `src/lib/action-result.ts`. Check: typecheck and build pass.
 7. **Request interceptor.** Create `src/lib/db/supabase-middleware.ts` (refreshes the session cookies and returns the user) and the root interceptor file. It does three things:
    - It redirects every unauthenticated request to `/login`.
@@ -130,7 +147,7 @@ supabase/
 
    Check: with no session, opening `/` lands on `/login`.
 8. **shadcn/ui.** Run `shadcn init` and add `button`, `input`, `label` and `card`. Check: build passes.
-9. **Login page.** Create `src/app/(auth)/login/page.tsx`, `login-form.tsx` (a small client component) and `actions.ts` (the `signIn` Server Action).
+9. **Login page.** Create `src/app/(auth)/login/page.tsx`, `login-form.tsx` (a small client component) and `actions.ts` (the `signIn` Server Action, which validates on the server and returns a `LoginState`).
    - The page shows a card titled "Iniciar sesión", with the fields "Correo electrónico" and "Contraseña" and the button "Entrar".
    - Zod errors are shown next to each field. Wrong credentials show "Correo o contraseña incorrectos.".
    - While submitting, the button is disabled with a spinner, and the typed email is kept when an error comes back.
@@ -164,24 +181,24 @@ supabase/
 
 ## Acceptance criteria
 
-- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` all pass locally.
+- [x] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` all pass locally.
 - [ ] The CI workflow runs on the pull request and all of its checks pass.
-- [ ] `npm run build` fails with a message naming the variable when `NEXT_PUBLIC_SUPABASE_URL` is missing.
-- [ ] With local Supabase running and no session, opening `/` redirects to `/login`.
-- [ ] With no session, opening any other path (e.g. `/clients`) redirects to `/login`.
-- [ ] Signing in with `admin@example.com` / `password123` locally lands on `/` and shows that email in the layout.
-- [ ] Signing in with a wrong password shows "Correo o contraseña incorrectos." and keeps the typed email.
-- [ ] Submitting an invalid email shows "Escribe un correo válido." next to the field without calling Supabase.
-- [ ] With a session, opening `/login` redirects to `/`.
-- [ ] "Cerrar sesión" ends the session; opening `/` afterwards redirects to `/login`.
-- [ ] A sign-up request to local Supabase Auth (`POST /auth/v1/signup`) is rejected.
+- [x] `npm run build` fails with a message naming the variable when `NEXT_PUBLIC_SUPABASE_URL` is missing.
+- [x] With local Supabase running and no session, opening `/` redirects to `/login`.
+- [x] With no session, opening any other path (e.g. `/clients`) redirects to `/login`.
+- [x] Signing in with `admin@example.com` / `password123` locally lands on `/` and shows that email in the layout.
+- [x] Signing in with a wrong password shows "Correo o contraseña incorrectos." and keeps the typed email.
+- [x] Submitting an invalid email shows "Escribe un correo válido." next to the field without calling Supabase.
+- [x] With a session, opening `/login` redirects to `/`.
+- [x] "Cerrar sesión" ends the session; opening `/` afterwards redirects to `/login`.
+- [x] A sign-up request to local Supabase Auth (`POST /auth/v1/signup`) is rejected.
 - [ ] Sign-up is disabled in the Supabase test and production projects.
-- [ ] `SUPABASE_SERVICE_ROLE_KEY` does not appear anywhere in `src/` and no `.env*.local` file is committed.
-- [ ] The interface text on `/login` and `/` is Spanish; `<html lang="es-MX">`.
-- [ ] Every created module in `src/` has a TSDoc header and every exported function, component, action and schema has a TSDoc comment.
+- [x] `SUPABASE_SERVICE_ROLE_KEY` does not appear anywhere in `src/` and no `.env*.local` file is committed.
+- [x] The interface text on `/login` and `/` is Spanish; `<html lang="es-MX">`.
+- [x] Every created module in `src/` has a TSDoc header and every exported function, component, action and schema has a TSDoc comment. Vendored shadcn/ui files in `src/components/ui/` are excluded.
 - [ ] The Vercel preview deployment of the pull request allows sign-in with a test-project user.
 - [ ] After merging to `main`, the production deployment allows sign-in with a production user and redirects `/` to `/login` without a session (M1).
-- [ ] `docs/architecture.md`, `docs/ui-ux.md`, `docs/roadmap.md`, their `docs/es/` copies, `CLAUDE.md` and both READMEs are updated.
+- [x] `docs/architecture.md`, `docs/ui-ux.md`, `docs/roadmap.md`, their `docs/es/` copies, `CLAUDE.md` and both READMEs are updated.
 
 ## Decisions
 
@@ -198,6 +215,10 @@ supabase/
 - **No:** service role client or `SUPABASE_SERVICE_ROLE_KEY` yet (YAGNI). It is added by the first spec that needs it.
 - **Yes:** only the shadcn/ui components the login needs (`button`, `input`, `label`, `card`). Others arrive with their screens.
 - **Yes:** the latest stable Next.js. Recent versions renamed `middleware.ts` to `proxy.ts`; the implementation uses whichever name the installed version requires. The docs keep calling it "middleware".
+- **Yes:** `supabase/config.jsonc`, the format the installed Supabase CLI (3.x) generates. **No:** forcing the older `config.toml`. The setting (`enable_signup`) is the same. *(Added 2026-12-10.)*
+- **Yes:** `typecheck` runs `next typegen` before `tsc --noEmit`. **No:** plain `tsc --noEmit`, which fails on a fresh clone and in CI because the route types (`LayoutProps`) are generated into `.next/`. *(Added 2026-12-10.)*
+- **Yes:** `signIn` returns a `LoginState` (typed email, one message per field, general error), validated on the server as [ui-ux.md §3](../docs/ui-ux.md#3-common-patterns) requires. **No:** `ActionResult`, whose single `error` string cannot show errors next to each field. Other actions keep using `ActionResult`. *(Added 2026-12-10.)*
+- **Yes:** shadcn/ui files in `src/components/ui/` are treated as vendored code without TSDoc headers, because [coding-guidelines.md §3](../docs/coding-guidelines.md#3-nextjs-app-router) says they are not edited except for styling. **No:** adding headers to generated files. *(Added 2026-12-10.)*
 - **Yes:** sign-in through a Server Action using the server Supabase client. **No:** a browser Supabase client, which nothing needs yet.
 
 ## Risks
