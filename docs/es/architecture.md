@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.5)
+# InnovaBirthday: Arquitectura (v0.6)
 
-> Traducción de `architecture.md` v0.5. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.6. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.6:** §3 confirmada por la [spec 01](../../specs/es/01-base-and-auth.md): archivos reales de la Etapa 0, el nombre del archivo interceptor (`proxy.ts`), el nombre del archivo de configuración de Supabase (`config.jsonc`) y qué carpetas llegan con etapas posteriores.
 
 **Cambios v0.5:** se separa en arquitectura y base de datos; se agregan el diagrama del sistema y la estructura de carpetas; nuevo riesgo sobre la hora del cron en el plan Hobby de Vercel.
 
@@ -36,22 +38,36 @@ flowchart LR
 ```
 
 ## 3. Estructura de carpetas propuesta
-Se confirma en la spec de la Etapa 0.
+Confirmada por la [spec 01](../../specs/es/01-base-and-auth.md) (Etapa 0). Las carpetas marcadas *(Etapa N)* todavía no existen; las crea la primera spec que las necesite.
 ```
+.github/workflows/ci.yml  CI: revisión de formato, lint, typecheck, pruebas, build
 src/
-  app/                    rutas (App Router); (auth)/login, (app)/... protegidas
-    api/cron/daily/       despachador del cron
-  components/             componentes de UI (shadcn/ui en components/ui)
+  proxy.ts                interceptor de peticiones ("middleware"; Next.js 16 lo llama proxy):
+                          refresca la sesión, redirige a /login si no hay
+  app/                    rutas (App Router)
+    (auth)/login/         página de login, formulario, acción signIn, esquema del login
+    (app)/                layout protegido (menú lateral, cerrar sesión) y páginas
+    api/cron/daily/       despachador del cron (Etapa 6)
+    error.tsx, not-found.tsx
+  components/
+    ui/                   componentes de shadcn/ui (de terceros, solo se editan estilos)
   lib/
-    domain/               lógica de negocio pura, sin I/O, con pruebas Vitest
+    auth.ts               verificaciones de sesión getUser() / requireUser()
+    action-result.ts      tipo ActionResult para las Server Actions
+    env.ts                variables de entorno validadas con Zod (único que lee process.env)
+    utils.ts              helper cn() de nombres de clase para shadcn/ui
+    db/
+      supabase-server.ts      cliente del servidor (cookies, clave anon, server-only)
+      supabase-middleware.ts  refresco de sesión que usa proxy.ts
+                              (cliente con clave de servicio: llega con su primer uso, Etapa 3/4/6)
+    domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (se necesita desde la Etapa 1)
                           (fechas, días hábiles, cobertura, selección de plantilla)
-    db/                   clientes de Supabase (navegador, servidor, clave de servicio)
-    email/                envoltorio de Resend y armado de correos
-    images/               generación de la imagen de felicitación
-    env.ts                variables de entorno validadas con Zod
+    email/                envoltorio de Resend y armado de correos (Etapa 3)
+    images/               generación de la imagen de felicitación (Etapa 2)
 supabase/
-  migrations/             SQL versionado
-  seed.sql                solo datos falsos
+  config.jsonc            configuración local de Supabase (formato de la CLI; registro desactivado)
+  migrations/             SQL versionado (vacía hasta la Etapa 1)
+  seed.sql                solo datos falsos (usuario de prueba local)
 ```
 
 ## 4. Reglas transversales

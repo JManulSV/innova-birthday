@@ -1,8 +1,10 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.1)
+# InnovaBirthday: Roadmap (v0.2)
 
 Derived from [product-spec.md](product-spec.md) v0.7. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.2:** Stage 0 spec `01-base-and-auth` is `Approved` and being implemented.
 
 ## Dependencies
 ```mermaid
@@ -21,7 +23,7 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 ## Stages
 | Order | Stage | Product status | Planned spec(s) | Spec status | Blocked by |
 |---|---|---|---|---|---|
-| 1 | 0. Foundation and access | Defined | `01-base-and-auth` | Not started | — |
+| 1 | 0. Foundation and access | Defined | [`01-base-and-auth`](../specs/01-base-and-auth.md) | `Approved` (implementing) | — |
 | 2 | 1. Catalogs and clients | Defined | `02-companies`, `03-clients` | Not started | Stage 0 |
 | 3 | 2. Templates and images | To be detailed | `04-templates-and-images` | Not started | Stage 2 open questions (designs, font) |
 | 4 | 3. Manual sending | Partially defined | `05-manual-send` | Not started | Resend account; resend policy |

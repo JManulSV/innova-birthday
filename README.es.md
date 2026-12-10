@@ -22,5 +22,19 @@ Sistema interno para gestionar los cumpleaños de clientes, generar la imagen de
 
 La versión en inglés es la principal; si difieren, manda la inglesa.
 
+## Configuración local
+Requisitos: Node.js 24, npm y Docker.
+
+1. Instala las dependencias: `npm install`.
+2. Inicia Supabase local: `npm run db:start`. La primera vez descarga las imágenes de Docker; al terminar muestra las URLs y claves locales.
+3. Crea `.env.local` a partir de `.env.example` (`cp .env.example .env.local`) y pon en `NEXT_PUBLIC_SUPABASE_ANON_KEY` el `ANON_KEY` que muestra `npm run db:start` (también lo muestra `npx supabase status`).
+4. Ejecuta la app: `npm run dev` y abre http://localhost:3000.
+5. Inicia sesión con el usuario de prueba local: `admin@example.com` / `password123` (ficticio, lo crea `supabase/seed.sql`).
+
+Supabase Studio local está en http://127.0.0.1:54323. `npm run db:reset` reconstruye la base de datos local y el usuario de prueba; `npm run db:stop` la detiene. Todos los scripts están en [CLAUDE.md](CLAUDE.md#commands).
+
+### Crear un usuario (prueba y producción)
+El registro público está desactivado y la app no gestiona usuarios. Un administrador crea cada usuario en el panel de Supabase del proyecto (prueba o producción): **Authentication → Users → Add user → Create new user**, con el correo de la persona y una contraseña, y con **Auto Confirm User** marcado. Ahí mismo se restablecen las contraseñas.
+
 ## Estado
-Documentación lista. Siguiente paso: `/spec` para la Etapa 0 (base y acceso).
+Etapa 0 (base y acceso) en curso: [spec 01](specs/es/01-base-and-auth.md).

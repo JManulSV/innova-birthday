@@ -29,4 +29,19 @@ English is canonical. Any change to an English document also updates its Spanish
 - Domain logic in pure modules with Vitest tests.
 
 ## Commands
-Defined in the Stage 0 spec.
+Defined by spec 01 (Stage 0).
+
+| Script | Runs |
+|---|---|
+| `npm run dev` | Next.js dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serves the production build |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `next typegen && tsc --noEmit` (route types first, so it works on a fresh clone) |
+| `npm run format` | Prettier, write |
+| `npm run format:check` | Prettier, check only (Markdown is not formatted) |
+| `npm test` | Vitest, single run |
+| `npm run test:watch` | Vitest, watch mode |
+| `npm run db:start` | `supabase start` (local Supabase on Docker) |
+| `npm run db:stop` | `supabase stop` |
+| `npm run db:reset` | `supabase db reset` (re-applies migrations and seed) |

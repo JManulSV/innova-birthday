@@ -1,0 +1,40 @@
+/**
+ * Environment variables, validated with Zod when the app starts.
+ * This is the only module that reads `process.env`; everything else imports `env`.
+ */
+import { z } from "zod";
+
+/** Expected environment variables. Public ones are safe in the browser bundle. */
+const envSchema = z.object({
+  NEXT_PUBLIC_SUPABASE_URL: z.url(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+});
+
+/** Validated environment variables. */
+export type Env = z.infer<typeof envSchema>;
+
+/**
+ * Parses the environment and fails fast with the names of the invalid variables.
+ *
+ * @returns The validated variables.
+ * @throws Error naming each missing or invalid variable.
+ */
+function parseEnv(): Env {
+  // Each variable is read by its full name: Next.js only inlines
+  // `NEXT_PUBLIC_*` values into the browser bundle when written this way.
+  const result = envSchema.safeParse({
+    NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+  });
+  if (result.success) return result.data;
+
+  const problems = result.error.issues
+    .map((issue) => `  - ${issue.path.join(".")}: ${issue.message}`)
+    .join("\n");
+  throw new Error(
+    `Invalid environment variables (see .env.example):\n${problems}`,
+  );
+}
+
+/** Validated environment variables for the whole app. */
+export const env: Env = parseEnv();
