@@ -1,8 +1,8 @@
 # SPEC 01 — Project foundation and authentication
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** —
-> **Date:** 2026-12-09 (updated 2026-12-10)
+> **Date:** 2026-12-09 (updated 2026-12-10; implemented 2026-12-10)
 > **Objective:** Set up the Next.js + Supabase project, deployed on Vercel, where internal users sign in with email and password and every route except `/login` is protected.
 
 **Changes 2026-12-10 (during implementation, still `Approved`):** four points updated to match what was built. Each is explained in [Decisions](#decisions):
@@ -182,7 +182,7 @@ supabase/
 ## Acceptance criteria
 
 - [x] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` all pass locally.
-- [ ] The CI workflow runs on the pull request and all of its checks pass.
+- [x] The CI workflow runs on the pull request and all of its checks pass. *(PR #1 and the push to `main`: both green.)*
 - [x] `npm run build` fails with a message naming the variable when `NEXT_PUBLIC_SUPABASE_URL` is missing.
 - [x] With local Supabase running and no session, opening `/` redirects to `/login`.
 - [x] With no session, opening any other path (e.g. `/clients`) redirects to `/login`.
@@ -192,12 +192,12 @@ supabase/
 - [x] With a session, opening `/login` redirects to `/`.
 - [x] "Cerrar sesión" ends the session; opening `/` afterwards redirects to `/login`.
 - [x] A sign-up request to local Supabase Auth (`POST /auth/v1/signup`) is rejected.
-- [ ] Sign-up is disabled in the Supabase test and production projects.
+- [x] Sign-up is disabled in the Supabase test and production projects. *(Confirmed by the team, 2026-12-10; `disable_signup = true` also read from the linked project's auth settings.)*
 - [x] `SUPABASE_SERVICE_ROLE_KEY` does not appear anywhere in `src/` and no `.env*.local` file is committed.
 - [x] The interface text on `/login` and `/` is Spanish; `<html lang="es-MX">`.
 - [x] Every created module in `src/` has a TSDoc header and every exported function, component, action and schema has a TSDoc comment. Vendored shadcn/ui files in `src/components/ui/` are excluded.
-- [ ] The Vercel preview deployment of the pull request allows sign-in with a test-project user.
-- [ ] After merging to `main`, the production deployment allows sign-in with a production user and redirects `/` to `/login` without a session (M1).
+- [x] The Vercel preview deployment of the pull request allows sign-in with a test-project user. *(Accepted by the team, 2026-12-10: no preview existed because Vercel was connected after PR #1 was merged; sign-in with a test user was confirmed on the production deployment instead. The preview itself is first exercised by the next pull request.)*
+- [x] After merging to `main`, the production deployment allows sign-in with a production user and redirects `/` to `/login` without a session (M1). *(Redirects checked on the production URL; sign-in confirmed by the team, 2026-12-10.)*
 - [x] `docs/architecture.md`, `docs/ui-ux.md`, `docs/roadmap.md`, their `docs/es/` copies, `CLAUDE.md` and both READMEs are updated.
 
 ## Decisions

@@ -4,9 +4,9 @@
 
 > Traducción de `specs/01-base-and-auth.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depende de:** —
-> **Fecha:** 2026-12-09 (actualizada 2026-12-10)
+> **Fecha:** 2026-12-09 (actualizada 2026-12-10; implementada 2026-12-10)
 > **Objetivo:** Montar el proyecto Next.js + Supabase, desplegado en Vercel, donde los usuarios internos inician sesión con correo y contraseña y todas las rutas salvo `/login` están protegidas.
 
 **Cambios 2026-12-10 (durante la implementación, sigue `Approved`):** cuatro puntos actualizados para coincidir con lo construido. Cada uno se explica en [Decisiones](#decisiones):
@@ -186,7 +186,7 @@ supabase/
 ## Criterios de aceptación
 
 - [x] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan localmente.
-- [ ] El workflow de CI se ejecuta en el pull request y todas sus revisiones pasan.
+- [x] El workflow de CI se ejecuta en el pull request y todas sus revisiones pasan. *(PR #1 y el push a `main`: ambos en verde.)*
 - [x] `npm run build` falla con un mensaje que nombra la variable cuando falta `NEXT_PUBLIC_SUPABASE_URL`.
 - [x] Con Supabase local corriendo y sin sesión, abrir `/` redirige a `/login`.
 - [x] Sin sesión, abrir cualquier otra ruta (p. ej. `/clients`) redirige a `/login`.
@@ -196,12 +196,12 @@ supabase/
 - [x] Con sesión, abrir `/login` redirige a `/`.
 - [x] "Cerrar sesión" termina la sesión; abrir `/` después redirige a `/login`.
 - [x] Una petición de registro a Supabase Auth local (`POST /auth/v1/signup`) es rechazada.
-- [ ] El registro está desactivado en los proyectos de Supabase de prueba y producción.
+- [x] El registro está desactivado en los proyectos de Supabase de prueba y producción. *(Confirmado por el equipo, 2026-12-10; también se leyó `disable_signup = true` en la configuración de auth del proyecto vinculado.)*
 - [x] `SUPABASE_SERVICE_ROLE_KEY` no aparece en ningún lugar de `src/` y no se sube ningún archivo `.env*.local`.
 - [x] El texto de la interfaz en `/login` y `/` está en español; `<html lang="es-MX">`.
 - [x] Cada módulo creado en `src/` tiene un encabezado TSDoc y cada función, componente, acción y esquema exportado tiene un comentario TSDoc. Se excluyen los archivos de shadcn/ui de terceros en `src/components/ui/`.
-- [ ] El despliegue de preview de Vercel del pull request permite iniciar sesión con un usuario del proyecto de prueba.
-- [ ] Después de hacer merge a `main`, el despliegue de producción permite iniciar sesión con un usuario de producción y redirige `/` a `/login` sin sesión (M1).
+- [x] El despliegue de preview de Vercel del pull request permite iniciar sesión con un usuario del proyecto de prueba. *(Aceptado por el equipo, 2026-12-10: no hubo preview porque Vercel se conectó después de hacer merge del PR #1; en su lugar se confirmó el inicio de sesión con un usuario de prueba en el despliegue de producción. El preview se prueba por primera vez con el siguiente pull request.)*
+- [x] Después de hacer merge a `main`, el despliegue de producción permite iniciar sesión con un usuario de producción y redirige `/` a `/login` sin sesión (M1). *(Redirecciones revisadas en la URL de producción; inicio de sesión confirmado por el equipo, 2026-12-10.)*
 - [x] `docs/architecture.md`, `docs/ui-ux.md`, `docs/roadmap.md`, sus copias en `docs/es/`, `CLAUDE.md` y ambos README están actualizados.
 
 ## Decisiones

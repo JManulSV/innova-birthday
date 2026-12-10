@@ -35,4 +35,4 @@ Local Supabase Studio is at http://127.0.0.1:54323. `npm run db:reset` rebuilds 
 Public sign-up is disabled, and the app has no user management. An administrator creates each user in the Supabase dashboard of the project (test or production): **Authentication → Users → Add user → Create new user**, with the person's email and a password, and **Auto Confirm User** checked. Passwords are also reset there.
 
 ## Status
-Stage 0 (foundation and access) in progress: [spec 01](specs/01-base-and-auth.md).
+Stage 0 (foundation and access) done: [spec 01](specs/01-base-and-auth.md) is implemented and live (M1). Next: Stage 1 (catalogs and clients).
