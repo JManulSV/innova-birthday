@@ -1,0 +1,68 @@
+/**
+ * Tests for the list URL parameters and page math (SPEC 02, step 3).
+ */
+import { describe, expect, it } from "vitest";
+import {
+  PAGE_SIZE,
+  getPageRange,
+  getTotalPages,
+  parsePage,
+  parseStatusFilter,
+} from "./list-params";
+
+describe("parseStatusFilter", () => {
+  it("reads the three known values", () => {
+    expect(parseStatusFilter("active")).toBe("active");
+    expect(parseStatusFilter("inactive")).toBe("inactive");
+    expect(parseStatusFilter("all")).toBe("all");
+  });
+
+  it("falls back to active when unknown, missing or repeated", () => {
+    expect(parseStatusFilter("deleted")).toBe("active");
+    expect(parseStatusFilter("")).toBe("active");
+    expect(parseStatusFilter(undefined)).toBe("active");
+    expect(parseStatusFilter(["all", "inactive"])).toBe("active");
+  });
+});
+
+describe("parsePage", () => {
+  it("reads a positive whole number", () => {
+    expect(parsePage("1")).toBe(1);
+    expect(parsePage("7")).toBe(7);
+  });
+
+  it("falls back to page 1 for zero, negative, decimal, text, missing or repeated values", () => {
+    expect(parsePage("0")).toBe(1);
+    expect(parsePage("-3")).toBe(1);
+    expect(parsePage("abc")).toBe(1);
+    expect(parsePage("2.5")).toBe(1);
+    expect(parsePage("1e3")).toBe(1);
+    expect(parsePage(undefined)).toBe(1);
+    expect(parsePage(["2", "3"])).toBe(1);
+  });
+});
+
+describe("getPageRange", () => {
+  it("returns the first 25 rows for page 1", () => {
+    expect(PAGE_SIZE).toBe(25);
+    expect(getPageRange(1)).toEqual({ from: 0, to: 24 });
+  });
+
+  it("returns rows 25 to 49 for page 2", () => {
+    expect(getPageRange(2)).toEqual({ from: 25, to: 49 });
+  });
+});
+
+describe("getTotalPages", () => {
+  it("returns 1 for an empty list", () => {
+    expect(getTotalPages(0)).toBe(1);
+  });
+
+  it("returns 1 when the rows exactly fill one page", () => {
+    expect(getTotalPages(25)).toBe(1);
+  });
+
+  it("returns 2 when one row spills onto a second page", () => {
+    expect(getTotalPages(26)).toBe(2);
+  });
+});
