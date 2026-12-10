@@ -1,8 +1,10 @@
 **English** · [Español](es/ui-ux.md)
 
-# InnovaBirthday: UI/UX (v0.1)
+# InnovaBirthday: UI/UX (v0.2)
 
 Derived from [product-spec.md](product-spec.md) v0.7. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+**Changes v0.2:** §2 home before Stage 1 is the `/` placeholder; the side menu becomes a collapsible top bar on mobile ([spec 01](../specs/01-base-and-auth.md)).
 
 ## 1. Principles
 - **Simple first:** few screens, few options, obvious actions. Internal tool for a small team.
@@ -13,7 +15,7 @@ Derived from [product-spec.md](product-spec.md) v0.7. Global principles, navigat
 - **Accessibility basics:** labels on every field, visible focus, sufficient contrast, keyboard-friendly.
 
 ## 2. Navigation
-Side menu (collapsible on mobile) after login. Spanish labels as they appear in the interface:
+Side menu after login; on mobile it becomes a collapsible top bar. Spanish labels as they appear in the interface:
 
 | Menu item | Screen | Stage |
 |---|---|---|
@@ -28,7 +30,7 @@ Side menu (collapsible on mobile) after login. Spanish labels as they appear in 
 | Importar | Spreadsheet import | 5 |
 | Ajustes | Recipient email | 4 |
 
-Home after login: **Cumpleaños** (once Stage 3 exists; before that, Clientes).
+Home after login (`/`): **Cumpleaños** once Stage 3 exists; before that, Clientes. Until Stage 1 adds its first section, `/` is a placeholder ("Bienvenido a InnovaBirthday. Las secciones aparecerán aquí conforme se construyan.").
 
 ## 3. Common patterns
 | Pattern | Rule |

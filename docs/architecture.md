@@ -1,8 +1,10 @@
 **English** · [Español](es/architecture.md)
 
-# InnovaBirthday: Architecture (v0.5)
+# InnovaBirthday: Architecture (v0.6)
 
 Derived from [product-spec.md](product-spec.md) v0.7. If anything here contradicts the product spec, the product spec wins. Before v0.5 this was the technical plan (`plan-tecnico.md` v0.4); the data model now lives in [database.md](database.md), and the domain rules in [business-rules.md](business-rules.md).
+
+**Changes v0.6:** §3 confirmed by [spec 01](../specs/01-base-and-auth.md): actual Stage 0 files, the interceptor file name (`proxy.ts`), the Supabase config file name (`config.jsonc`), and which folders arrive with later stages.
 
 **Changes v0.5:** split into architecture and database; system diagram and folder structure added; new risk about Vercel Hobby cron timing.
 
@@ -34,22 +36,36 @@ flowchart LR
 ```
 
 ## 3. Proposed folder structure
-Confirmed in the Stage 0 spec.
+Confirmed by [spec 01](../specs/01-base-and-auth.md) (Stage 0). Folders marked *(Stage N)* do not exist yet; the first spec that needs them creates them.
 ```
+.github/workflows/ci.yml  CI: format check, lint, typecheck, tests, build
 src/
-  app/                    routes (App Router); (auth)/login, (app)/... protected
-    api/cron/daily/       cron dispatcher
-  components/             UI components (shadcn/ui in components/ui)
+  proxy.ts                request interceptor ("middleware"; Next.js 16 calls it proxy):
+                          refreshes the session, redirects to /login without one
+  app/                    routes (App Router)
+    (auth)/login/         login page, form, signIn action, login schema
+    (app)/                protected layout (side menu, sign out) and pages
+    api/cron/daily/       cron dispatcher (Stage 6)
+    error.tsx, not-found.tsx
+  components/
+    ui/                   shadcn/ui components (vendored, edited only for styling)
   lib/
-    domain/               pure business logic, no I/O, with Vitest tests
+    auth.ts               getUser() / requireUser() session checks
+    action-result.ts      ActionResult type for Server Actions
+    env.ts                environment variables validated with Zod (only reader of process.env)
+    utils.ts              cn() class-name helper for shadcn/ui
+    db/
+      supabase-server.ts      server client (cookies, anon key, server-only)
+      supabase-middleware.ts  session refresh used by proxy.ts
+                              (service role client: added with its first use, Stage 3/4/6)
+    domain/               pure business logic, no I/O, with Vitest tests (first needed in Stage 1+)
                           (dates, business days, coverage, template selection)
-    db/                   Supabase clients (browser, server, service role)
-    email/                Resend wrapper and email builders
-    images/               greeting image generation
-    env.ts                environment variables validated with Zod
+    email/                Resend wrapper and email builders (Stage 3)
+    images/               greeting image generation (Stage 2)
 supabase/
-  migrations/             versioned SQL
-  seed.sql                fake data only
+  config.jsonc            local Supabase config (the CLI's format; sign-up disabled)
+  migrations/             versioned SQL (empty until Stage 1)
+  seed.sql                fake data only (local test user)
 ```
 
 ## 4. Cross-cutting rules

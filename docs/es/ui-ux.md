@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.1)
+# InnovaBirthday: UI/UX (v0.2)
 
-> Traducción de `ui-ux.md` v0.1. Si difieren, manda la versión en inglés.
+> Traducción de `ui-ux.md` v0.2. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.2:** §2 el inicio antes de la Etapa 1 es la página provisional `/`; en móvil el menú lateral se vuelve una barra superior plegable ([spec 01](../../specs/es/01-base-and-auth.md)).
 
 ## 1. Principios
 - **Primero lo simple:** pocas pantallas, pocas opciones, acciones evidentes. Herramienta interna para un equipo pequeño.
@@ -15,7 +17,7 @@ Deriva de [product-spec.md](product-spec.md) v0.7. Principios globales, navegaci
 - **Accesibilidad básica:** etiqueta en cada campo, foco visible, contraste suficiente, uso con teclado.
 
 ## 2. Navegación
-Menú lateral (plegable en móvil) después del login:
+Menú lateral después del login; en móvil se vuelve una barra superior plegable:
 
 | Menú | Pantalla | Etapa |
 |---|---|---|
@@ -30,7 +32,7 @@ Menú lateral (plegable en móvil) después del login:
 | Importar | Importación de hoja de cálculo | 5 |
 | Ajustes | Correo destinatario | 4 |
 
-Inicio después del login: **Cumpleaños** (cuando exista la Etapa 3; antes, Clientes).
+Inicio después del login (`/`): **Cumpleaños** cuando exista la Etapa 3; antes, Clientes. Hasta que la Etapa 1 agregue su primera sección, `/` es una página provisional ("Bienvenido a InnovaBirthday. Las secciones aparecerán aquí conforme se construyan.").
 
 ## 3. Patrones comunes
 | Patrón | Regla |
