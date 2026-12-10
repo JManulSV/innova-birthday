@@ -56,3 +56,9 @@ insert into auth.identities (
   now(),
   now()
 );
+
+-- Fake internal companies (SPEC 02): "Empresa interna 01" to "30".
+-- 28 are active; 29 and 30 are inactive, to check the status filter.
+insert into internal_companies (name, active)
+select 'Empresa interna ' || lpad(n::text, 2, '0'), n <= 28
+from generate_series(1, 30) as n;
