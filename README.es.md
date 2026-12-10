@@ -37,4 +37,4 @@ Supabase Studio local está en http://127.0.0.1:54323. `npm run db:reset` recons
 El registro público está desactivado y la app no gestiona usuarios. Un administrador crea cada usuario en el panel de Supabase del proyecto (prueba o producción): **Authentication → Users → Add user → Create new user**, con el correo de la persona y una contraseña, y con **Auto Confirm User** marcado. Ahí mismo se restablecen las contraseñas.
 
 ## Estado
-Etapa 0 (base y acceso) en curso: [spec 01](specs/es/01-base-and-auth.md).
+Etapa 0 (base y acceso) terminada: la [spec 01](specs/es/01-base-and-auth.md) está implementada y en producción (M1). Siguiente: Etapa 1 (catálogos y clientes).

@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.2)
+# InnovaBirthday: Roadmap (v0.3)
 
-> Traducción de `roadmap.md` v0.2. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.3. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.3:** la spec `01-base-and-auth` está `Implemented`; se alcanzó M1. El preview de Vercel se prueba por primera vez con el siguiente pull request.
 
 **Cambios v0.2:** la spec de la Etapa 0, `01-base-and-auth`, está `Approved` y en implementación.
 
@@ -25,7 +27,7 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 ## Etapas
 | Orden | Etapa | Estado de producto | Spec(s) previstas | Estado de la spec | Bloqueada por |
 |---|---|---|---|---|---|
-| 1 | 0. Base y acceso | Definida | [`01-base-and-auth`](../../specs/es/01-base-and-auth.md) | `Approved` (en implementación) | — |
+| 1 | 0. Base y acceso | Definida | [`01-base-and-auth`](../../specs/es/01-base-and-auth.md) | `Implemented` | — |
 | 2 | 1. Catálogos y clientes | Definida | `02-companies`, `03-clients` | Sin empezar | Etapa 0 |
 | 3 | 2. Plantillas e imágenes | Por detallar | `04-templates-and-images` | Sin empezar | Preguntas abiertas de la Etapa 2 (diseños, fuente) |
 | 4 | 3. Envío manual | Parcialmente definida | `05-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
