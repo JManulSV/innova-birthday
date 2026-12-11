@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.5)
+# InnovaBirthday: Roadmap (v0.6)
 
-> Traducción de `roadmap.md` v0.5. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.6. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.6:** la spec `03-client-companies` está implementada en su rama y espera revisión antes de marcarse `Implemented`.
 
 **Cambios v0.5:** la spec `02-internal-companies` está `Implemented`.
 
@@ -32,7 +34,7 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 | Orden | Etapa | Estado de producto | Spec(s) previstas | Estado de la spec | Bloqueada por |
 |---|---|---|---|---|---|
 | 1 | 0. Base y acceso | Definida | [`01-base-and-auth`](../../specs/es/01-base-and-auth.md) | `Implemented` | — |
-| 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients` | `02`: `Implemented`; `03`, `04`: sin empezar | Etapa 0 |
+| 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients` | `02`: `Implemented`; `03`: `Approved` (implementada, espera revisión); `04`: sin empezar | Etapa 0 |
 | 3 | 2. Plantillas e imágenes | Por detallar | `05-templates-and-images` | Sin empezar | Preguntas abiertas de la Etapa 2 (diseños, fuente) |
 | 4 | 3. Envío manual | Parcialmente definida | `06-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
 | 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `07-summaries-history-settings` | Sin empezar | Formato de los correos |
