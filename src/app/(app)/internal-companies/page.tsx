@@ -25,9 +25,9 @@ import {
 import { getTotalPages, parsePage, parseStatusFilter } from "@/lib/list-params";
 
 import { InternalCompanyRowActions } from "./_components/internal-company-row-actions";
-import { PaginationLinks } from "./_components/pagination-links";
-import { SearchBox } from "./_components/search-box";
-import { StatusFilterLinks } from "./_components/status-filter";
+import { PaginationLinks } from "@/components/pagination-links";
+import { SearchBox } from "@/components/search-box";
+import { StatusFilterLinks } from "@/components/status-filter";
 
 /** Page title shown in the browser tab. */
 export const metadata: Metadata = {
@@ -64,8 +64,12 @@ export default async function InternalCompaniesPage(
       </header>
 
       <div className="flex flex-col gap-4">
-        <SearchBox q={q} status={status} />
-        <StatusFilterLinks q={q} status={status} />
+        <SearchBox basePath="/internal-companies" q={q} status={status} />
+        <StatusFilterLinks
+          basePath="/internal-companies"
+          q={q}
+          status={status}
+        />
       </div>
 
       {list.rows.length === 0 ? (
@@ -75,6 +79,7 @@ export default async function InternalCompaniesPage(
           <CompanyTable rows={list.rows} />
           <CompanyCards rows={list.rows} />
           <PaginationLinks
+            basePath="/internal-companies"
             q={q}
             status={status}
             page={list.page}
