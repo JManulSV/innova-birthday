@@ -1,0 +1,179 @@
+/**
+ * Server Actions for internal companies: create, rename, deactivate and
+ * reactivate. Each one checks the session, validates its input with Zod and
+ * refreshes the list. Expected failures come back as values, not thrown errors.
+ *
+ * @see SPEC 02, "Form state"
+ */
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import type { ActionResult } from "@/lib/action-result";
+import { requireUser } from "@/lib/auth";
+import {
+  insertInternalCompany,
+  setInternalCompanyActive,
+  updateInternalCompany as updateInternalCompanyRow,
+} from "@/lib/db/internal-companies";
+
+import { internalCompanySchema } from "./schema";
+
+/**
+ * What the form shows after a save: the typed name (kept), a message for the
+ * name field, a general error, or `ok` when the company was saved.
+ */
+export type InternalCompanyFormState = {
+  values: { name: string };
+  fieldErrors?: { name?: string };
+  error?: string;
+  ok?: true;
+};
+
+/** Message for an id that does not match any company. */
+const NOT_FOUND_MESSAGE = "No se encontró la empresa.";
+
+/**
+ * Builds the form state for a duplicate name, depending on whether the company
+ * that already uses it is active.
+ *
+ * @param name - The typed name, kept in the form.
+ * @param existingActive - Whether the company with that name is active.
+ * @returns The state with the duplicate-name message on the name field.
+ */
+function duplicateState(
+  name: string,
+  existingActive: boolean,
+): InternalCompanyFormState {
+  return {
+    values: { name },
+    fieldErrors: {
+      name: existingActive
+        ? "Ya existe una empresa con ese nombre."
+        : "Ya existe una empresa inactiva con ese nombre. Reactívala desde la lista.",
+    },
+  };
+}
+
+/**
+ * Validates the typed name and returns the state with the field message.
+ *
+ * @param name - The typed name, kept in the form.
+ * @returns The parsed values, or the state to show when the name is invalid.
+ */
+function validateName(
+  name: string,
+):
+  | { ok: true; data: { name: string } }
+  | { ok: false; state: InternalCompanyFormState } {
+  const parsed = internalCompanySchema.safeParse({ name });
+  if (parsed.success) return { ok: true, data: parsed.data };
+
+  return {
+    ok: false,
+    state: {
+      values: { name },
+      fieldErrors: { name: parsed.error.issues[0].message },
+    },
+  };
+}
+
+/**
+ * Creates an internal company from the "Nueva empresa interna" form.
+ *
+ * @param _previous - The form's previous state (unused; required by `useActionState`).
+ * @param formData - The submitted form, with `name`.
+ * @returns The state to show: field errors, a duplicate name, or `ok`.
+ */
+export async function createInternalCompany(
+  _previous: InternalCompanyFormState,
+  formData: FormData,
+): Promise<InternalCompanyFormState> {
+  await requireUser();
+  const name = String(formData.get("name") ?? "");
+
+  const valid = validateName(name);
+  if (!valid.ok) return valid.state;
+
+  const result = await insertInternalCompany(valid.data);
+  if (!result.ok) return duplicateState(name, result.existingActive);
+
+  revalidatePath("/internal-companies");
+  return { values: { name }, ok: true };
+}
+
+/**
+ * Renames an internal company from the "Editar empresa interna" form.
+ *
+ * @param id - UUID of the company, bound by the form.
+ * @param _previous - The form's previous state (unused; required by `useActionState`).
+ * @param formData - The submitted form, with `name`.
+ * @returns The state to show: field errors, a duplicate name, a general error, or `ok`.
+ */
+export async function updateInternalCompany(
+  id: string,
+  _previous: InternalCompanyFormState,
+  formData: FormData,
+): Promise<InternalCompanyFormState> {
+  await requireUser();
+  const name = String(formData.get("name") ?? "");
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { values: { name }, error: NOT_FOUND_MESSAGE };
+
+  const valid = validateName(name);
+  if (!valid.ok) return valid.state;
+
+  const result = await updateInternalCompanyRow(validId.data, valid.data);
+  if (!result.ok && result.reason === "duplicate")
+    return duplicateState(name, result.existingActive);
+  if (!result.ok) return { values: { name }, error: NOT_FOUND_MESSAGE };
+
+  revalidatePath("/internal-companies");
+  return { values: { name }, ok: true };
+}
+
+/**
+ * Deactivates an internal company (soft delete, BR-13). The confirmation dialog
+ * is shown by the caller.
+ *
+ * @param id - UUID of the company.
+ * @returns `ok`, or a user-facing error in Spanish.
+ */
+export async function deactivateInternalCompany(
+  id: string,
+): Promise<ActionResult> {
+  return setActive(id, false);
+}
+
+/**
+ * Reactivates an inactive internal company. No confirmation is needed.
+ *
+ * @param id - UUID of the company.
+ * @returns `ok`, or a user-facing error in Spanish.
+ */
+export async function reactivateInternalCompany(
+  id: string,
+): Promise<ActionResult> {
+  return setActive(id, true);
+}
+
+/**
+ * Shared body of deactivate and reactivate: checks the session and the id,
+ * updates the flag and refreshes the list.
+ *
+ * @param id - UUID of the company.
+ * @param active - The new active flag.
+ * @returns `ok`, or the not-found message when the id is not valid.
+ */
+async function setActive(id: string, active: boolean): Promise<ActionResult> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  await setInternalCompanyActive(validId.data, active);
+  revalidatePath("/internal-companies");
+  return { ok: true, data: undefined };
+}

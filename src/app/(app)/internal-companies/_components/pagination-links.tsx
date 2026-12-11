@@ -17,7 +17,6 @@ import { buildListHref, type StatusFilter } from "@/lib/list-params";
  * @param props.totalPages - Total number of pages, at least 1.
  */
 
-
 export function PaginationLinks({
   q,
   status,

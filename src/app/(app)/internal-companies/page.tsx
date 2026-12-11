@@ -24,6 +24,7 @@ import {
 } from "@/lib/db/internal-companies";
 import { getTotalPages, parsePage, parseStatusFilter } from "@/lib/list-params";
 
+import { InternalCompanyRowActions } from "./_components/internal-company-row-actions";
 import { PaginationLinks } from "./_components/pagination-links";
 import { SearchBox } from "./_components/search-box";
 import { StatusFilterLinks } from "./_components/status-filter";
@@ -124,6 +125,9 @@ function CompanyTable({ rows }: { rows: InternalCompany[] }) {
           <TableRow>
             <TableHead>Nombre</TableHead>
             <TableHead>Estado</TableHead>
+            <TableHead>
+              <span className="sr-only">Acciones</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -132,6 +136,13 @@ function CompanyTable({ rows }: { rows: InternalCompany[] }) {
               <TableCell className="font-medium">{company.name}</TableCell>
               <TableCell>
                 <StatusBadge active={company.active} />
+              </TableCell>
+              <TableCell className="w-12 text-right">
+                <InternalCompanyRowActions
+                  id={company.id}
+                  name={company.name}
+                  active={company.active}
+                />
               </TableCell>
             </TableRow>
           ))}
@@ -155,7 +166,14 @@ function CompanyCards({ rows }: { rows: InternalCompany[] }) {
           <Card>
             <CardContent className="flex items-center justify-between gap-3">
               <span className="font-medium">{company.name}</span>
-              <StatusBadge active={company.active} />
+              <div className="flex items-center gap-2">
+                <StatusBadge active={company.active} />
+                <InternalCompanyRowActions
+                  id={company.id}
+                  name={company.name}
+                  active={company.active}
+                />
+              </div>
             </CardContent>
           </Card>
         </li>
