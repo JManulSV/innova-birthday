@@ -1,6 +1,6 @@
 # SPEC 03 — Client companies
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 02
 > **Date:** 2026-12-11
 > **Objective:** Let signed-in users list, search, create, edit, deactivate and reactivate client companies (name and optional notes), stored in Supabase with RLS.

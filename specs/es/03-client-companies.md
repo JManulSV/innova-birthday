@@ -4,7 +4,7 @@
 
 > Traducción de `specs/03-client-companies.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Aprobada
+> **Status:** Implemented
 > **Depende de:** SPEC 02
 > **Fecha:** 2026-12-11
 > **Objetivo:** Permitir a los usuarios con sesión listar, buscar, crear, editar, desactivar y reactivar empresas cliente (nombre y notas opcionales), guardadas en Supabase con RLS.

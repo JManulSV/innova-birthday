@@ -1,8 +1,10 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.6)
+# InnovaBirthday: Roadmap (v0.7)
 
 Derived from [product-spec.md](product-spec.md) v0.7. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.7:** spec `03-client-companies` is `Implemented`.
 
 **Changes v0.6:** spec `03-client-companies` is implemented on its branch and awaits review before it is marked `Implemented`.
 
@@ -32,7 +34,7 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | Order | Stage | Product status | Planned spec(s) | Spec status | Blocked by |
 |---|---|---|---|---|---|
 | 1 | 0. Foundation and access | Defined | [`01-base-and-auth`](../specs/01-base-and-auth.md) | `Implemented` | — |
-| 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients` | `02`: `Implemented`; `03`: `Approved` (implemented, awaiting review); `04`: Not started | Stage 0 |
+| 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients` | `02`: `Implemented`; `03`: `Implemented`; `04`: Not started | Stage 0 |
 | 3 | 2. Templates and images | To be detailed | `05-templates-and-images` | Not started | Stage 2 open questions (designs, font) |
 | 4 | 3. Manual sending | Partially defined | `06-manual-send` | Not started | Resend account; resend policy |
 | 5 | 4. Summaries, history, settings | Partially defined | `07-summaries-history-settings` | Not started | Email format |
