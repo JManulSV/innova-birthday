@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.6)
+# InnovaBirthday: Database (v0.7)
 
 Derived from [product-spec.md](product-spec.md) v0.7. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.7:** table privileges are documented next to RLS: every migration that creates a table grants `authenticated` access explicitly, because production does not grant it by default (fix for spec 02).
 
 **Changes v0.6:** `internal_companies` gets a length check and a case-insensitive unique index on `name`, and its RLS policies are listed ([spec 02](../specs/02-internal-companies.md)).
 
@@ -168,6 +170,7 @@ create unique index email_log_daily_uniq
 - Authenticated users can read and write every table (no roles in the MVP); `email_log` is read-only for them.
 - `internal_companies` has `select`, `insert`, `update` and `delete` policies for `authenticated` (spec 02). The app never deletes rows: it deactivates them ([BR-13](business-rules.md#br-13-soft-delete)).
 - Anonymous users have no access.
+- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`).
 - Scheduled jobs and email sending use the service role key, only in server code.
 
 ## Migrations and seed data
