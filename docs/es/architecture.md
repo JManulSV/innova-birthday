@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.7)
+# InnovaBirthday: Arquitectura (v0.8)
 
-> Traducción de `architecture.md` v0.7. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.8. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.8:** §3 agrega los archivos de empresas cliente de la [spec 03](../../specs/es/03-client-companies.md): las rutas `(app)/client-companies/`, los controles de listado compartidos por todos los listados (movidos a `components/`), `lib/db/client-companies.ts`, el componente `textarea` y la segunda migración.
 
 **Cambios v0.7:** §3 agrega los archivos de empresas internas de la [spec 02](../../specs/es/02-internal-companies.md): las rutas `(app)/internal-companies/`, `lib/list-params.ts`, `lib/db/internal-companies.ts`, el `lib/db/database.types.ts` generado y la primera migración.
 
@@ -40,7 +42,7 @@ flowchart LR
 ```
 
 ## 3. Estructura de carpetas propuesta
-Confirmada por la [spec 01](../../specs/es/01-base-and-auth.md) (Etapa 0) y la [spec 02](../../specs/es/02-internal-companies.md) (empresas internas). Las carpetas marcadas *(Etapa N)* todavía no existen; las crea la primera spec que las necesite.
+Confirmada por la [spec 01](../../specs/es/01-base-and-auth.md) (Etapa 0) la [spec 02](../../specs/es/02-internal-companies.md) (empresas internas) y la [spec 03](../../specs/es/03-client-companies.md) (empresas cliente). Las carpetas marcadas *(Etapa N)* todavía no existen; las crea la primera spec que las necesite.
 ```
 .github/workflows/ci.yml  CI: revisión de formato, lint, typecheck, pruebas, build
 src/
@@ -50,10 +52,13 @@ src/
     (auth)/login/         página de login, formulario, acción signIn, esquema del login
     (app)/                layout protegido (menú lateral, cerrar sesión) y páginas
     (app)/internal-companies/  listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 02)
+    (app)/client-companies/    listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 03)
     api/cron/daily/       despachador del cron (Etapa 6)
     error.tsx, not-found.tsx
   components/
     ui/                   componentes de shadcn/ui (de terceros, solo se editan estilos)
+    search-box.tsx, status-filter.tsx, pagination-links.tsx
+                          controles de listado compartidos por todos los listados, con prop basePath (spec 03)
   lib/
     auth.ts               verificaciones de sesión getUser() / requireUser()
     action-result.ts      tipo ActionResult para las Server Actions
@@ -65,6 +70,7 @@ src/
       supabase-middleware.ts  refresco de sesión que usa proxy.ts
                               (cliente con clave de servicio: llega con su primer uso, Etapa 3/4/6)
       internal-companies.ts  acceso a datos de empresas internas, solo servidor (spec 02)
+      client-companies.ts    acceso a datos de empresas cliente, solo servidor (spec 03)
       database.types.ts      generado por npm run db:types; no editar
     domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (se necesita desde la Etapa 1)
                           (fechas, días hábiles, cobertura, selección de plantilla)
@@ -72,8 +78,8 @@ src/
     images/               generación de la imagen de felicitación (Etapa 2)
 supabase/
   config.jsonc            configuración local de Supabase (formato de la CLI; registro desactivado)
-  migrations/             SQL versionado (internal_companies de la spec 02)
-  seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas)
+  migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03)
+  seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas y 30 empresas cliente)
 ```
 
 ## 4. Reglas transversales

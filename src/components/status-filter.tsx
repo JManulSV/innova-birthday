@@ -1,5 +1,5 @@
 /**
- * Status filter for the internal companies list: three links (Activas,
+ * Status filter for the client and internal company lists: three links (Activas,
  * Inactivas, Todas) that keep the search term and go back to page 1.
  */
 import Link from "next/link";
@@ -18,13 +18,16 @@ const OPTIONS: { value: StatusFilter; label: string }[] = [
  * Renders the status filter links; the current one is highlighted and marked
  * with `aria-current`.
  *
+ * @param props.basePath - The list path the links point to, e.g. `/client-companies`.
  * @param props.q - The current search term, kept in each link.
  * @param props.status - The filter currently applied.
  */
 export function StatusFilterLinks({
+  basePath,
   q,
   status,
 }: {
+  basePath: string;
   q: string;
   status: StatusFilter;
 }) {
@@ -35,7 +38,7 @@ export function StatusFilterLinks({
         return (
           <Link
             key={option.value}
-            href={buildListHref("/internal-companies", {
+            href={buildListHref(basePath, {
               q,
               status: option.value,
             })}

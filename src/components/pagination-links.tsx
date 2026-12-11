@@ -1,6 +1,6 @@
 /**
- * Pagination for the internal companies list: "Anterior" / "Siguiente" links
- * and the "Página N de M" label. Each link keeps the search term and filter.
+ * Pagination for the client and internal company lists: "Anterior" / "Siguiente"
+ * links and the "Página N de M" label. Each link keeps the search term and filter.
  */
 import Link from "next/link";
 
@@ -11,29 +11,31 @@ import { buildListHref, type StatusFilter } from "@/lib/list-params";
  * Renders the pager. The direction that does not exist is shown as a disabled
  * button instead of a link.
  *
+ * @param props.basePath - The list path the links point to, e.g. `/internal-companies`.
  * @param props.q - The current search term, kept in each link.
  * @param props.status - The current status filter, kept in each link.
  * @param props.page - The page being shown (1-based).
  * @param props.totalPages - Total number of pages, at least 1.
  */
-
 export function PaginationLinks({
+  basePath,
   q,
   status,
   page,
   totalPages,
 }: {
+  basePath: string;
   q: string;
   status: StatusFilter;
   page: number;
   totalPages: number;
 }) {
-  const previousHref = buildListHref("/internal-companies", {
+  const previousHref = buildListHref(basePath, {
     q,
     status,
     page: page - 1,
   });
-  const nextHref = buildListHref("/internal-companies", {
+  const nextHref = buildListHref(basePath, {
     q,
     status,
     page: page + 1,

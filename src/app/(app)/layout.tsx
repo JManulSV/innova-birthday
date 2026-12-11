@@ -12,7 +12,10 @@ import { requireUser } from "@/lib/auth";
 import { signOut } from "./actions";
 
 /** Section links of the side menu, in display order. */
-const SECTIONS = [{ href: "/internal-companies", label: "Empresas internas" }];
+const SECTIONS = [
+  { href: "/internal-companies", label: "Empresas internas" },
+  { href: "/client-companies", label: "Empresas cliente" },
+];
 
 /**
  * Wraps protected pages with the menu.

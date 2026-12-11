@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.7)
+# InnovaBirthday: Database (v0.8)
 
 Derived from [product-spec.md](product-spec.md) v0.7. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.8:** `client_companies` gets a length check on `name` (1 to 100) and on `notes` (1 to 500; an empty value is stored as `null`), a case-insensitive unique index on `name`, RLS policies and table grants ([spec 03](../specs/03-client-companies.md)).
 
 **Changes v0.7:** table privileges are documented next to RLS: every migration that creates a table grants `authenticated` access explicitly, because production does not grant it by default (fix for spec 02).
 
@@ -83,11 +85,13 @@ create unique index internal_companies_name_uniq
 
 create table client_companies (            -- companies the clients belong to
   id uuid primary key default gen_random_uuid(),
-  name text not null,
-  notes text,
+  name text not null check (char_length(name) between 1 and 100),
+  notes text check (notes is null or char_length(notes) between 1 and 500),  -- empty is stored as null
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
+create unique index client_companies_name_uniq
+  on client_companies (lower(name));        -- case-insensitive, counts inactive rows
 
 create table clients (
   id uuid primary key default gen_random_uuid(),
@@ -169,8 +173,9 @@ create unique index email_log_daily_uniq
 - RLS enabled on every table.
 - Authenticated users can read and write every table (no roles in the MVP); `email_log` is read-only for them.
 - `internal_companies` has `select`, `insert`, `update` and `delete` policies for `authenticated` (spec 02). The app never deletes rows: it deactivates them ([BR-13](business-rules.md#br-13-soft-delete)).
+- `client_companies` has the same four policies for `authenticated` (spec 03).
 - Anonymous users have no access.
-- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`).
+- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) grants them in its own migration, `20261211200000_client_companies.sql`.
 - Scheduled jobs and email sending use the service role key, only in server code.
 
 ## Migrations and seed data

@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "internal_companies": {
+            "client_companies": {
+                  Row: {
+                    "active": boolean,"created_at": string,"id": string,"name": string,"notes": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"name": string,"notes"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"id"?: string,"name"?: string,"notes"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"internal_companies": {
                   Row: {
                     "active": boolean,"created_at": string,"id": string,"name": string
                   }

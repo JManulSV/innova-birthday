@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.7)
+# InnovaBirthday: Base de datos (v0.8)
 
-> Traducción de `database.md` v0.7. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.8. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.8:** `client_companies` tiene una verificación de longitud en `name` (1 a 100) y en `notes` (1 a 500; un valor vacío se guarda como `null`), un índice único sobre `name` que no distingue mayúsculas, políticas RLS y grants de tabla ([spec 03](../../specs/es/03-client-companies.md)).
 
 **Cambios v0.7:** los privilegios de tabla se documentan junto al RLS: cada migración que crea una tabla concede acceso a `authenticated` explícitamente, porque producción no lo concede por defecto (corrección de la spec 02).
 
@@ -85,11 +87,13 @@ create unique index internal_companies_name_uniq
 
 create table client_companies (            -- empresas de los clientes
   id uuid primary key default gen_random_uuid(),
-  name text not null,
-  notes text,
+  name text not null check (char_length(name) between 1 and 100),
+  notes text check (notes is null or char_length(notes) between 1 and 500),  -- vacío se guarda como null
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
+create unique index client_companies_name_uniq
+  on client_companies (lower(name));        -- sin distinguir mayúsculas; cuenta las filas inactivas
 
 create table clients (
   id uuid primary key default gen_random_uuid(),
@@ -171,8 +175,9 @@ create unique index email_log_daily_uniq
 - RLS activado en todas las tablas.
 - Los usuarios autenticados pueden leer y escribir todas las tablas (sin roles en el MVP); `email_log` es de solo lectura para ellos.
 - `internal_companies` tiene políticas `select`, `insert`, `update` y `delete` para `authenticated` (spec 02). La aplicación nunca borra filas: las desactiva ([BR-13](business-rules.md#br-13-borrado-lógico)).
+- `client_companies` tiene las mismas cuatro políticas para `authenticated` (spec 03).
 - Los usuarios anónimos no tienen acceso.
-- RLS no sustituye los privilegios de tabla. Cada migración que crea una tabla también concede `select`, `insert`, `update` y `delete` a `authenticated` y quita todo a `anon`: producción no los concede por defecto, y sin el grant la aplicación falla con `permission denied` (corrección de la spec 02, migración `20261211185211_internal_companies_grants.sql`).
+- RLS no sustituye los privilegios de tabla. Cada migración que crea una tabla también concede `select`, `insert`, `update` y `delete` a `authenticated` y quita todo a `anon`: producción no los concede por defecto, y sin el grant la aplicación falla con `permission denied` (corrección de la spec 02, migración `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) los concede en su propia migración, `20261211200000_client_companies.sql`.
 - Las tareas programadas y el envío de correos usan la clave de servicio, solo en código de servidor.
 
 ## Migraciones y datos de prueba
