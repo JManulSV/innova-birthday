@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.2)
+# InnovaBirthday: UI/UX (v0.3)
 
-> Traducción de `ui-ux.md` v0.2. Si difieren, manda la versión en inglés.
+> Traducción de `ui-ux.md` v0.3. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.3:** §3 los listados tienen búsqueda en `?q=`, el filtro de estado Activas / Inactivas / Todas en `?status=`, paginación en el servidor de 25 filas en `?page=` y tarjetas en el teléfono; reactivar no pide confirmación ([spec 02](../../specs/es/02-internal-companies.md)).
 
 **Cambios v0.2:** §2 el inicio antes de la Etapa 1 es la página provisional `/`; en móvil el menú lateral se vuelve una barra superior plegable ([spec 01](../../specs/es/01-base-and-auth.md)).
 
@@ -37,9 +39,9 @@ Inicio después del login (`/`): **Cumpleaños** cuando exista la Etapa 3; antes
 ## 3. Patrones comunes
 | Patrón | Regla |
 |---|---|
-| Listas | Tabla con buscador y filtros arriba; paginación o "cargar más" cuando haga falta; acciones de la fila en un menú al final |
+| Listas | Tabla con buscador y filtros arriba: búsqueda por nombre en `?q=`; filtro de estado Activas / Inactivas / Todas en `?status=`, por defecto Activas; paginación en el servidor de 25 filas con Anterior / Siguiente y "Página N de M" (`?page=`); en el teléfono, una tarjeta apilada por fila en lugar de tabla; acciones de la fila en un menú al final |
 | Formularios | Una columna; campos obligatorios marcados; validación con Zod en el servidor, mostrada junto a cada campo; botones Guardar / Cancelar abajo |
-| Eliminar / desactivar | Diálogo de confirmación que nombra el elemento; bloqueado con explicación cuando aplica [BR-12](business-rules.md#br-12-desactivación-de-empresas) |
+| Eliminar / desactivar | Diálogo de confirmación que nombra el elemento; bloqueado con explicación cuando aplica [BR-12](business-rules.md#br-12-desactivación-de-empresas). Reactivar no pide confirmación |
 | Respuesta | Toast para éxito; mensaje en línea para errores que el usuario puede corregir |
 | Estado vacío | Texto corto más la acción principal (ej. "No hay clientes. Agregar cliente") |
 | Cargando | Skeletons en listas; botón deshabilitado con indicador al enviar |

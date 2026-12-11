@@ -45,3 +45,4 @@ Defined by spec 01 (Stage 0).
 | `npm run db:start` | `supabase start` (local Supabase on Docker) |
 | `npm run db:stop` | `supabase stop` |
 | `npm run db:reset` | `supabase db reset` (re-applies migrations and seed) |
+| `npm run db:types` | `supabase gen types typescript --local > src/lib/db/database.types.ts` (run after changing a migration) |

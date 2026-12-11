@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.5)
+# InnovaBirthday: Base de datos (v0.6)
 
-> Traducción de `database.md` v0.5. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.6. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.6:** `internal_companies` tiene una verificación de longitud y un índice único sobre `name` que no distingue mayúsculas, y sus políticas RLS quedan listadas ([spec 02](../../specs/es/02-internal-companies.md)).
 
 **Cambios v0.5:** `target_date` es la fecha cubierta con su propio año (antes decía "en el año en curso"); el índice de `clients` usa una sintaxis de expresión válida; la unicidad de plantillas aplica solo a las activas; preguntas abiertas sobre reenvíos manuales y fechas de nacimiento sin año.
 
@@ -72,10 +74,12 @@ create type holiday_kind as enum ('official','company');
 
 create table internal_companies (          -- empresas propias
   id uuid primary key default gen_random_uuid(),
-  name text not null,
+  name text not null check (char_length(name) between 1 and 100),
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
+create unique index internal_companies_name_uniq
+  on internal_companies (lower(name));      -- sin distinguir mayúsculas; cuenta las filas inactivas
 
 create table client_companies (            -- empresas de los clientes
   id uuid primary key default gen_random_uuid(),
@@ -164,6 +168,7 @@ create unique index email_log_daily_uniq
 ## Seguridad a nivel de fila (RLS)
 - RLS activado en todas las tablas.
 - Los usuarios autenticados pueden leer y escribir todas las tablas (sin roles en el MVP); `email_log` es de solo lectura para ellos.
+- `internal_companies` tiene políticas `select`, `insert`, `update` y `delete` para `authenticated` (spec 02). La aplicación nunca borra filas: las desactiva ([BR-13](business-rules.md#br-13-borrado-lógico)).
 - Los usuarios anónimos no tienen acceso.
 - Las tareas programadas y el envío de correos usan la clave de servicio, solo en código de servidor.
 

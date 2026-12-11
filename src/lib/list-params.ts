@@ -1,0 +1,87 @@
+/**
+ * Pure helpers that read list parameters (`?status=`, `?page=`) from the URL
+ * and turn them into a page range for the database. No I/O.
+ *
+ * @see SPEC 02, "List parameters"
+ */
+
+/** Rows per page in every list of the app. */
+export const PAGE_SIZE = 25;
+
+/** Which rows a list shows, by active state. */
+export type StatusFilter = "active" | "inactive" | "all";
+
+/**
+ * Inclusive, 0-based row range for a page, as used by Supabase `.range()`.
+ */
+export type PageRange = { from: number; to: number };
+
+/**
+ * Reads the status filter from the URL. Anything unknown, missing or
+ * repeated falls back to `'active'`, the default view.
+ *
+ * @param raw - The `status` search parameter as Next.js gives it.
+ * @returns The filter to apply.
+ */
+export function parseStatusFilter(
+  raw: string | string[] | undefined,
+): StatusFilter {
+  if (raw === "inactive" || raw === "all") return raw;
+  return "active";
+}
+
+/**
+ * Reads the page number from the URL. Only a positive whole number counts;
+ * anything else (missing, repeated, zero, negative, decimal, text) is page 1.
+ *
+ * @param raw - The `page` search parameter as Next.js gives it.
+ * @returns A page number starting at 1.
+ */
+export function parsePage(raw: string | string[] | undefined): number {
+  if (typeof raw !== "string" || !/^[1-9]\d*$/.test(raw)) return 1;
+  const page = Number(raw);
+  return Number.isSafeInteger(page) ? page : 1;
+}
+
+/**
+ * Row range for one page, inclusive and 0-based, for Supabase `.range()`.
+ *
+ * @param page - Page number starting at 1.
+ * @returns `from` and `to` indexes, e.g. page 2 gives 25 to 49.
+ */
+export function getPageRange(page: number): PageRange {
+  const from = (page - 1) * PAGE_SIZE;
+  return { from, to: from + PAGE_SIZE - 1 };
+}
+
+/**
+ * Number of pages for a row count. An empty list still has one page, so the
+ * "Página 1 de 1" label is always valid.
+ *
+ * @param total - Number of matching rows.
+ * @returns At least 1.
+ */
+export function getTotalPages(total: number): number {
+  return Math.max(1, Math.ceil(total / PAGE_SIZE));
+}
+
+/**
+ * Builds a list URL for links and forms. Empty values are left out, so the
+ * URL stays short and the defaults apply.
+ *
+ * @param pathname - The list route, e.g. `/internal-companies`.
+ * @param params - The values to keep in the URL. `undefined` or `''` is omitted.
+ * @returns The path with its query string, e.g. `/internal-companies?q=ana&page=2`.
+ */
+export function buildListHref(
+  pathname: string,
+  params: { q?: string; status?: StatusFilter; page?: number },
+): string {
+  const search = new URLSearchParams();
+  if (params.q) search.set("q", params.q);
+  if (params.status) search.set("status", params.status);
+  if (params.page !== undefined) search.set("page", String(params.page));
+
+  const query = search.toString();
+  return query ? `${pathname}?${query}` : pathname;
+}
