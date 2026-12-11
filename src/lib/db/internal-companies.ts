@@ -1,0 +1,237 @@
+/**
+ * Data access for internal companies (`internal_companies`). Runs as the
+ * signed-in user under RLS, so callers must check the session first (the
+ * Server Actions and pages do this with `requireUser()`).
+ *
+ * @see SPEC 02, "Data access"
+ */
+import "server-only";
+
+import type { Tables, TablesInsert } from "@/lib/db/database.types";
+import { createSupabaseServerClient } from "@/lib/db/supabase-server";
+import {
+  getPageRange,
+  getTotalPages,
+  type StatusFilter,
+} from "@/lib/list-params";
+
+/** One row of `internal_companies`, as stored. */
+export type InternalCompany = Tables<"internal_companies">;
+
+/** Values that create or rename an internal company. */
+export type InternalCompanyInput = Pick<
+  TablesInsert<"internal_companies">,
+  "name"
+>;
+
+/** Parameters of the list: search term, status filter and requested page. */
+export type ListInternalCompaniesParams = {
+  q: string;
+  status: StatusFilter;
+  page: number;
+};
+
+/** One page of the list, with the total number of matching rows. */
+export type InternalCompanyList = {
+  rows: InternalCompany[];
+  total: number;
+  /** The page actually shown; it can be lower than requested (see {@link listInternalCompanies}). */
+  page: number;
+};
+
+/**
+ * A write that failed because the name is already used (case-insensitively,
+ * active or inactive).
+ */
+export type DuplicateNameResult = {
+  ok: false;
+  reason: "duplicate";
+  /** Whether the company that already has this name is active. */
+  existingActive: boolean;
+};
+
+/**
+ * Escapes the LIKE wildcards (`%`, `_`) and the escape character itself, so
+ * the search term matches literally.
+ *
+ * @param term - Raw text typed by the user.
+ * @returns The term, ready to use inside `ilike`.
+ */
+function escapeLike(term: string): string {
+  return term.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
+/**
+ * Loads one page of the list, sorted by name, with the exact total count.
+ *
+ * @param params - Search term, status filter and page to load.
+ * @returns The rows of that page and the total number of matching rows.
+ */
+async function fetchPage(
+  params: ListInternalCompaniesParams,
+): Promise<{ rows: InternalCompany[]; total: number }> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from("internal_companies")
+    .select("*", { count: "exact" });
+
+  if (params.status !== "all")
+    query = query.eq("active", params.status === "active");
+
+  const term = params.q.trim();
+  if (term) query = query.ilike("name", `%${escapeLike(term)}%`);
+
+  const { from, to } = getPageRange(params.page);
+  const { data, count, error } = await query
+    .order("name", { ascending: true })
+    .range(from, to);
+  if (error) throw error;
+
+  return { rows: data, total: count ?? 0 };
+}
+
+/**
+ * Lists internal companies for the list screen. A page past the last one
+ * shows the last page instead, and the returned `page` says which one it is.
+ *
+ * @param params - Search term, status filter and requested page.
+ * @returns The rows of the page shown, the total and that page number.
+ * @throws The Supabase error when the query fails.
+ */
+export async function listInternalCompanies(
+  params: ListInternalCompaniesParams,
+): Promise<InternalCompanyList> {
+  const first = await fetchPage(params);
+  const lastPage = getTotalPages(first.total);
+
+  if (params.page <= lastPage) return { ...first, page: params.page };
+
+  const last = await fetchPage({ ...params, page: lastPage });
+  return { ...last, page: lastPage };
+}
+
+/**
+ * Loads one internal company by id.
+ *
+ * @param id - UUID of the company (validate it before calling).
+ * @returns The company, or `null` when there is no row with that id.
+ * @throws The Supabase error when the query fails.
+ */
+export async function getInternalCompany(
+  id: string,
+): Promise<InternalCompany | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("internal_companies")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+
+  return data;
+}
+
+/**
+ * Looks up which company already uses a name, to explain a duplicate.
+ *
+ * @param name - The name being saved.
+ * @returns Whether the existing company with that name is active. Defaults
+ *   to `true` if it disappeared between the failed write and this lookup.
+ */
+async function findExistingActive(name: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("internal_companies")
+    .select("active")
+    .ilike("name", escapeLike(name))
+    .maybeSingle();
+  if (error) throw error;
+
+  return data?.active ?? true;
+}
+
+/**
+ * Creates an internal company. A name already in use (any case, active or
+ * inactive) is returned as a value, not thrown.
+ *
+ * @param input - The name of the new company.
+ * @returns The new company id, or a {@link DuplicateNameResult}.
+ * @throws The Supabase error for any failure other than a duplicate name.
+ */
+export async function insertInternalCompany(
+  input: InternalCompanyInput,
+): Promise<{ ok: true; id: string } | DuplicateNameResult> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("internal_companies")
+    .insert({ name: input.name })
+    .select("id")
+    .single();
+
+  if (error?.code === "23505") {
+    return {
+      ok: false,
+      reason: "duplicate",
+      existingActive: await findExistingActive(input.name),
+    };
+  }
+  if (error) throw error;
+
+  return { ok: true, id: data.id };
+}
+
+/**
+ * Renames an internal company. A name already used by another company is
+ * returned as a value, not thrown.
+ *
+ * @param id - UUID of the company to rename.
+ * @param input - The new name.
+ * @returns `ok` on success, `not_found` when no row has that id, or a
+ *   {@link DuplicateNameResult}.
+ * @throws The Supabase error for any failure other than a duplicate name.
+ */
+export async function updateInternalCompany(
+  id: string,
+  input: InternalCompanyInput,
+): Promise<
+  { ok: true } | { ok: false; reason: "not_found" } | DuplicateNameResult
+> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("internal_companies")
+    .update({ name: input.name })
+    .eq("id", id)
+    .select("id");
+
+  if (error?.code === "23505") {
+    return {
+      ok: false,
+      reason: "duplicate",
+      existingActive: await findExistingActive(input.name),
+    };
+  }
+  if (error) throw error;
+  if (data.length === 0) return { ok: false, reason: "not_found" };
+
+  return { ok: true };
+}
+
+/**
+ * Sets the active flag of an internal company (soft delete, BR-13).
+ *
+ * @param id - UUID of the company.
+ * @param active - `false` to deactivate, `true` to reactivate.
+ * @returns Nothing on success.
+ * @throws The Supabase error when the update fails.
+ */
+export async function setInternalCompanyActive(
+  id: string,
+  active: boolean,
+): Promise<void> {
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase
+    .from("internal_companies")
+    .update({ active })
+    .eq("id", id);
+  if (error) throw error;
+}
