@@ -4,11 +4,15 @@
  * "Cerrar sesión". Checks the session itself instead of trusting the interceptor.
  */
 import { Menu } from "lucide-react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/lib/auth";
 
 import { signOut } from "./actions";
+
+/** Section links of the side menu, in display order. */
+const SECTIONS = [{ href: "/internal-companies", label: "Empresas internas" }];
 
 /**
  * Wraps protected pages with the menu.
@@ -28,19 +32,36 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
             InnovaBirthday
             <Menu className="size-5" aria-label="Abrir menú" />
           </summary>
+          <SectionNav />
           <UserSection email={email} />
         </details>
 
         <div className="hidden h-full flex-col md:flex">
           <p className="p-4 font-semibold">InnovaBirthday</p>
-          {/* Section links are added here from Stage 1 on. */}
-          <nav className="flex-1" aria-label="Menú principal" />
+          <SectionNav />
           <UserSection email={email} />
         </div>
       </aside>
 
       <main className="flex-1 p-6">{children}</main>
     </div>
+  );
+}
+
+/** The section links of the side menu (used on desktop and on mobile). */
+function SectionNav() {
+  return (
+    <nav className="flex flex-1 flex-col gap-1 p-2" aria-label="Menú principal">
+      {SECTIONS.map((section) => (
+        <Link
+          key={section.href}
+          href={section.href}
+          className="rounded-md px-3 py-2 text-sm hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+        >
+          {section.label}
+        </Link>
+      ))}
+    </nav>
   );
 }
 

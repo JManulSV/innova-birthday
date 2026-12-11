@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PAGE_SIZE,
+  buildListHref,
   getPageRange,
   getTotalPages,
   parsePage,
@@ -64,5 +65,35 @@ describe("getTotalPages", () => {
 
   it("returns 2 when one row spills onto a second page", () => {
     expect(getTotalPages(26)).toBe(2);
+  });
+});
+
+describe("buildListHref", () => {
+  it("returns the bare path when no value is set", () => {
+    expect(buildListHref("/internal-companies", {})).toBe(
+      "/internal-companies",
+    );
+  });
+
+  it("keeps every given value in the query string", () => {
+    expect(
+      buildListHref("/internal-companies", {
+        q: "interna 1",
+        status: "all",
+        page: 2,
+      }),
+    ).toBe("/internal-companies?q=interna+1&status=all&page=2");
+  });
+
+  it("leaves out an empty search term", () => {
+    expect(
+      buildListHref("/internal-companies", { q: "", status: "active" }),
+    ).toBe("/internal-companies?status=active");
+  });
+
+  it("keeps page 1 when it is given explicitly", () => {
+    expect(buildListHref("/internal-companies", { page: 1 })).toBe(
+      "/internal-companies?page=1",
+    );
   });
 });

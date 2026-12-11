@@ -64,3 +64,24 @@ export function getPageRange(page: number): PageRange {
 export function getTotalPages(total: number): number {
   return Math.max(1, Math.ceil(total / PAGE_SIZE));
 }
+
+/**
+ * Builds a list URL for links and forms. Empty values are left out, so the
+ * URL stays short and the defaults apply.
+ *
+ * @param pathname - The list route, e.g. `/internal-companies`.
+ * @param params - The values to keep in the URL. `undefined` or `''` is omitted.
+ * @returns The path with its query string, e.g. `/internal-companies?q=ana&page=2`.
+ */
+export function buildListHref(
+  pathname: string,
+  params: { q?: string; status?: StatusFilter; page?: number },
+): string {
+  const search = new URLSearchParams();
+  if (params.q) search.set("q", params.q);
+  if (params.status) search.set("status", params.status);
+  if (params.page !== undefined) search.set("page", String(params.page));
+
+  const query = search.toString();
+  return query ? `${pathname}?${query}` : pathname;
+}

@@ -62,18 +62,45 @@ function escapeLike(term: string): string {
 }
 
 /**
- * Loads one page of the list, sorted by name, with the exact total count.
+ * Counts the rows that match the search term and status filter.
  *
- * @param params - Search term, status filter and page to load.
- * @returns The rows of that page and the total number of matching rows.
+ * @param params - Search term and status filter (the page is not used).
+ * @returns The number of matching rows.
+ * @throws The Supabase error when the query fails.
  */
-async function fetchPage(
+async function countMatches(
   params: ListInternalCompaniesParams,
-): Promise<{ rows: InternalCompany[]; total: number }> {
+): Promise<number> {
   const supabase = await createSupabaseServerClient();
   let query = supabase
     .from("internal_companies")
-    .select("*", { count: "exact" });
+    .select("id", { count: "exact", head: true });
+
+  if (params.status !== "all")
+    query = query.eq("active", params.status === "active");
+
+  const term = params.q.trim();
+  if (term) query = query.ilike("name", `%${escapeLike(term)}%`);
+
+  const { count, error } = await query;
+  if (error) throw error;
+
+  return count ?? 0;
+}
+
+/**
+ * Loads the rows of one page, sorted by name. The page must already be
+ * within range (see {@link listInternalCompanies}).
+ *
+ * @param params - Search term, status filter and page to load.
+ * @returns The rows of that page.
+ * @throws The Supabase error when the query fails.
+ */
+async function fetchRows(
+  params: ListInternalCompaniesParams,
+): Promise<InternalCompany[]> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase.from("internal_companies").select("*");
 
   if (params.status !== "all")
     query = query.eq("active", params.status === "active");
@@ -82,32 +109,31 @@ async function fetchPage(
   if (term) query = query.ilike("name", `%${escapeLike(term)}%`);
 
   const { from, to } = getPageRange(params.page);
-  const { data, count, error } = await query
+  const { data, error } = await query
     .order("name", { ascending: true })
     .range(from, to);
   if (error) throw error;
 
-  return { rows: data, total: count ?? 0 };
+  return data;
 }
 
 /**
- * Lists internal companies for the list screen. A page past the last one
- * shows the last page instead, and the returned `page` says which one it is.
+ * Lists internal companies for the list screen. The total is counted first and
+ * the requested page is clamped to the last one, so a page past the end shows
+ * the last page instead of an empty range. The returned `page` says which one.
  *
  * @param params - Search term, status filter and requested page.
  * @returns The rows of the page shown, the total and that page number.
- * @throws The Supabase error when the query fails.
+ * @throws The Supabase error when a query fails.
  */
 export async function listInternalCompanies(
   params: ListInternalCompaniesParams,
 ): Promise<InternalCompanyList> {
-  const first = await fetchPage(params);
-  const lastPage = getTotalPages(first.total);
+  const total = await countMatches(params);
+  const page = Math.min(params.page, getTotalPages(total));
+  const rows = await fetchRows({ ...params, page });
 
-  if (params.page <= lastPage) return { ...first, page: params.page };
-
-  const last = await fetchPage({ ...params, page: lastPage });
-  return { ...last, page: lastPage };
+  return { rows, total, page };
 }
 
 /**

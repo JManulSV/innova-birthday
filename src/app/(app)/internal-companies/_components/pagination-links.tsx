@@ -1,0 +1,72 @@
+/**
+ * Pagination for the internal companies list: "Anterior" / "Siguiente" links
+ * and the "Página N de M" label. Each link keeps the search term and filter.
+ */
+import Link from "next/link";
+
+import { Button, buttonVariants } from "@/components/ui/button";
+import { buildListHref, type StatusFilter } from "@/lib/list-params";
+
+/**
+ * Renders the pager. The direction that does not exist is shown as a disabled
+ * button instead of a link.
+ *
+ * @param props.q - The current search term, kept in each link.
+ * @param props.status - The current status filter, kept in each link.
+ * @param props.page - The page being shown (1-based).
+ * @param props.totalPages - Total number of pages, at least 1.
+ */
+
+
+export function PaginationLinks({
+  q,
+  status,
+  page,
+  totalPages,
+}: {
+  q: string;
+  status: StatusFilter;
+  page: number;
+  totalPages: number;
+}) {
+  const previousHref = buildListHref("/internal-companies", {
+    q,
+    status,
+    page: page - 1,
+  });
+  const nextHref = buildListHref("/internal-companies", {
+    q,
+    status,
+    page: page + 1,
+  });
+  const linkClass = buttonVariants({ variant: "outline", size: "sm" });
+
+  return (
+    <nav
+      aria-label="Paginación"
+      className="flex items-center justify-between gap-2"
+    >
+      {page > 1 ? (
+        <Link href={previousHref} className={linkClass}>
+          Anterior
+        </Link>
+      ) : (
+        <Button variant="outline" size="sm" disabled>
+          Anterior
+        </Button>
+      )}
+      <span className="text-sm text-muted-foreground">
+        Página {page} de {totalPages}
+      </span>
+      {page < totalPages ? (
+        <Link href={nextHref} className={linkClass}>
+          Siguiente
+        </Link>
+      ) : (
+        <Button variant="outline" size="sm" disabled>
+          Siguiente
+        </Button>
+      )}
+    </nav>
+  );
+}
