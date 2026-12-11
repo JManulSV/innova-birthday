@@ -27,6 +27,8 @@ import {
 } from "@/lib/db/client-companies";
 import { getTotalPages, parsePage, parseStatusFilter } from "@/lib/list-params";
 
+import { ClientCompanyRowActions } from "./_components/client-company-row-actions";
+
 /** Page title shown in the browser tab. */
 export const metadata: Metadata = {
   title: "Empresas cliente · InnovaBirthday",
@@ -112,8 +114,8 @@ function EmptyState({ q }: { q: string }) {
 }
 
 /**
- * Desktop table of client companies: name and status only (notes are not
- * shown in the list).
+ * Desktop table of client companies: name and status, plus the row actions
+ * menu. Notes are not shown in the list.
  *
  * @param props.rows - The companies of the current page.
  */
@@ -125,6 +127,9 @@ function CompanyTable({ rows }: { rows: ClientCompany[] }) {
           <TableRow>
             <TableHead>Nombre</TableHead>
             <TableHead>Estado</TableHead>
+            <TableHead>
+              <span className="sr-only">Acciones</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -133,6 +138,13 @@ function CompanyTable({ rows }: { rows: ClientCompany[] }) {
               <TableCell className="font-medium">{company.name}</TableCell>
               <TableCell>
                 <StatusBadge active={company.active} />
+              </TableCell>
+              <TableCell className="w-12 text-right">
+                <ClientCompanyRowActions
+                  id={company.id}
+                  name={company.name}
+                  active={company.active}
+                />
               </TableCell>
             </TableRow>
           ))}
@@ -156,7 +168,14 @@ function CompanyCards({ rows }: { rows: ClientCompany[] }) {
           <Card>
             <CardContent className="flex items-center justify-between gap-3">
               <span className="font-medium">{company.name}</span>
-              <StatusBadge active={company.active} />
+              <div className="flex items-center gap-2">
+                <StatusBadge active={company.active} />
+                <ClientCompanyRowActions
+                  id={company.id}
+                  name={company.name}
+                  active={company.active}
+                />
+              </div>
             </CardContent>
           </Card>
         </li>
