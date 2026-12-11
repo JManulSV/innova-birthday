@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.3)
+# InnovaBirthday: Roadmap (v0.4)
 
-> Traducción de `roadmap.md` v0.3. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.4. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.4:** la Etapa 1 se divide en `02-internal-companies`, `03-client-companies` y `04-clients`; los números de las specs previstas de las etapas siguientes suben en uno. La spec `02-internal-companies` está implementada y espera revisión antes de marcarse `Implemented`.
 
 **Cambios v0.3:** la spec `01-base-and-auth` está `Implemented`; se alcanzó M1. El preview de Vercel se prueba por primera vez con el siguiente pull request.
 
@@ -28,12 +30,12 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 | Orden | Etapa | Estado de producto | Spec(s) previstas | Estado de la spec | Bloqueada por |
 |---|---|---|---|---|---|
 | 1 | 0. Base y acceso | Definida | [`01-base-and-auth`](../../specs/es/01-base-and-auth.md) | `Implemented` | — |
-| 2 | 1. Catálogos y clientes | Definida | `02-companies`, `03-clients` | Sin empezar | Etapa 0 |
-| 3 | 2. Plantillas e imágenes | Por detallar | `04-templates-and-images` | Sin empezar | Preguntas abiertas de la Etapa 2 (diseños, fuente) |
-| 4 | 3. Envío manual | Parcialmente definida | `05-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
-| 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `06-summaries-history-settings` | Sin empezar | Formato de los correos |
-| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `07-holidays`, `08-daily-greeting` | Sin empezar | Política de recuperación |
-| 7 | 5. Importación de hoja de cálculo | Por detallar | `09-import` | Sin empezar | Excel real |
+| 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients` | `02`: `Approved`, implementada, espera revisión; `03`, `04`: sin empezar | Etapa 0 |
+| 3 | 2. Plantillas e imágenes | Por detallar | `05-templates-and-images` | Sin empezar | Preguntas abiertas de la Etapa 2 (diseños, fuente) |
+| 4 | 3. Envío manual | Parcialmente definida | `06-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
+| 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `07-summaries-history-settings` | Sin empezar | Formato de los correos |
+| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `08-holidays`, `09-daily-greeting` | Sin empezar | Política de recuperación |
+| 7 | 5. Importación de hoja de cálculo | Por detallar | `10-import` | Sin empezar | Excel real |
 
 **Nota sobre el orden:** la importación va al final porque necesita el Excel real. Si cargar los clientes existentes es urgente, puede pasar justo después de la Etapa 1; nada más depende de ella.
 

@@ -1,8 +1,10 @@
 **English** · [Español](es/ui-ux.md)
 
-# InnovaBirthday: UI/UX (v0.2)
+# InnovaBirthday: UI/UX (v0.3)
 
 Derived from [product-spec.md](product-spec.md) v0.7. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+**Changes v0.3:** §3 lists get search in `?q=`, the status filter Activas / Inactivas / Todas in `?status=`, server-side pagination of 25 rows in `?page=`, and phone cards; reactivation asks for no confirmation ([spec 02](../specs/02-internal-companies.md)).
 
 **Changes v0.2:** §2 home before Stage 1 is the `/` placeholder; the side menu becomes a collapsible top bar on mobile ([spec 01](../specs/01-base-and-auth.md)).
 
@@ -35,9 +37,9 @@ Home after login (`/`): **Cumpleaños** once Stage 3 exists; before that, Client
 ## 3. Common patterns
 | Pattern | Rule |
 |---|---|
-| Lists | Table with search box and filters above it; pagination or "load more" when needed; row actions in a menu at the end of the row |
+| Lists | Table with search box and filters above it: search by name in `?q=`; status filter Activas / Inactivas / Todas in `?status=`, default Activas; server-side pagination of 25 rows with Anterior / Siguiente and "Página N de M" (`?page=`); on phones, one stacked card per row instead of a table; row actions in a menu at the end of the row |
 | Forms | One column; required fields marked; validation with Zod on the server and shown next to each field; Save / Cancel buttons at the bottom |
-| Delete / deactivate | Confirmation dialog that names the item; blocked with an explanation when [BR-12](business-rules.md#br-12-company-deactivation) applies |
+| Delete / deactivate | Confirmation dialog that names the item; blocked with an explanation when [BR-12](business-rules.md#br-12-company-deactivation) applies. Reactivating asks for no confirmation |
 | Feedback | Toast for success; inline message for errors the user can fix |
 | Empty state | Short text plus the main action (e.g. "No hay clientes. Agregar cliente") |
 | Loading | Skeletons in lists; disabled button with spinner on submit |
