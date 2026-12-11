@@ -226,27 +226,27 @@ src/
 
 ## Criterios de aceptación
 
-- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan en local, y el workflow de CI pasa en el pull request.
-- [ ] `npm run db:reset` aplica la migración y el seed sin errores; `internal_companies` tiene 30 filas, 28 activas.
-- [ ] RLS está activado en `internal_companies`; una petición solo con la anon key (sin sesión) no lee filas y no puede insertar.
-- [ ] La base de datos rechaza una segunda empresa interna cuyo nombre solo difiere en mayúsculas.
-- [ ] `src/lib/db/database.types.ts` se genera con `npm run db:types`, y `src/lib/db/internal-companies.ts` usa su tipo de fila (sin tipo de fila escrito a mano).
-- [ ] `npm test` cubre `list-params.ts` e `internalCompanySchema` con los casos de los pasos 3 y 7.
-- [ ] El menú lateral (escritorio y móvil) tiene un enlace "Empresas internas" que abre `/internal-companies`.
-- [ ] La lista muestra por defecto solo empresas activas, ordenadas por nombre; "Inactivas" y "Todas" muestran las filas correspondientes con badges "Activa" / "Inactiva".
-- [ ] Buscar "interna 1" con "Todas" muestra exactamente "Empresa interna 10" a "Empresa interna 19", y `q`, `status` y `page` están en la URL.
-- [ ] Con el seed, la lista muestra 25 filas en la página 1 y 3 en la página 2. Se muestra "Página 1 de 2", "Anterior" está deshabilitado en la página 1 y "Siguiente" en la última. `?page=99` muestra la última página y `?page=abc` la página 1.
-- [ ] Una búsqueda sin coincidencias muestra "No hay resultados para «q»."; sin ninguna empresa, la lista muestra el estado vacío con "Agregar empresa interna".
-- [ ] Crear una empresa con nombre válido muestra "Empresa guardada." y la empresa aparece en la lista.
-- [ ] Un nombre vacío muestra "Escribe el nombre." junto al campo. Un nombre de 101 caracteres muestra "El nombre no puede pasar de 100 caracteres.", y se conserva el valor escrito.
-- [ ] Crear o renombrar con el nombre de una empresa activa (en cualquier combinación de mayúsculas) muestra "Ya existe una empresa con ese nombre."; con una empresa inactiva, "Ya existe una empresa inactiva con ese nombre. Reactívala desde la lista."
-- [ ] Editar una empresa cambia su nombre; `/internal-companies/<uuid-desconocido>/edit` y `/internal-companies/abc/edit` muestran la página de no encontrado.
-- [ ] "Desactivar" abre un diálogo que nombra la empresa. Confirmar pone `active = false`, muestra "Empresa desactivada." y la fila sale de la lista "Activas"; "Cancelar" no cambia nada.
-- [ ] "Reactivar" en una empresa inactiva pone `active = true` y muestra "Empresa reactivada."
-- [ ] En una pantalla de ancho de teléfono, la lista muestra tarjetas apiladas sin scroll horizontal.
-- [ ] Cada Server Action verifica la sesión y valida la entrada con Zod en el servidor.
-- [ ] Cada módulo creado tiene un encabezado TSDoc y cada función, componente, acción, tipo y esquema exportado tiene comentario TSDoc. Se excluyen los archivos de terceros en `src/components/ui/` y el generado `database.types.ts`.
-- [ ] `docs/database.md`, `docs/ui-ux.md`, `docs/architecture.md`, `docs/roadmap.md`, sus copias en `docs/es/`, `CLAUDE.md` y ambos README están actualizados.
+- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan en local, y el workflow de CI pasa en el pull request. **Pendiente:** las comprobaciones locales pasan; el CI corre al abrir el pull request.
+- [x] `npm run db:reset` aplica la migración y el seed sin errores; `internal_companies` tiene 30 filas, 28 activas.
+- [x] RLS está activado en `internal_companies`; una petición solo con la anon key (sin sesión) no lee filas y no puede insertar.
+- [x] La base de datos rechaza una segunda empresa interna cuyo nombre solo difiere en mayúsculas.
+- [x] `src/lib/db/database.types.ts` se genera con `npm run db:types`, y `src/lib/db/internal-companies.ts` usa su tipo de fila (sin tipo de fila escrito a mano).
+- [x] `npm test` cubre `list-params.ts` e `internalCompanySchema` con los casos de los pasos 3 y 7.
+- [x] El menú lateral (escritorio y móvil) tiene un enlace "Empresas internas" que abre `/internal-companies`.
+- [x] La lista muestra por defecto solo empresas activas, ordenadas por nombre; "Inactivas" y "Todas" muestran las filas correspondientes con badges "Activa" / "Inactiva".
+- [x] Buscar "interna 1" con "Todas" muestra exactamente "Empresa interna 10" a "Empresa interna 19", y `q`, `status` y `page` están en la URL.
+- [x] Con el seed, la lista muestra 25 filas en la página 1 y 3 en la página 2. Se muestra "Página 1 de 2", "Anterior" está deshabilitado en la página 1 y "Siguiente" en la última. `?page=99` muestra la última página y `?page=abc` la página 1.
+- [x] Una búsqueda sin coincidencias muestra "No hay resultados para «q»."; sin ninguna empresa, la lista muestra el estado vacío con "Agregar empresa interna".
+- [x] Crear una empresa con nombre válido muestra "Empresa guardada." y la empresa aparece en la lista.
+- [x] Un nombre vacío muestra "Escribe el nombre." junto al campo. Un nombre de 101 caracteres muestra "El nombre no puede pasar de 100 caracteres.", y se conserva el valor escrito.
+- [x] Crear o renombrar con el nombre de una empresa activa (en cualquier combinación de mayúsculas) muestra "Ya existe una empresa con ese nombre."; con una empresa inactiva, "Ya existe una empresa inactiva con ese nombre. Reactívala desde la lista."
+- [x] Editar una empresa cambia su nombre; `/internal-companies/<uuid-desconocido>/edit` y `/internal-companies/abc/edit` muestran la página de no encontrado.
+- [x] "Desactivar" abre un diálogo que nombra la empresa. Confirmar pone `active = false`, muestra "Empresa desactivada." y la fila sale de la lista "Activas"; "Cancelar" no cambia nada.
+- [x] "Reactivar" en una empresa inactiva pone `active = true` y muestra "Empresa reactivada."
+- [x] En una pantalla de ancho de teléfono, la lista muestra tarjetas apiladas sin scroll horizontal.
+- [x] Cada Server Action verifica la sesión y valida la entrada con Zod en el servidor.
+- [x] Cada módulo creado tiene un encabezado TSDoc y cada función, componente, acción, tipo y esquema exportado tiene comentario TSDoc. Se excluyen los archivos de terceros en `src/components/ui/` y el generado `database.types.ts`.
+- [x] `docs/database.md`, `docs/ui-ux.md`, `docs/architecture.md`, `docs/roadmap.md`, sus copias en `docs/es/`, `CLAUDE.md` y ambos README están actualizados.
 
 ## Decisiones
 
