@@ -29,10 +29,14 @@ Requirements: Node.js 24, npm and Docker.
 4. Run the app: `npm run dev`, then open http://localhost:3000.
 5. Sign in with the local test user: `admin@example.com` / `password123` (fake, created by `supabase/seed.sql`).
 
+To open the app from another device on your network (not `localhost`), set `DEV_ORIGIN` in `.env.local` to the address of this machine, for example `DEV_ORIGIN=192.168.1.20`, and restart `npm run dev`. It only affects development.
+
+After you add or change a migration in `supabase/migrations/`, run `npm run db:types` to regenerate the typed Supabase client (`src/lib/db/database.types.ts`).
+
 Local Supabase Studio is at http://127.0.0.1:54323. `npm run db:reset` rebuilds the local database and the test user; `npm run db:stop` stops it. All scripts are listed in [CLAUDE.md](CLAUDE.md#commands).
 
 ### Creating a user (test and production)
 Public sign-up is disabled, and the app has no user management. An administrator creates each user in the Supabase dashboard of the project (test or production): **Authentication → Users → Add user → Create new user**, with the person's email and a password, and **Auto Confirm User** checked. Passwords are also reset there.
 
 ## Status
-Stage 0 (foundation and access) done: [spec 01](specs/01-base-and-auth.md) is implemented and live (M1). Next: Stage 1 (catalogs and clients).
+Stage 0 (foundation and access) done: [spec 01](specs/01-base-and-auth.md) is implemented and live (M1). Stage 1 (catalogs and clients) is in progress: [spec 02](specs/02-internal-companies.md) (internal companies) is implemented and awaits review. Next: client companies (spec 03).
