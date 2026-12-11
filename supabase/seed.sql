@@ -62,3 +62,13 @@ insert into auth.identities (
 insert into internal_companies (name, active)
 select 'Empresa interna ' || lpad(n::text, 2, '0'), n <= 28
 from generate_series(1, 30) as n;
+
+-- Fake client companies (SPEC 03): "Empresa cliente 01" to "30".
+-- 28 are active; 29 and 30 are inactive. Every fifth one (05, 10, ... 30) has
+-- a note; the others have no note (null, never '').
+insert into client_companies (name, notes, active)
+select
+  'Empresa cliente ' || lpad(n::text, 2, '0'),
+  case when n % 5 = 0 then 'Nota de prueba.' else null end,
+  n <= 28
+from generate_series(1, 30) as n;
