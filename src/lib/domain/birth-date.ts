@@ -6,7 +6,7 @@
  */
 
 /** Earliest birth date the system accepts (SPEC 04, enforced in the database too). */
-const EARLIEST_BIRTH_DATE = "1900-01-01";
+export const EARLIEST_BIRTH_DATE = "1900-01-01";
 
 const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -17,7 +17,7 @@ const ISO_DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
  * @param value - The date to check.
  * @returns `true` when the string is a real date.
  */
-function isRealCalendarDate(value: string): boolean {
+export function isRealCalendarDate(value: string): boolean {
   const match = ISO_DATE_PATTERN.exec(value);
   if (!match) return false;
 
