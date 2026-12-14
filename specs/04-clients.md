@@ -192,7 +192,7 @@ listSelectableCompanies(): Promise<{ internal: CompanyOption[]; client: CompanyO
 
 `supabase/seed.sql` adds fake data only: 40 clients named "Cliente de prueba 01" to "Cliente de prueba 40".
 
-- Client `i` is born on the 15th of month `((i − 1) mod 12) + 1`, in year `1975 + i`. Client 14 is born on `1992-02-29`, so February has a leap-day birthday.
+- Client `i` is born on the 15th of month `((i − 1) mod 12) + 1`, in year `1975 + i`. Exception: client 14 is born on `1992-02-29` (not `1989-02-15`), so February has a leap-day birthday.
 - Client `i` belongs to "Empresa interna 01" when `i` is odd and to "Empresa interna 02" when `i` is even.
 - Client `i` has no client company when `i` is a multiple of 3. Otherwise it belongs to "Empresa cliente 01" when `i` is odd and to "Empresa cliente 02" when `i` is even.
 - Gender cycles through `female`, `male` and `unspecified` by `i`.

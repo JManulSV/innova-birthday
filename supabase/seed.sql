@@ -72,3 +72,41 @@ select
   case when n % 5 = 0 then 'Nota de prueba.' else null end,
   n <= 28
 from generate_series(1, 30) as n;
+
+-- Fake clients (SPEC 04): "Cliente de prueba 01" to "40". Fake names, emails
+-- and phones only. Client n is born on the 15th of month ((n - 1) mod 12) + 1
+-- in year 1975 + n, except client 14, born on 1992-02-29 (leap day).
+-- Odd n belongs to "Empresa interna 01", even n to "02". Multiples of 3 have no
+-- client company; other odd n belong to "Empresa cliente 01", even n to "02".
+-- Gender cycles by n mod 3: 1 female, 2 male, 0 unspecified. Clients 39 and 40
+-- are inactive. Every fifth client (05, 10, ... 40) has a note.
+insert into clients (
+  full_name,
+  email,
+  phone,
+  birth_date,
+  gender,
+  internal_company_id,
+  client_company_id,
+  notes,
+  active
+)
+select
+  'Cliente de prueba ' || lpad(n::text, 2, '0'),
+  'cliente' || lpad(n::text, 2, '0') || '@example.com',
+  '+52 555 000 ' || lpad(n::text, 2, '0'),
+  case
+    when n = 14 then date '1992-02-29'
+    else make_date(1975 + n, ((n - 1) % 12) + 1, 15)
+  end,
+  (case n % 3 when 1 then 'female' when 2 then 'male' else 'unspecified' end)::gender,
+  (select id from internal_companies
+    where name = 'Empresa interna ' || case when n % 2 = 1 then '01' else '02' end),
+  case
+    when n % 3 = 0 then null
+    else (select id from client_companies
+      where name = 'Empresa cliente ' || case when n % 2 = 1 then '01' else '02' end)
+  end,
+  case when n % 5 = 0 then 'Nota de prueba.' else null end,
+  n <= 38
+from generate_series(1, 40) as n;

@@ -196,7 +196,7 @@ listSelectableCompanies(): Promise<{ internal: CompanyOption[]; client: CompanyO
 
 `supabase/seed.sql` agrega solo datos falsos: 40 clientes llamados "Cliente de prueba 01" a "Cliente de prueba 40".
 
-- El cliente `i` nace el día 15 del mes `((i − 1) mod 12) + 1`, en el año `1975 + i`. El cliente 14 nace el `1992-02-29`, para que febrero tenga un cumpleaños en día bisiesto.
+- El cliente `i` nace el día 15 del mes `((i − 1) mod 12) + 1`, en el año `1975 + i`. Excepción: el cliente 14 nace el `1992-02-29` (no el `1989-02-15`), para que febrero tenga un cumpleaños en día bisiesto.
 - El cliente `i` pertenece a "Empresa interna 01" cuando `i` es impar y a "Empresa interna 02" cuando `i` es par.
 - El cliente `i` no tiene empresa cliente cuando `i` es múltiplo de 3. Si no, pertenece a "Empresa cliente 01" cuando `i` es impar y a "Empresa cliente 02" cuando `i` es par.
 - El sexo rota entre `female`, `male` y `unspecified` según `i`.
