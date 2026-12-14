@@ -37,6 +37,32 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"clients": {
+                  Row: {
+                    "active": boolean,"birth_date": string,"birth_month": number | null,"client_company_id": string | null,"created_at": string,"email": string | null,"full_name": string,"gender": Database["public"]['Enums']["gender"],"id": string,"internal_company_id": string,"notes": string | null,"phone": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"birth_date": string,"birth_month"?: never,"client_company_id"?: string | null,"created_at"?: string,"email"?: string | null,"full_name": string,"gender"?: Database["public"]['Enums']["gender"],"id"?: string,"internal_company_id": string,"notes"?: string | null,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"birth_date"?: string,"birth_month"?: never,"client_company_id"?: string | null,"created_at"?: string,"email"?: string | null,"full_name"?: string,"gender"?: Database["public"]['Enums']["gender"],"id"?: string,"internal_company_id"?: string,"notes"?: string | null,"phone"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "clients_client_company_id_fkey"
+      columns: ["client_company_id"]
+isOneToOne: false
+      referencedRelation: "client_companies"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "clients_internal_company_id_fkey"
+      columns: ["internal_company_id"]
+isOneToOne: false
+      referencedRelation: "internal_companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"internal_companies": {
                   Row: {
                     "active": boolean,"created_at": string,"id": string,"name": string
@@ -60,7 +86,7 @@ export type Database = {
             [_ in never]: never
           }
           Enums: {
-            [_ in never]: never
+            "gender": "female"|"male"|"unspecified"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -180,7 +206,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            
+            "gender": ["female", "male", "unspecified"]
           }
         }
 } as const
