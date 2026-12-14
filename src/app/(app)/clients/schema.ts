@@ -18,6 +18,13 @@ import { todayInMexico } from "@/lib/domain/mexico-date";
 export type Gender = "female" | "male" | "unspecified";
 
 /**
+ * Placeholder for a client company that is no longer active: the form shows
+ * it instead of preselecting "Ninguna", so saving cannot unlink it silently.
+ * It is not a UUID, so the schema rejects it until the user picks a company.
+ */
+export const PENDING_CLIENT_COMPANY = "pending";
+
+/**
  * Returns the message for a birth date that cannot be saved, or `undefined`
  * when it is valid. The messages say which rule failed.
  *
