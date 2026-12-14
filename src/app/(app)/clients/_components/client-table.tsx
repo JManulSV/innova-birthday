@@ -15,6 +15,8 @@ import {
 import type { ClientRow } from "@/lib/db/clients";
 import { formatBirthDate } from "@/lib/domain/birth-date";
 
+import { ClientRowActions } from "./client-row-actions";
+
 /** Text shown when a client has no client company. */
 const NO_COMPANY_LABEL = "Sin empresa cliente";
 
@@ -34,6 +36,9 @@ export function ClientTable({ rows }: { rows: ClientRow[] }) {
             <TableHead>Empresa interna</TableHead>
             <TableHead>Empresa cliente</TableHead>
             <TableHead>Estado</TableHead>
+            <TableHead>
+              <span className="sr-only">Acciones</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -47,6 +52,13 @@ export function ClientTable({ rows }: { rows: ClientRow[] }) {
               </TableCell>
               <TableCell>
                 <StatusBadge active={client.active} />
+              </TableCell>
+              <TableCell className="w-12 text-right">
+                <ClientRowActions
+                  id={client.id}
+                  name={client.full_name}
+                  active={client.active}
+                />
               </TableCell>
             </TableRow>
           ))}
@@ -71,7 +83,14 @@ export function ClientCards({ rows }: { rows: ClientRow[] }) {
             <CardContent className="flex flex-col gap-1">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-medium">{client.full_name}</span>
-                <StatusBadge active={client.active} />
+                <div className="flex items-center gap-2">
+                  <StatusBadge active={client.active} />
+                  <ClientRowActions
+                    id={client.id}
+                    name={client.full_name}
+                    active={client.active}
+                  />
+                </div>
               </div>
               <p className="text-sm text-muted-foreground">
                 {formatBirthDate(client.birth_date)} ·{" "}

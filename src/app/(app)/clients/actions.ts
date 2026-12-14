@@ -1,7 +1,8 @@
 /**
- * Server Actions for clients: create and update from the form. Each one checks
- * the session, validates its input with Zod, checks that the chosen companies
- * are active and refreshes the list. Expected failures come back as values.
+ * Server Actions for clients: create and update from the form, and deactivate
+ * and reactivate from the list. Each one checks the session, validates its
+ * input with Zod, checks that the companies involved are active, and refreshes
+ * the list. Expected failures come back as values.
  *
  * @see SPEC 04, "Form state"
  */
@@ -10,12 +11,14 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import type { ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth";
 import {
   type ClientValues,
   getClient,
   insertClient,
   listSelectableCompanies,
+  setClientActive,
   updateClient as updateClientRow,
 } from "@/lib/db/clients";
 
@@ -234,4 +237,62 @@ export async function updateClient(
   await updateClientRow(validId.data, toClientValues(checked.input));
   revalidatePath("/clients");
   return { values: toFormValues(raw), ok: true };
+}
+
+/**
+ * Deactivates a client (soft delete, BR-13). The confirmation dialog is shown
+ * by the caller.
+ *
+ * @param id - UUID of the client.
+ * @returns `ok`, or a user-facing error in Spanish when the id is not valid.
+ * @throws The Supabase error when the update fails.
+ */
+export async function deactivateClient(id: string): Promise<ActionResult> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  await setClientActive(validId.data, false);
+  revalidatePath("/clients");
+  return { ok: true, data: undefined };
+}
+
+/**
+ * Reactivates a client. It is refused when one of its companies is no longer
+ * active, so an active client never points to an inactive company.
+ *
+ * @param id - UUID of the client.
+ * @returns `ok`, or a user-facing error in Spanish naming the inactive company.
+ * @throws The Supabase error when a query fails.
+ */
+export async function reactivateClient(id: string): Promise<ActionResult> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const client = await getClient(validId.data);
+  if (!client) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const companies = await listSelectableCompanies();
+  if (!companies.internal.some((c) => c.id === client.internal_company_id)) {
+    return {
+      ok: false,
+      error: `No se puede reactivar: la empresa interna «${client.internal_company.name}» está inactiva. Reactívala primero.`,
+    };
+  }
+  if (
+    client.client_company &&
+    !companies.client.some((c) => c.id === client.client_company_id)
+  ) {
+    return {
+      ok: false,
+      error: `No se puede reactivar: la empresa cliente «${client.client_company.name}» está inactiva. Reactívala primero.`,
+    };
+  }
+
+  await setClientActive(validId.data, true);
+  revalidatePath("/clients");
+  return { ok: true, data: undefined };
 }
