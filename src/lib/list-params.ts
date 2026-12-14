@@ -44,6 +44,22 @@ export function parsePage(raw: string | string[] | undefined): number {
 }
 
 /**
+ * Reads the birth month filter from the URL. Only `"1"` to `"12"` count;
+ * anything else (missing, repeated, zero, 13, text) means all months.
+ *
+ * @param raw - The `month` search parameter as Next.js gives it.
+ * @returns The month from 1 to 12, or `undefined` for all months.
+ * @see SPEC 04, "List parameters"
+ */
+export function parseMonth(
+  raw: string | string[] | undefined,
+): number | undefined {
+  if (typeof raw !== "string" || !/^(1[0-2]|[1-9])$/.test(raw))
+    return undefined;
+  return Number(raw);
+}
+
+/**
  * Row range for one page, inclusive and 0-based, for Supabase `.range()`.
  *
  * @param page - Page number starting at 1.
