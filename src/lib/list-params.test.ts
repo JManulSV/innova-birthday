@@ -7,6 +7,7 @@ import {
   buildListHref,
   getPageRange,
   getTotalPages,
+  parseMonth,
   parsePage,
   parseStatusFilter,
 } from "./list-params";
@@ -95,5 +96,35 @@ describe("buildListHref", () => {
     expect(buildListHref("/internal-companies", { page: 1 })).toBe(
       "/internal-companies?page=1",
     );
+  });
+});
+
+describe("parseMonth", () => {
+  it("reads January and December as 1 and 12", () => {
+    expect(parseMonth("1")).toBe(1);
+    expect(parseMonth("12")).toBe(12);
+  });
+
+  it.each([undefined, "", "0", "13", "abc", "01.5", "-1"])(
+    "gives undefined (all months) for %j",
+    (raw) => {
+      expect(parseMonth(raw)).toBeUndefined();
+    },
+  );
+
+  it("gives undefined when the parameter is repeated", () => {
+    expect(parseMonth(["1", "2"])).toBeUndefined();
+  });
+});
+
+describe("buildListHref with keep", () => {
+  it("adds the kept parameters and leaves out empty ones", () => {
+    expect(
+      buildListHref("/clients", {
+        status: "all",
+        page: 2,
+        keep: { month: "12", clientCompany: "" },
+      }),
+    ).toBe("/clients?status=all&page=2&month=12");
   });
 });

@@ -12,11 +12,13 @@ import { z } from "zod";
 
 import type { ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth";
+import { countActiveClients } from "@/lib/db/clients";
 import {
   insertInternalCompany,
   setInternalCompanyActive,
   updateInternalCompany as updateInternalCompanyRow,
 } from "@/lib/db/internal-companies";
+import { deactivationRefusal } from "@/lib/domain/company-deactivation";
 
 import { internalCompanySchema } from "./schema";
 
@@ -144,7 +146,18 @@ export async function updateInternalCompany(
 export async function deactivateInternalCompany(
   id: string,
 ): Promise<ActionResult> {
-  return setActive(id, false);
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const activeClients = await countActiveClients({
+    internalCompanyId: validId.data,
+  });
+  if (activeClients > 0)
+    return { ok: false, error: deactivationRefusal(activeClients) };
+
+  return setActive(validId.data, false);
 }
 
 /**
@@ -156,20 +169,19 @@ export async function deactivateInternalCompany(
 export async function reactivateInternalCompany(
   id: string,
 ): Promise<ActionResult> {
+  await requireUser();
   return setActive(id, true);
 }
 
 /**
- * Shared body of deactivate and reactivate: checks the session and the id,
- * updates the flag and refreshes the list.
+ * Shared body of deactivate and reactivate: updates the flag and refreshes
+ * the list. The caller has already checked the session.
  *
  * @param id - UUID of the company.
  * @param active - The new active flag.
  * @returns `ok`, or the not-found message when the id is not valid.
  */
 async function setActive(id: string, active: boolean): Promise<ActionResult> {
-  await requireUser();
-
   const validId = z.uuid().safeParse(id);
   if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
 

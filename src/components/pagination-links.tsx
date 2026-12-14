@@ -16,6 +16,7 @@ import { buildListHref, type StatusFilter } from "@/lib/list-params";
  * @param props.status - The current status filter, kept in each link.
  * @param props.page - The page being shown (1-based).
  * @param props.totalPages - Total number of pages, at least 1.
+ * @param props.keep - Other URL parameters to keep in each link.
  */
 export function PaginationLinks({
   basePath,
@@ -23,22 +24,26 @@ export function PaginationLinks({
   status,
   page,
   totalPages,
+  keep,
 }: {
   basePath: string;
   q: string;
   status: StatusFilter;
   page: number;
   totalPages: number;
+  keep?: Record<string, string>;
 }) {
   const previousHref = buildListHref(basePath, {
     q,
     status,
     page: page - 1,
+    keep,
   });
   const nextHref = buildListHref(basePath, {
     q,
     status,
     page: page + 1,
+    keep,
   });
   const linkClass = buttonVariants({ variant: "outline", size: "sm" });
 

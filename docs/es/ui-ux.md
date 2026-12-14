@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.4)
+# InnovaBirthday: UI/UX (v0.5)
 
-> Traducción de `ui-ux.md` v0.4. Si difieren, manda la versión en inglés.
+> Traducción de `ui-ux.md` v0.5. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.5:** §3 un listado puede agregar sus propios filtros (el de clientes filtra por mes de nacimiento y por sus dos empresas) en un formulario GET que conserva la búsqueda, el estado y los demás filtros; una empresa con clientes activos rechaza la desactivación con el conteo ([spec 04](../../specs/es/04-clients.md)).
 
 **Cambios v0.4:** §3 la lista y el formulario de empresas cliente siguen los mismos patrones; un campo opcional de varias líneas (notas) guarda un valor vacío como nada, y los controles de listado son componentes compartidos ([spec 03](../../specs/es/03-client-companies.md)).
 
@@ -41,7 +43,7 @@ Inicio después del login (`/`): **Cumpleaños** cuando exista la Etapa 3; antes
 ## 3. Patrones comunes
 | Patrón | Regla |
 |---|---|
-| Listas | Tabla con buscador y filtros arriba: búsqueda por nombre en `?q=`; filtro de estado Activas / Inactivas / Todas en `?status=`, por defecto Activas; paginación en el servidor de 25 filas con Anterior / Siguiente y "Página N de M" (`?page=`); en el teléfono, una tarjeta apilada por fila en lugar de tabla; acciones de la fila en un menú al final; todos los listados usan los mismos controles compartidos (búsqueda, filtro, paginación) |
+| Listas | Tabla con buscador y filtros arriba: búsqueda por nombre en `?q=`; filtro de estado Activas / Inactivas / Todas en `?status=`, por defecto Activas; paginación en el servidor de 25 filas con Anterior / Siguiente y "Página N de M" (`?page=`); en el teléfono, una tarjeta apilada por fila en lugar de tabla; acciones de la fila en un menú al final; todos los listados usan los mismos controles compartidos (búsqueda, filtro, paginación); un listado puede agregar sus propios filtros (por ejemplo mes de nacimiento y empresas en clientes) en la misma URL |
 | Formularios | Una columna; campos obligatorios marcados; validación con Zod en el servidor, mostrada junto a cada campo; botones Guardar / Cancelar abajo; un campo opcional de texto se guarda vacío como nada (`null`), nunca como cadena vacía |
 | Eliminar / desactivar | Diálogo de confirmación que nombra el elemento; bloqueado con explicación cuando aplica [BR-12](business-rules.md#br-12-desactivación-de-empresas). Reactivar no pide confirmación |
 | Respuesta | Toast para éxito; mensaje en línea para errores que el usuario puede corregir |

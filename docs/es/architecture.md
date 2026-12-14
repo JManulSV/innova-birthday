@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.8)
+# InnovaBirthday: Arquitectura (v0.9)
 
-> Traducción de `architecture.md` v0.8. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.9. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.9:** §3 agrega los archivos de clientes de la [spec 04](../../specs/es/04-clients.md): las rutas `(app)/clients/` (lista, nuevo, editar, formulario, menú de fila, acciones y esquema), `lib/db/clients.ts`, las funciones de fecha puras en `lib/domain/` y el mensaje de rechazo de BR-12 (`company-deactivation.ts`), y la migración de clientes.
 
 **Cambios v0.8:** §3 agrega los archivos de empresas cliente de la [spec 03](../../specs/es/03-client-companies.md): las rutas `(app)/client-companies/`, los controles de listado compartidos por todos los listados (movidos a `components/`), `lib/db/client-companies.ts`, el componente `textarea` y la segunda migración.
 
@@ -42,7 +44,7 @@ flowchart LR
 ```
 
 ## 3. Estructura de carpetas propuesta
-Confirmada por la [spec 01](../../specs/es/01-base-and-auth.md) (Etapa 0) la [spec 02](../../specs/es/02-internal-companies.md) (empresas internas) y la [spec 03](../../specs/es/03-client-companies.md) (empresas cliente). Las carpetas marcadas *(Etapa N)* todavía no existen; las crea la primera spec que las necesite.
+Confirmada por la [spec 01](../../specs/es/01-base-and-auth.md) (Etapa 0) la [spec 02](../../specs/es/02-internal-companies.md) (empresas internas), la [spec 03](../../specs/es/03-client-companies.md) (empresas cliente) y la [spec 04](../../specs/es/04-clients.md) (clientes). Las carpetas marcadas *(Etapa N)* todavía no existen; las crea la primera spec que las necesite.
 ```
 .github/workflows/ci.yml  CI: revisión de formato, lint, typecheck, pruebas, build
 src/
@@ -53,6 +55,7 @@ src/
     (app)/                layout protegido (menú lateral, cerrar sesión) y páginas
     (app)/internal-companies/  listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 02)
     (app)/client-companies/    listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 03)
+    (app)/clients/            listado, páginas de nueva y editar, Server Actions, esquema, formulario y menú de fila (spec 04)
     api/cron/daily/       despachador del cron (Etapa 6)
     error.tsx, not-found.tsx
   components/
@@ -71,15 +74,16 @@ src/
                               (cliente con clave de servicio: llega con su primer uso, Etapa 3/4/6)
       internal-companies.ts  acceso a datos de empresas internas, solo servidor (spec 02)
       client-companies.ts    acceso a datos de empresas cliente, solo servidor (spec 03)
+      clients.ts             acceso a datos de clientes, solo servidor (spec 04)
       database.types.ts      generado por npm run db:types; no editar
-    domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (se necesita desde la Etapa 1)
+    domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (spec 04: fechas de nacimiento, hora de México, mensaje de BR-12)
                           (fechas, días hábiles, cobertura, selección de plantilla)
     email/                envoltorio de Resend y armado de correos (Etapa 3)
     images/               generación de la imagen de felicitación (Etapa 2)
 supabase/
   config.jsonc            configuración local de Supabase (formato de la CLI; registro desactivado)
-  migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03)
-  seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas y 30 empresas cliente)
+  migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03, clients de la spec 04)
+  seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas, 30 empresas cliente y 40 clientes)
 ```
 
 ## 4. Reglas transversales
