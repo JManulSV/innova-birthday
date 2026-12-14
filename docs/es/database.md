@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.8)
+# InnovaBirthday: Base de datos (v0.9)
 
-> Traducción de `database.md` v0.8. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.9. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.7. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.9:** `clients` ([spec 04](../../specs/es/04-clients.md)) tiene verificaciones de longitud en `full_name` (1 a 100), `email` (1 a 254), `phone` (dígitos, espacios y `+ - ( )`, 1 a 20) y `notes` (1 a 500); `birth_date` desde 1900-01-01; una columna generada y almacenada `birth_month` para el filtro por mes; el trigger de `updated_at` (la primera tabla que lo usa); RLS y grants de tabla; 40 clientes falsos en el seed.
 
 **Cambios v0.8:** `client_companies` tiene una verificación de longitud en `name` (1 a 100) y en `notes` (1 a 500; un valor vacío se guarda como `null`), un índice único sobre `name` que no distingue mayúsculas, políticas RLS y grants de tabla ([spec 03](../../specs/es/03-client-companies.md)).
 
@@ -97,20 +99,30 @@ create unique index client_companies_name_uniq
 
 create table clients (
   id uuid primary key default gen_random_uuid(),
-  full_name text not null,
-  email text,
-  phone text,
-  birth_date date not null,                -- ver pregunta abierta sobre filas sin año
+  full_name text not null check (char_length(full_name) between 1 and 100),
+  email text check (email is null or char_length(email) between 1 and 254),
+  phone text check (phone is null or phone ~ '^[0-9 +()-]{1,20}$'),
+  birth_date date not null check (birth_date >= date '1900-01-01'),   -- ver pregunta abierta sobre filas sin año
+  birth_month smallint generated always as (extract(month from birth_date)::smallint) stored,
   gender gender not null default 'unspecified',
   internal_company_id uuid not null references internal_companies(id),
   client_company_id uuid references client_companies(id),   -- opcional
-  notes text,
+  notes text check (notes is null or char_length(notes) between 1 and 500),  -- vacío se guarda como null
   active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 create index clients_birthday_idx
   on clients ((extract(month from birth_date)), (extract(day from birth_date)));
+
+-- Mantiene updated_at al día. La primera tabla del proyecto que lo usa.
+create function set_updated_at() returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+create trigger clients_set_updated_at before update on clients
+  for each row execute function set_updated_at();
 
 create table templates (                   -- detalle de config en la Etapa 2
   id uuid primary key default gen_random_uuid(),
@@ -168,7 +180,7 @@ create unique index email_log_daily_uniq
 - Un cliente tiene una empresa interna (obligatoria) y, opcionalmente, una empresa cliente.
 - Las plantillas pertenecen a la empresa interna, no a la empresa cliente.
 - Día hábil = lunes a viernes cuya fecha no está en `holidays`, de cualquier tipo ([BR-01](business-rules.md#br-01-día-hábil)).
-- Una empresa con clientes activos no se puede eliminar ni desactivar sin reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)).
+- Una empresa con clientes activos no se puede eliminar ni desactivar sin reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)). Las acciones de desactivar cuentan los clientes activos y rechazan con ese conteo (spec 04); la base de datos no lo bloquea, así que el usuario recibe el motivo.
 - `updated_at` se mantiene con un trigger.
 
 ## Seguridad a nivel de fila (RLS)
@@ -176,8 +188,9 @@ create unique index email_log_daily_uniq
 - Los usuarios autenticados pueden leer y escribir todas las tablas (sin roles en el MVP); `email_log` es de solo lectura para ellos.
 - `internal_companies` tiene políticas `select`, `insert`, `update` y `delete` para `authenticated` (spec 02). La aplicación nunca borra filas: las desactiva ([BR-13](business-rules.md#br-13-borrado-lógico)).
 - `client_companies` tiene las mismas cuatro políticas para `authenticated` (spec 03).
+- `clients` tiene las mismas cuatro políticas para `authenticated` (spec 04).
 - Los usuarios anónimos no tienen acceso.
-- RLS no sustituye los privilegios de tabla. Cada migración que crea una tabla también concede `select`, `insert`, `update` y `delete` a `authenticated` y quita todo a `anon`: producción no los concede por defecto, y sin el grant la aplicación falla con `permission denied` (corrección de la spec 02, migración `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) los concede en su propia migración, `20261211200000_client_companies.sql`.
+- RLS no sustituye los privilegios de tabla. Cada migración que crea una tabla también concede `select`, `insert`, `update` y `delete` a `authenticated` y quita todo a `anon`: producción no los concede por defecto, y sin el grant la aplicación falla con `permission denied` (corrección de la spec 02, migración `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) los concede en su propia migración, `20261211200000_client_companies.sql`. `clients` (spec 04) los concede en `20261211210000_clients.sql`.
 - Las tareas programadas y el envío de correos usan la clave de servicio, solo en código de servidor.
 
 ## Migraciones y datos de prueba

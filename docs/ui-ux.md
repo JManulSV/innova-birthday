@@ -1,8 +1,10 @@
 **English** · [Español](es/ui-ux.md)
 
-# InnovaBirthday: UI/UX (v0.4)
+# InnovaBirthday: UI/UX (v0.5)
 
 Derived from [product-spec.md](product-spec.md) v0.7. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+**Changes v0.5:** §3 a list can add its own filters (the clients list filters by birth month and by its two companies) in a GET form that keeps the search, the status and the other filters; a company with active clients is refused deactivation with the count ([spec 04](../specs/04-clients.md)).
 
 **Changes v0.4:** §3 the client company list and form follow the same patterns; an optional multi-line field (notes) stores an empty value as nothing, and the list controls are shared components ([spec 03](../specs/03-client-companies.md)).
 
@@ -39,7 +41,7 @@ Home after login (`/`): **Cumpleaños** once Stage 3 exists; before that, Client
 ## 3. Common patterns
 | Pattern | Rule |
 |---|---|
-| Lists | Table with search box and filters above it: search by name in `?q=`; status filter Activas / Inactivas / Todas in `?status=`, default Activas; server-side pagination of 25 rows with Anterior / Siguiente and "Página N de M" (`?page=`); on phones, one stacked card per row instead of a table; row actions in a menu at the end of the row; every list uses the same shared controls (search, filter, pagination) |
+| Lists | Table with search box and filters above it: search by name in `?q=`; status filter Activas / Inactivas / Todas in `?status=`, default Activas; server-side pagination of 25 rows with Anterior / Siguiente and "Página N de M" (`?page=`); on phones, one stacked card per row instead of a table; row actions in a menu at the end of the row; every list uses the same shared controls (search, filter, pagination); a list can add its own filters (for example birth month and companies on clients) in the same URL |
 | Forms | One column; required fields marked; validation with Zod on the server and shown next to each field; Save / Cancel buttons at the bottom; an empty optional text field is stored as nothing (`null`), never as an empty string |
 | Delete / deactivate | Confirmation dialog that names the item; blocked with an explanation when [BR-12](business-rules.md#br-12-company-deactivation) applies. Reactivating asks for no confirmation |
 | Feedback | Toast for success; inline message for errors the user can fix |

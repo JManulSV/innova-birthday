@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.8)
+# InnovaBirthday: Database (v0.9)
 
 Derived from [product-spec.md](product-spec.md) v0.7. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.9:** `clients` ([spec 04](../specs/04-clients.md)) gets length checks on `full_name` (1 to 100), `email` (1 to 254), `phone` (digits, spaces and `+ - ( )`, 1 to 20) and `notes` (1 to 500); `birth_date` starts at 1900-01-01; a stored generated column `birth_month` serves the monthly filter; the `updated_at` trigger (the first table to use it); RLS and table grants; 40 fake clients in the seed.
 
 **Changes v0.8:** `client_companies` gets a length check on `name` (1 to 100) and on `notes` (1 to 500; an empty value is stored as `null`), a case-insensitive unique index on `name`, RLS policies and table grants ([spec 03](../specs/03-client-companies.md)).
 
@@ -95,20 +97,30 @@ create unique index client_companies_name_uniq
 
 create table clients (
   id uuid primary key default gen_random_uuid(),
-  full_name text not null,
-  email text,
-  phone text,
-  birth_date date not null,                -- see open question on rows without a year
+  full_name text not null check (char_length(full_name) between 1 and 100),
+  email text check (email is null or char_length(email) between 1 and 254),
+  phone text check (phone is null or phone ~ '^[0-9 +()-]{1,20}$'),
+  birth_date date not null check (birth_date >= date '1900-01-01'),   -- see open question on rows without a year
+  birth_month smallint generated always as (extract(month from birth_date)::smallint) stored,
   gender gender not null default 'unspecified',
   internal_company_id uuid not null references internal_companies(id),
   client_company_id uuid references client_companies(id),   -- optional
-  notes text,
+  notes text check (notes is null or char_length(notes) between 1 and 500),  -- empty is stored as null
   active boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 create index clients_birthday_idx
   on clients ((extract(month from birth_date)), (extract(day from birth_date)));
+
+-- Keeps updated_at current. First table in the project to use it.
+create function set_updated_at() returns trigger language plpgsql as $$
+begin
+  new.updated_at = now();
+  return new;
+end $$;
+create trigger clients_set_updated_at before update on clients
+  for each row execute function set_updated_at();
 
 create table templates (                   -- config detail defined in Stage 2
   id uuid primary key default gen_random_uuid(),
@@ -166,7 +178,7 @@ create unique index email_log_daily_uniq
 - A client has one internal company (required) and optionally one client company.
 - Templates belong to the internal company, not to the client company.
 - Business day = Monday to Friday whose date is not in `holidays`, any kind ([BR-01](business-rules.md#br-01-business-day)).
-- A company with active clients cannot be deleted or deactivated without reassigning them ([BR-12](business-rules.md#br-12-company-deactivation)).
+- A company with active clients cannot be deleted or deactivated without reassigning them ([BR-12](business-rules.md#br-12-company-deactivation)). The deactivate actions count the active clients and refuse with that count (spec 04); the database does not block it, so the user gets the reason.
 - `updated_at` is maintained by a trigger.
 
 ## Row Level Security
@@ -174,8 +186,9 @@ create unique index email_log_daily_uniq
 - Authenticated users can read and write every table (no roles in the MVP); `email_log` is read-only for them.
 - `internal_companies` has `select`, `insert`, `update` and `delete` policies for `authenticated` (spec 02). The app never deletes rows: it deactivates them ([BR-13](business-rules.md#br-13-soft-delete)).
 - `client_companies` has the same four policies for `authenticated` (spec 03).
+- `clients` has the same four policies for `authenticated` (spec 04).
 - Anonymous users have no access.
-- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) grants them in its own migration, `20261211200000_client_companies.sql`.
+- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) grants them in its own migration, `20261211200000_client_companies.sql`. `clients` (spec 04) grants them in `20261211210000_clients.sql`.
 - Scheduled jobs and email sending use the service role key, only in server code.
 
 ## Migrations and seed data
