@@ -17,6 +17,8 @@ import {
   setClientCompanyActive,
   updateClientCompany as updateClientCompanyRow,
 } from "@/lib/db/client-companies";
+import { countActiveClients } from "@/lib/db/clients";
+import { deactivationRefusal } from "@/lib/domain/company-deactivation";
 
 import { type ClientCompanyInput, clientCompanySchema } from "./schema";
 
@@ -147,16 +149,29 @@ export async function updateClientCompany(
 }
 
 /**
- * Deactivates a client company (soft delete, BR-13). The confirmation dialog
- * is shown by the caller.
+ * Deactivates a client company (soft delete, BR-13). A company with active
+ * clients is refused (BR-12). The confirmation dialog is shown by the caller.
  *
  * @param id - UUID of the company.
- * @returns `ok`, or a user-facing error in Spanish.
+ * @returns `ok`, or a user-facing error in Spanish (BR-12 refusal included).
+ * @throws The Supabase error when a query fails.
+ * @see BR-12
  */
 export async function deactivateClientCompany(
   id: string,
 ): Promise<ActionResult> {
-  return setActive(id, false);
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const activeClients = await countActiveClients({
+    clientCompanyId: validId.data,
+  });
+  if (activeClients > 0)
+    return { ok: false, error: deactivationRefusal(activeClients) };
+
+  return setActive(validId.data, false);
 }
 
 /**
@@ -168,20 +183,19 @@ export async function deactivateClientCompany(
 export async function reactivateClientCompany(
   id: string,
 ): Promise<ActionResult> {
+  await requireUser();
   return setActive(id, true);
 }
 
 /**
- * Shared body of deactivate and reactivate: checks the session and the id,
- * updates the flag and refreshes the list.
+ * Shared body of deactivate and reactivate: updates the flag and refreshes
+ * the list. The caller has already checked the session.
  *
  * @param id - UUID of the company.
  * @param active - The new active flag.
  * @returns `ok`, or the not-found message when the id is not valid.
  */
 async function setActive(id: string, active: boolean): Promise<ActionResult> {
-  await requireUser();
-
   const validId = z.uuid().safeParse(id);
   if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
 
