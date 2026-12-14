@@ -4,7 +4,7 @@
 
 > Traducción de `specs/04-clients.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Approved
+> **Status:** Implementado
 > **Depende de:** SPEC 02, SPEC 03
 > **Fecha:** 2026-12-11
 > **Objetivo:** Permitir a los usuarios con sesión administrar clientes (crear, editar, buscar, filtrar, desactivar y reactivar) ligados a una empresa interna y, opcionalmente, a una empresa cliente, y bloquear la desactivación de una empresa que todavía tiene clientes activos.
@@ -292,40 +292,40 @@ src/
 
 ## Criterios de aceptación
 
-- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan localmente, y el workflow de CI pasa en el pull request.
-- [ ] `npm run db:reset` aplica la migración y el seed sin errores; `clients` tiene 40 filas, 38 activas y 8 con notas.
-- [ ] RLS está activado en `clients`; una petición solo con la clave anon no lee filas y no puede insertar.
-- [ ] `authenticated` tiene privilegios `select`, `insert`, `update` y `delete` en `clients`; `anon` no tiene ninguno.
-- [ ] La base de datos rechaza correo, teléfono y notas como cadena vacía, un teléfono con letras, y una fecha de nacimiento anterior a 1900-01-01.
-- [ ] `birth_month` está almacenada y es igual al mes de `birth_date`; el cliente nacido el `1992-02-29` tiene `birth_month` 2.
-- [ ] Actualizar un cliente cambia `updated_at`.
-- [ ] `src/lib/db/clients.ts` usa tipos de fila del `database.types.ts` regenerado (ningún tipo de fila escrito a mano).
-- [ ] La lista muestra solo clientes activos por defecto, ordenados por nombre completo, con las columnas "Nombre", "Fecha de nacimiento", "Empresa interna", "Empresa cliente" y "Estado".
-- [ ] Con el seed, la lista muestra 25 filas en la página 1 y 13 en la página 2, con "Página 1 de 2". `?page=99` muestra la última página y `?page=abc` muestra la página 1.
-- [ ] Buscar "prueba 1" con "Todas" muestra exactamente "Cliente de prueba 10" a "Cliente de prueba 19", y `q`, `status`, `month`, `internalCompany`, `clientCompany` y `page` están en la URL.
-- [ ] Con "Mes de nacimiento" en "Diciembre" y "Todas", la lista muestra exactamente "Cliente de prueba 12", "24" y "36".
-- [ ] "Empresa cliente" en "Sin empresa cliente" muestra solo clientes cuyo `client_company_id` es null (clientes 03, 06, 09, … los múltiplos de 3).
-- [ ] Una búsqueda sin coincidencias muestra "No hay resultados para «q»."; sin clientes en absoluto, la lista muestra el estado vacío con "Agregar cliente".
-- [ ] Crear un cliente con nombre, fecha de nacimiento, empresa interna y sin campos opcionales muestra "Cliente guardado." y guarda `email`, `phone`, `notes` y `client_company_id` como `null`.
-- [ ] Un nombre de 101 caracteres muestra "El nombre no puede pasar de 100 caracteres."; un nombre vacío muestra "Escribe el nombre completo."; en ambos casos los valores escritos se conservan.
-- [ ] Una fecha de nacimiento futura muestra "La fecha de nacimiento no puede ser posterior a hoy."; `2026-02-30` muestra "La fecha de nacimiento no es válida."; una fecha anterior a 1900 muestra "La fecha de nacimiento debe ser de 1900 o después."
-- [ ] Un correo sin `@` muestra "El correo electrónico no es válido."; un teléfono con letras muestra el mensaje de teléfono; notas de 501 caracteres muestran "Las notas no pueden pasar de 500 caracteres."
-- [ ] Elegir una empresa interna inactiva (por ejemplo, con un envío de formulario falsificado) muestra "Elige una empresa interna activa." y no se guarda nada.
-- [ ] Los selectores de empresa interna y empresa cliente solo muestran empresas activas.
-- [ ] Editar un cliente muestra sus valores actuales; borrar el correo, el teléfono y las notas guarda `null`. `/clients/<uuid-desconocido>/edit` y `/clients/abc/edit` muestran la página de no encontrado.
-- [ ] "Desactivar" abre un diálogo que nombra al cliente. Confirmar pone `active = false`, muestra "Cliente desactivado." y la fila sale de la lista "Activas"; "Cancelar" no cambia nada.
-- [ ] "Reactivar" en un cliente inactivo con ambas empresas activas pone `active = true` y muestra "Cliente reactivado."
-- [ ] "Reactivar" en un cliente inactivo cuya empresa interna está inactiva muestra "No se puede reactivar: la empresa interna «Name» está inactiva. Reactívala primero." y no cambia nada; lo mismo vale para una empresa cliente inactiva.
-- [ ] Desactivar una empresa interna con clientes activos se rechaza con "No se puede desactivar: tiene N clientes activos. Reasígnalos primero.", donde N es el conteo exacto; la empresa sigue activa.
-- [ ] Desactivar una empresa cliente con clientes activos se rechaza de la misma forma.
-- [ ] Desactivar una empresa cuyos clientes están todos inactivos, o que no tiene clientes, funciona como en la spec 02 y la spec 03.
-- [ ] La lista de empresas internas sigue cumpliendo los criterios de búsqueda, filtro y paginación de la spec 02, y la de empresas cliente los de la spec 03.
-- [ ] El menú lateral (escritorio y móvil) tiene un enlace "Clientes" que abre `/clients`.
-- [ ] En una pantalla de ancho de teléfono, la lista muestra tarjetas apiladas y el formulario no tiene desplazamiento horizontal.
-- [ ] Cada Server Action comprueba la sesión y valida la entrada con Zod en el servidor.
-- [ ] `npm test` cubre `clientSchema`, `parseMonth`, `isValidBirthDate`, `formatBirthDate` y `todayInMexico` con los casos de los pasos 3, 4 y 8.
-- [ ] Cada módulo creado o cambiado tiene un encabezado TSDoc, y cada función, componente, acción, tipo, esquema y función de dominio exportados tiene un comentario TSDoc (se excluyen `src/components/ui/` vendorizado y `database.types.ts` generado).
-- [ ] `docs/database.md`, `docs/architecture.md`, `docs/ui-ux.md`, `docs/roadmap.md` y sus copias en `docs/es/` están actualizados.
+- [x] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan localmente, y el workflow de CI pasa en el pull request.
+- [x] `npm run db:reset` aplica la migración y el seed sin errores; `clients` tiene 40 filas, 38 activas y 8 con notas.
+- [x] RLS está activado en `clients`; una petición solo con la clave anon no lee filas y no puede insertar.
+- [x] `authenticated` tiene privilegios `select`, `insert`, `update` y `delete` en `clients`; `anon` no tiene ninguno.
+- [x] La base de datos rechaza correo, teléfono y notas como cadena vacía, un teléfono con letras, y una fecha de nacimiento anterior a 1900-01-01.
+- [x] `birth_month` está almacenada y es igual al mes de `birth_date`; el cliente nacido el `1992-02-29` tiene `birth_month` 2.
+- [x] Actualizar un cliente cambia `updated_at`.
+- [x] `src/lib/db/clients.ts` usa tipos de fila del `database.types.ts` regenerado (ningún tipo de fila escrito a mano).
+- [x] La lista muestra solo clientes activos por defecto, ordenados por nombre completo, con las columnas "Nombre", "Fecha de nacimiento", "Empresa interna", "Empresa cliente" y "Estado".
+- [x] Con el seed, la lista muestra 25 filas en la página 1 y 13 en la página 2, con "Página 1 de 2". `?page=99` muestra la última página y `?page=abc` muestra la página 1.
+- [x] Buscar "prueba 1" con "Todas" muestra exactamente "Cliente de prueba 10" a "Cliente de prueba 19", y `q`, `status`, `month`, `internalCompany`, `clientCompany` y `page` están en la URL.
+- [x] Con "Mes de nacimiento" en "Diciembre" y "Todas", la lista muestra exactamente "Cliente de prueba 12", "24" y "36".
+- [x] "Empresa cliente" en "Sin empresa cliente" muestra solo clientes cuyo `client_company_id` es null (clientes 03, 06, 09, … los múltiplos de 3).
+- [x] Una búsqueda sin coincidencias muestra "No hay resultados para «q»."; sin clientes en absoluto, la lista muestra el estado vacío con "Agregar cliente".
+- [x] Crear un cliente con nombre, fecha de nacimiento, empresa interna y sin campos opcionales muestra "Cliente guardado." y guarda `email`, `phone`, `notes` y `client_company_id` como `null`.
+- [x] Un nombre de 101 caracteres muestra "El nombre no puede pasar de 100 caracteres."; un nombre vacío muestra "Escribe el nombre completo."; en ambos casos los valores escritos se conservan.
+- [x] Una fecha de nacimiento futura muestra "La fecha de nacimiento no puede ser posterior a hoy."; `2026-02-30` muestra "La fecha de nacimiento no es válida."; una fecha anterior a 1900 muestra "La fecha de nacimiento debe ser de 1900 o después."
+- [x] Un correo sin `@` muestra "El correo electrónico no es válido."; un teléfono con letras muestra el mensaje de teléfono; notas de 501 caracteres muestran "Las notas no pueden pasar de 500 caracteres."
+- [x] Elegir una empresa interna inactiva (por ejemplo, con un envío de formulario falsificado) muestra "Elige una empresa interna activa." y no se guarda nada.
+- [x] Los selectores de empresa interna y empresa cliente solo muestran empresas activas.
+- [x] Editar un cliente muestra sus valores actuales; borrar el correo, el teléfono y las notas guarda `null`. `/clients/<uuid-desconocido>/edit` y `/clients/abc/edit` muestran la página de no encontrado.
+- [x] "Desactivar" abre un diálogo que nombra al cliente. Confirmar pone `active = false`, muestra "Cliente desactivado." y la fila sale de la lista "Activas"; "Cancelar" no cambia nada.
+- [x] "Reactivar" en un cliente inactivo con ambas empresas activas pone `active = true` y muestra "Cliente reactivado."
+- [x] "Reactivar" en un cliente inactivo cuya empresa interna está inactiva muestra "No se puede reactivar: la empresa interna «Name» está inactiva. Reactívala primero." y no cambia nada; lo mismo vale para una empresa cliente inactiva.
+- [x] Desactivar una empresa interna con clientes activos se rechaza con "No se puede desactivar: tiene N clientes activos. Reasígnalos primero.", donde N es el conteo exacto; la empresa sigue activa.
+- [x] Desactivar una empresa cliente con clientes activos se rechaza de la misma forma.
+- [x] Desactivar una empresa cuyos clientes están todos inactivos, o que no tiene clientes, funciona como en la spec 02 y la spec 03.
+- [x] La lista de empresas internas sigue cumpliendo los criterios de búsqueda, filtro y paginación de la spec 02, y la de empresas cliente los de la spec 03.
+- [x] El menú lateral (escritorio y móvil) tiene un enlace "Clientes" que abre `/clients`.
+- [x] En una pantalla de ancho de teléfono, la lista muestra tarjetas apiladas y el formulario no tiene desplazamiento horizontal.
+- [x] Cada Server Action comprueba la sesión y valida la entrada con Zod en el servidor.
+- [x] `npm test` cubre `clientSchema`, `parseMonth`, `isValidBirthDate`, `formatBirthDate` y `todayInMexico` con los casos de los pasos 3, 4 y 8.
+- [x] Cada módulo creado o cambiado tiene un encabezado TSDoc, y cada función, componente, acción, tipo, esquema y función de dominio exportados tiene un comentario TSDoc (se excluyen `src/components/ui/` vendorizado y `database.types.ts` generado).
+- [x] `docs/database.md`, `docs/architecture.md`, `docs/ui-ux.md`, `docs/roadmap.md` y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 

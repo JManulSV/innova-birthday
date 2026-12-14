@@ -1,6 +1,6 @@
 # SPEC 04 — Clients
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 02, SPEC 03
 > **Date:** 2026-12-11
 > **Objective:** Let signed-in users manage clients (create, edit, search, filter, deactivate and reactivate) linked to one internal company and optionally one client company, and block deactivating a company that still has active clients.
@@ -288,40 +288,40 @@ src/
 
 ## Acceptance criteria
 
-- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
-- [ ] `npm run db:reset` applies the migration and the seed with no errors; `clients` has 40 rows, 38 of them active and 8 with notes.
-- [ ] RLS is enabled on `clients`; a request with only the anon key reads no rows and cannot insert.
-- [ ] `authenticated` has `select`, `insert`, `update` and `delete` privileges on `clients`; `anon` has none.
-- [ ] The database rejects empty-string email, phone and notes, a phone with letters, and a birth date before 1900-01-01.
-- [ ] `birth_month` is stored and equals the month of `birth_date`; the client born on `1992-02-29` has `birth_month` 2.
-- [ ] Updating a client changes `updated_at`.
-- [ ] `src/lib/db/clients.ts` uses row types from the regenerated `database.types.ts` (no hand-written row type).
-- [ ] The list shows only active clients by default, sorted by full name, with columns "Nombre", "Fecha de nacimiento", "Empresa interna", "Empresa cliente" and "Estado".
-- [ ] With the seed, the list shows 25 rows on page 1 and 13 on page 2, with "Página 1 de 2". `?page=99` shows the last page and `?page=abc` shows page 1.
-- [ ] Searching "prueba 1" with "Todas" shows exactly "Cliente de prueba 10" to "Cliente de prueba 19", and `q`, `status`, `month`, `internalCompany`, `clientCompany` and `page` are in the URL.
-- [ ] With "Mes de nacimiento" set to "Diciembre" and "Todas", the list shows exactly "Cliente de prueba 12", "24" and "36".
-- [ ] "Empresa cliente" set to "Sin empresa cliente" shows only clients whose `client_company_id` is null (clients 03, 06, 09, … that are multiples of 3).
-- [ ] A search with no matches shows "No hay resultados para «q»."; with no clients at all, the list shows the empty state with "Agregar cliente".
-- [ ] Creating a client with a name, a birth date, an internal company and no optional fields shows "Cliente guardado." and stores `email`, `phone`, `notes` and `client_company_id` as `null`.
-- [ ] A name of 101 characters shows "El nombre no puede pasar de 100 caracteres."; an empty name shows "Escribe el nombre completo."; in both cases the typed values are kept.
-- [ ] A birth date in the future shows "La fecha de nacimiento no puede ser posterior a hoy."; `2026-02-30` shows "La fecha de nacimiento no es válida."; a date before 1900 shows "La fecha de nacimiento debe ser de 1900 o después."
-- [ ] An email without `@` shows "El correo electrónico no es válido."; a phone with letters shows the phone message; 501-character notes show "Las notas no pueden pasar de 500 caracteres."
-- [ ] Choosing an inactive internal company (e.g. by a forged form post) shows "Elige una empresa interna activa." and nothing is saved.
-- [ ] The internal and client company selectors list only active companies.
-- [ ] Editing a client shows its current values; clearing the email, phone and notes stores `null`. `/clients/<unknown-uuid>/edit` and `/clients/abc/edit` show the not-found page.
-- [ ] "Desactivar" opens a dialog that names the client. Confirming sets `active = false`, shows "Cliente desactivado." and the row leaves the "Activas" list; "Cancelar" changes nothing.
-- [ ] "Reactivar" on an inactive client with both companies active sets `active = true` and shows "Cliente reactivado."
-- [ ] "Reactivar" on an inactive client whose internal company is inactive shows "No se puede reactivar: la empresa interna «Name» está inactiva. Reactívala primero." and changes nothing; the same holds for an inactive client company.
-- [ ] Deactivating an internal company with active clients is refused with "No se puede desactivar: tiene N clientes activos. Reasígnalos primero.", where N is the exact count; the company stays active.
-- [ ] Deactivating a client company with active clients is refused in the same way.
-- [ ] Deactivating a company whose clients are all inactive, or that has no clients, works as in spec 02 and spec 03.
-- [ ] The internal companies list still passes the search, filter and pagination criteria of spec 02, and the client companies list those of spec 03.
-- [ ] The side menu (desktop and mobile) has a "Clientes" link that opens `/clients`.
-- [ ] On a phone-width screen, the list shows stacked cards and the form has no horizontal scroll.
-- [ ] Every Server Action checks the session and validates input with Zod on the server.
-- [ ] `npm test` covers `clientSchema`, `parseMonth`, `isValidBirthDate`, `formatBirthDate` and `todayInMexico` with the cases in steps 3, 4 and 8.
-- [ ] Every created or changed module has a TSDoc header and every exported function, component, action, type, schema and domain function has a TSDoc comment (vendored `src/components/ui/` and generated `database.types.ts` excluded).
-- [ ] `docs/database.md`, `docs/architecture.md`, `docs/ui-ux.md`, `docs/roadmap.md` and their `docs/es/` copies are updated.
+- [x] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
+- [x] `npm run db:reset` applies the migration and the seed with no errors; `clients` has 40 rows, 38 of them active and 8 with notes.
+- [x] RLS is enabled on `clients`; a request with only the anon key reads no rows and cannot insert.
+- [x] `authenticated` has `select`, `insert`, `update` and `delete` privileges on `clients`; `anon` has none.
+- [x] The database rejects empty-string email, phone and notes, a phone with letters, and a birth date before 1900-01-01.
+- [x] `birth_month` is stored and equals the month of `birth_date`; the client born on `1992-02-29` has `birth_month` 2.
+- [x] Updating a client changes `updated_at`.
+- [x] `src/lib/db/clients.ts` uses row types from the regenerated `database.types.ts` (no hand-written row type).
+- [x] The list shows only active clients by default, sorted by full name, with columns "Nombre", "Fecha de nacimiento", "Empresa interna", "Empresa cliente" and "Estado".
+- [x] With the seed, the list shows 25 rows on page 1 and 13 on page 2, with "Página 1 de 2". `?page=99` shows the last page and `?page=abc` shows page 1.
+- [x] Searching "prueba 1" with "Todas" shows exactly "Cliente de prueba 10" to "Cliente de prueba 19", and `q`, `status`, `month`, `internalCompany`, `clientCompany` and `page` are in the URL.
+- [x] With "Mes de nacimiento" set to "Diciembre" and "Todas", the list shows exactly "Cliente de prueba 12", "24" and "36".
+- [x] "Empresa cliente" set to "Sin empresa cliente" shows only clients whose `client_company_id` is null (clients 03, 06, 09, … that are multiples of 3).
+- [x] A search with no matches shows "No hay resultados para «q»."; with no clients at all, the list shows the empty state with "Agregar cliente".
+- [x] Creating a client with a name, a birth date, an internal company and no optional fields shows "Cliente guardado." and stores `email`, `phone`, `notes` and `client_company_id` as `null`.
+- [x] A name of 101 characters shows "El nombre no puede pasar de 100 caracteres."; an empty name shows "Escribe el nombre completo."; in both cases the typed values are kept.
+- [x] A birth date in the future shows "La fecha de nacimiento no puede ser posterior a hoy."; `2026-02-30` shows "La fecha de nacimiento no es válida."; a date before 1900 shows "La fecha de nacimiento debe ser de 1900 o después."
+- [x] An email without `@` shows "El correo electrónico no es válido."; a phone with letters shows the phone message; 501-character notes show "Las notas no pueden pasar de 500 caracteres."
+- [x] Choosing an inactive internal company (e.g. by a forged form post) shows "Elige una empresa interna activa." and nothing is saved.
+- [x] The internal and client company selectors list only active companies.
+- [x] Editing a client shows its current values; clearing the email, phone and notes stores `null`. `/clients/<unknown-uuid>/edit` and `/clients/abc/edit` show the not-found page.
+- [x] "Desactivar" opens a dialog that names the client. Confirming sets `active = false`, shows "Cliente desactivado." and the row leaves the "Activas" list; "Cancelar" changes nothing.
+- [x] "Reactivar" on an inactive client with both companies active sets `active = true` and shows "Cliente reactivado."
+- [x] "Reactivar" on an inactive client whose internal company is inactive shows "No se puede reactivar: la empresa interna «Name» está inactiva. Reactívala primero." and changes nothing; the same holds for an inactive client company.
+- [x] Deactivating an internal company with active clients is refused with "No se puede desactivar: tiene N clientes activos. Reasígnalos primero.", where N is the exact count; the company stays active.
+- [x] Deactivating a client company with active clients is refused in the same way.
+- [x] Deactivating a company whose clients are all inactive, or that has no clients, works as in spec 02 and spec 03.
+- [x] The internal companies list still passes the search, filter and pagination criteria of spec 02, and the client companies list those of spec 03.
+- [x] The side menu (desktop and mobile) has a "Clientes" link that opens `/clients`.
+- [x] On a phone-width screen, the list shows stacked cards and the form has no horizontal scroll.
+- [x] Every Server Action checks the session and validates input with Zod on the server.
+- [x] `npm test` covers `clientSchema`, `parseMonth`, `isValidBirthDate`, `formatBirthDate` and `todayInMexico` with the cases in steps 3, 4 and 8.
+- [x] Every created or changed module has a TSDoc header and every exported function, component, action, type, schema and domain function has a TSDoc comment (vendored `src/components/ui/` and generated `database.types.ts` excluded).
+- [x] `docs/database.md`, `docs/architecture.md`, `docs/ui-ux.md`, `docs/roadmap.md` and their `docs/es/` copies are updated.
 
 ## Decisions
 
