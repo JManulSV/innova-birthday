@@ -21,15 +21,18 @@ const OPTIONS: { value: StatusFilter; label: string }[] = [
  * @param props.basePath - The list path the links point to, e.g. `/client-companies`.
  * @param props.q - The current search term, kept in each link.
  * @param props.status - The filter currently applied.
+ * @param props.keep - Other URL parameters to keep in each link.
  */
 export function StatusFilterLinks({
   basePath,
   q,
   status,
+  keep,
 }: {
   basePath: string;
   q: string;
   status: StatusFilter;
+  keep?: Record<string, string>;
 }) {
   return (
     <nav aria-label="Filtrar por estado" className="flex gap-1">
@@ -41,6 +44,7 @@ export function StatusFilterLinks({
             href={buildListHref(basePath, {
               q,
               status: option.value,
+              keep,
             })}
             aria-current={current ? "page" : undefined}
             className={buttonVariants({

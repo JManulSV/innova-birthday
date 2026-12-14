@@ -116,3 +116,15 @@ describe("parseMonth", () => {
     expect(parseMonth(["1", "2"])).toBeUndefined();
   });
 });
+
+describe("buildListHref with keep", () => {
+  it("adds the kept parameters and leaves out empty ones", () => {
+    expect(
+      buildListHref("/clients", {
+        status: "all",
+        page: 2,
+        keep: { month: "12", clientCompany: "" },
+      }),
+    ).toBe("/clients?status=all&page=2&month=12");
+  });
+});

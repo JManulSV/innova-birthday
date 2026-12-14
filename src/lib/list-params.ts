@@ -87,16 +87,25 @@ export function getTotalPages(total: number): number {
  *
  * @param pathname - The list route, e.g. `/internal-companies`.
  * @param params - The values to keep in the URL. `undefined` or `''` is omitted.
+ *   `keep` holds other parameters of the same list, such as `month`.
  * @returns The path with its query string, e.g. `/internal-companies?q=ana&page=2`.
  */
 export function buildListHref(
   pathname: string,
-  params: { q?: string; status?: StatusFilter; page?: number },
+  params: {
+    q?: string;
+    status?: StatusFilter;
+    page?: number;
+    keep?: Record<string, string>;
+  },
 ): string {
   const search = new URLSearchParams();
   if (params.q) search.set("q", params.q);
   if (params.status) search.set("status", params.status);
   if (params.page !== undefined) search.set("page", String(params.page));
+  for (const [name, value] of Object.entries(params.keep ?? {})) {
+    if (value) search.set(name, value);
+  }
 
   const query = search.toString();
   return query ? `${pathname}?${query}` : pathname;
