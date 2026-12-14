@@ -15,6 +15,7 @@ import { signOut } from "./actions";
 const SECTIONS = [
   { href: "/internal-companies", label: "Empresas internas" },
   { href: "/client-companies", label: "Empresas cliente" },
+  { href: "/clients", label: "Clientes" },
 ];
 
 /**
