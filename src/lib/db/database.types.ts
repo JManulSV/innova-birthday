@@ -83,7 +83,12 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "delete_client_company":
+{ Args: { "p_id": string }; Returns: number
+                           },
+"delete_internal_company":
+{ Args: { "p_id": string }; Returns: number
+                           }
           }
           Enums: {
             "gender": "female"|"male"|"unspecified"
