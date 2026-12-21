@@ -1,8 +1,8 @@
 /**
- * Server Actions for clients: create and update from the form, and deactivate
- * and reactivate from the list. Each one checks the session, validates its
- * input with Zod, checks that the companies involved are active, and refreshes
- * the list. Expected failures come back as values.
+ * Server Actions for clients: create and update from the form, deactivate and
+ * reactivate from the list, and delete permanently (SPEC 05). Each one checks
+ * the session, validates its input with Zod, checks that the companies involved
+ * are active, and refreshes the list. Expected failures come back as values.
  *
  * @see SPEC 04, "Form state"
  */
@@ -18,6 +18,7 @@ import {
   getClient,
   insertClient,
   listSelectableCompanies,
+  removeClient,
   setClientActive,
   updateClient as updateClientRow,
 } from "@/lib/db/clients";
@@ -293,6 +294,28 @@ export async function reactivateClient(id: string): Promise<ActionResult> {
   }
 
   await setClientActive(validId.data, true);
+  revalidatePath("/clients");
+  return { ok: true, data: undefined };
+}
+
+/**
+ * Permanently deletes a client (SPEC 05, BR-13). The caller shows the
+ * confirmation dialog first; the deletion is not undoable.
+ *
+ * @param id - UUID of the client.
+ * @returns `ok`, or a user-facing error in Spanish when no client has that id.
+ * @throws The Supabase error when the delete fails.
+ * @see BR-13
+ */
+export async function deleteClient(id: string): Promise<ActionResult> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const deleted = await removeClient(validId.data);
+  if (!deleted) return { ok: false, error: NOT_FOUND_MESSAGE };
+
   revalidatePath("/clients");
   return { ok: true, data: undefined };
 }
