@@ -1,7 +1,8 @@
 /**
- * Server Actions for client companies: create, edit, deactivate and
- * reactivate. Each one checks the session, validates its input with Zod and
- * refreshes the list. Expected failures come back as values, not thrown errors.
+ * Server Actions for client companies: create, edit, deactivate, reactivate
+ * and delete permanently with its clients (SPEC 05). Each one checks the
+ * session, validates its input with Zod and refreshes the list. Expected
+ * failures come back as values, not thrown errors.
  *
  * @see SPEC 03, "Form state"
  */
@@ -13,12 +14,18 @@ import { z } from "zod";
 import type { ActionResult } from "@/lib/action-result";
 import { requireUser } from "@/lib/auth";
 import {
+  getClientCompany,
   insertClientCompany,
+  removeClientCompany,
   setClientCompanyActive,
   updateClientCompany as updateClientCompanyRow,
 } from "@/lib/db/client-companies";
-import { countActiveClients } from "@/lib/db/clients";
+import { countActiveClients, countClients } from "@/lib/db/clients";
 import { deactivationRefusal } from "@/lib/domain/company-deactivation";
+import {
+  isConfirmationMatch,
+  needsTypedConfirmation,
+} from "@/lib/domain/company-deletion";
 
 import { type ClientCompanyInput, clientCompanySchema } from "./schema";
 
@@ -202,4 +209,66 @@ async function setActive(id: string, active: boolean): Promise<ActionResult> {
   await setClientCompanyActive(validId.data, active);
   revalidatePath("/client-companies");
   return { ok: true, data: undefined };
+}
+
+/** Message for a typed name that does not match the company name (SPEC 05). */
+const CONFIRMATION_MISMATCH_MESSAGE =
+  "Escribe el nombre exacto de la empresa para confirmar.";
+
+/**
+ * Counts the clients of a client company, active and inactive, for the delete
+ * dialog (SPEC 05).
+ *
+ * @param id - UUID of the company.
+ * @returns The number of clients, or a user-facing error when the id is not valid.
+ * @throws The Supabase error when the count query fails.
+ */
+export async function countClientCompanyClients(
+  id: string,
+): Promise<ActionResult<number>> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const count = await countClients({ clientCompanyId: validId.data });
+  return { ok: true, data: count };
+}
+
+/**
+ * Permanently deletes a client company and the clients that belong to it
+ * (SPEC 05, BR-13). When the company has clients at confirm time, the typed
+ * name must match exactly, even if the dialog showed no clients.
+ *
+ * @param id - UUID of the company.
+ * @param confirmName - The name the user typed in the confirmation field.
+ * @returns The number of clients deleted with the company, or a user-facing error.
+ * @throws The Supabase error when a query fails.
+ * @see BR-13
+ */
+export async function deleteClientCompany(
+  id: string,
+  confirmName: string,
+): Promise<ActionResult<number>> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const company = await getClientCompany(validId.data);
+  if (!company) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const clientCount = await countClients({ clientCompanyId: company.id });
+  if (
+    needsTypedConfirmation(clientCount) &&
+    !isConfirmationMatch(confirmName, company.name)
+  )
+    return { ok: false, error: CONFIRMATION_MISMATCH_MESSAGE };
+
+  const deletedClients = await removeClientCompany(company.id);
+  if (deletedClients === null) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  revalidatePath("/client-companies");
+  revalidatePath("/clients");
+  return { ok: true, data: deletedClients };
 }
