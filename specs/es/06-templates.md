@@ -4,7 +4,7 @@
 
 > Traducción de `specs/06-templates.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Draft
+> **Status:** Aprobada
 > **Depende de:** SPEC 02, SPEC 05
 > **Fecha:** 2026-12-22
 > **Objetivo:** Permitir a los usuarios con sesión administrar las plantillas de felicitación de cada empresa interna (subir un fondo, editar, desactivar, reactivar y eliminar), con máximo una plantilla activa por empresa y audiencia.

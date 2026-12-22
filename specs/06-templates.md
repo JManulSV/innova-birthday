@@ -1,6 +1,6 @@
 # SPEC 06 — Greeting templates
 
-> **Status:** Draft
+> **Status:** Approved
 > **Depends on:** SPEC 02, SPEC 05
 > **Date:** 2026-12-22
 > **Objective:** Let signed-in users manage the greeting templates of each internal company (upload a background, edit, deactivate, reactivate and delete), with at most one active template per company and audience.
