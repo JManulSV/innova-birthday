@@ -1,20 +1,25 @@
 /**
- * Rules and texts for physically deleting a company and its clients.
+ * Rules and texts for physically deleting a company with what it holds (its
+ * clients and, for internal companies, its greeting templates).
  * Pure functions: no I/O. Texts are in Spanish because they are shown to users.
  *
  * @see SPEC 05, "Domain functions" and "Interface text"
+ * @see SPEC 06, "Domain functions" and "Interface text"
  */
+
+/** What a company holds that its deletion removes, active and inactive. */
+export type CompanyContents = { clients: number; templates: number };
 
 /**
  * Decides whether deleting a company needs the typed name confirmation:
- * only when the company has clients that the deletion would remove.
+ * only when the deletion would remove clients or templates.
  *
- * @param clientCount - Active and inactive clients of the company.
+ * @param contents - Clients and templates of the company.
  * @returns `true` when the user must type the company name.
  * @see BR-13
  */
-export function needsTypedConfirmation(clientCount: number): boolean {
-  return clientCount > 0;
+export function needsTypedConfirmation(contents: CompanyContents): boolean {
+  return contents.clients + contents.templates > 0;
 }
 
 /**
@@ -34,33 +39,63 @@ export function isConfirmationMatch(typed: string, name: string): boolean {
 }
 
 /**
- * Builds the warning shown in the dialog of a company that has clients.
- * Call it only when `clientCount` is 1 or more.
+ * Builds the warning shown in the dialog of a company that has clients or
+ * templates. Call it only when {@link needsTypedConfirmation} is `true`.
  *
- * @param clientCount - Active and inactive clients that will be deleted (1 or more).
- * @returns The Spanish warning text, with the singular form for one client.
+ * @param contents - Clients and templates that will be deleted.
+ * @returns The Spanish warning text, with the singular form for one item.
  * @example
- * deletionWarning(1) // "Se eliminarán permanentemente la empresa y su único cliente. …"
+ * deletionWarning({ clients: 1, templates: 0 }) // "Se eliminarán permanentemente la empresa y su único cliente. …"
+ * deletionWarning({ clients: 0, templates: 1 }) // "Se eliminarán permanentemente la empresa y su única plantilla. …"
  * @see SPEC 05, "Interface text"
+ * @see SPEC 06, "Interface text"
  */
-export function deletionWarning(clientCount: number): string {
-  if (clientCount === 1) {
-    return "Se eliminarán permanentemente la empresa y su único cliente. Esta acción no se puede deshacer.";
+export function deletionWarning(contents: CompanyContents): string {
+  const { clients, templates } = contents;
+  const end = "Esta acción no se puede deshacer.";
+
+  if (clients > 0 && templates > 0) {
+    const clientText = clients === 1 ? "1 cliente" : `${clients} clientes`;
+    const templateText =
+      templates === 1 ? "1 plantilla" : `${templates} plantillas`;
+    return `Se eliminarán permanentemente la empresa, ${clientText} y ${templateText} (activos e inactivos). ${end}`;
   }
-  return `Se eliminarán permanentemente la empresa y sus ${clientCount} clientes (activos e inactivos). Esta acción no se puede deshacer.`;
+
+  if (templates > 0) {
+    if (templates === 1)
+      return `Se eliminarán permanentemente la empresa y su única plantilla. ${end}`;
+    return `Se eliminarán permanentemente la empresa y sus ${templates} plantillas (activas e inactivas). ${end}`;
+  }
+
+  if (clients === 1)
+    return `Se eliminarán permanentemente la empresa y su único cliente. ${end}`;
+  return `Se eliminarán permanentemente la empresa y sus ${clients} clientes (activos e inactivos). ${end}`;
 }
 
 /**
  * Builds the success toast after deleting a company.
  *
- * @param deletedClients - Clients deleted together with the company.
- * @returns The Spanish toast text, with the singular form for one client.
+ * @param deleted - Clients and templates deleted together with the company.
+ * @returns "Empresa eliminada." when nothing else was deleted; otherwise the
+ *   counts joined with "y", in singular or plural.
  * @example
- * companyDeletedMessage(0) // "Empresa eliminada."
+ * companyDeletedMessage({ clients: 20, templates: 1 }) // "Empresa eliminada junto con 20 clientes y 1 plantilla."
  * @see SPEC 05, "Interface text"
+ * @see SPEC 06, "Interface text"
  */
-export function companyDeletedMessage(deletedClients: number): string {
-  if (deletedClients === 0) return "Empresa eliminada.";
-  if (deletedClients === 1) return "Empresa eliminada junto con 1 cliente.";
-  return `Empresa eliminada junto con ${deletedClients} clientes.`;
+export function companyDeletedMessage(deleted: CompanyContents): string {
+  const parts: string[] = [];
+  if (deleted.clients > 0)
+    parts.push(
+      deleted.clients === 1 ? "1 cliente" : `${deleted.clients} clientes`,
+    );
+  if (deleted.templates > 0)
+    parts.push(
+      deleted.templates === 1
+        ? "1 plantilla"
+        : `${deleted.templates} plantillas`,
+    );
+
+  if (parts.length === 0) return "Empresa eliminada.";
+  return `Empresa eliminada junto con ${parts.join(" y ")}.`;
 }

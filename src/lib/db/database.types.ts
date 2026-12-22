@@ -113,7 +113,9 @@ isOneToOne: false
 { Args: { "p_id": string }; Returns: number
                            },
 "delete_internal_company":
-{ Args: { "p_id": string }; Returns: number
+{ Args: { "p_id": string }; Returns: {
+              "background_paths": (string)[],"deleted_clients": number
+            }[]
                            }
           }
           Enums: {

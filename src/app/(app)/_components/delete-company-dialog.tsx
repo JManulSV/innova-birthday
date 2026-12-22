@@ -1,10 +1,11 @@
 /**
  * Permanent delete dialog for a company, shared by the internal and client
- * company lists (SPEC 05). It counts the company's clients when it opens. With
- * none, it is a simple confirmation; with some, it says how many will be
- * deleted and requires the exact company name before Eliminar is enabled.
+ * company lists (SPEC 05, SPEC 06). It counts the company's clients and templates
+ * when it opens. With none, it is a simple confirmation; with some, it says how
+ * many will be deleted and requires the exact company name before Eliminar is enabled.
  *
  * @see SPEC 05, "Dialog behavior" and "Interface text"
+ * @see SPEC 06, "Interface text"
  */
 "use client";
 
@@ -31,15 +32,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ActionResult } from "@/lib/action-result";
 import {
+  type CompanyContents,
   companyDeletedMessage,
   deletionWarning,
   isConfirmationMatch,
   needsTypedConfirmation,
 } from "@/lib/domain/company-deletion";
 
-/** Toast when the clients of the company cannot be counted (SPEC 05). */
+/** Toast when the clients and templates of the company cannot be counted (SPEC 05, SPEC 06). */
 const COUNT_ERROR_MESSAGE =
-  "No se pudieron contar los clientes. Vuelve a intentarlo.";
+  "No se pudieron contar los registros. Vuelve a intentarlo.";
 
 /** Props of {@link DeleteCompanyDialog}. */
 type Props = {
@@ -49,22 +51,24 @@ type Props = {
   name: string;
   /** Whether the company is active; adds the line that suggests deactivating it. */
   active: boolean;
-  /** Counts the company's clients, active and inactive. */
-  countClients: () => Promise<ActionResult<number>>;
+  /** Counts the company's clients and templates, active and inactive. */
+  countContents: () => Promise<ActionResult<CompanyContents>>;
   /** Deletes the company; `confirmName` is what the user typed. */
-  deleteCompany: (confirmName: string) => Promise<ActionResult<number>>;
+  deleteCompany: (
+    confirmName: string,
+  ) => Promise<ActionResult<CompanyContents>>;
 };
 
 /**
- * Text under the title: the loading state, the warning with the client count,
- * or the plain confirmation for a company with no clients.
+ * Text under the title: the loading state, the warning with the counts,
+ * or the plain confirmation for a company with no clients and no templates.
  *
- * @param clientCount - Clients counted so far, or `null` while counting.
+ * @param contents - Clients and templates counted so far, or `null` while counting.
  * @returns The Spanish text to show.
  */
-function describeDeletion(clientCount: number | null): string {
-  if (clientCount === null) return "Contando clientes…";
-  if (needsTypedConfirmation(clientCount)) return deletionWarning(clientCount);
+function describeDeletion(contents: CompanyContents | null): string {
+  if (contents === null) return "Contando registros…";
+  if (needsTypedConfirmation(contents)) return deletionWarning(contents);
   return "Se eliminará permanentemente. Esta acción no se puede deshacer.";
 }
 
@@ -78,16 +82,16 @@ export function DeleteCompanyDialog({
   onOpenChange,
   name,
   active,
-  countClients,
+  countContents,
   deleteCompany,
 }: Props) {
-  const [clientCount, setClientCount] = useState<number | null>(null);
+  const [contents, setContents] = useState<CompanyContents | null>(null);
   const [typed, setTyped] = useState("");
   const [isPending, startTransition] = useTransition();
   const inputId = useId();
 
   /** Reads the latest count action without making it an effect dependency. */
-  const fetchCount = useEffectEvent(() => countClients().catch(() => null));
+  const fetchContents = useEffectEvent(() => countContents().catch(() => null));
 
   /** Toasts and closes when the count fails. */
   const closeOnCountFailure = useEffectEvent(() => {
@@ -100,9 +104,9 @@ export function DeleteCompanyDialog({
   useEffect(() => {
     if (!open) return;
     let ignore = false;
-    fetchCount().then((result) => {
+    fetchContents().then((result) => {
       if (ignore) return;
-      if (result?.ok) setClientCount(result.data);
+      if (result?.ok) setContents(result.data);
       else closeOnCountFailure();
     });
     return () => {
@@ -113,7 +117,7 @@ export function DeleteCompanyDialog({
   /** Forgets the count and the typed text whenever the dialog closes. */
   function handleOpenChange(next: boolean) {
     if (!next) {
-      setClientCount(null);
+      setContents(null);
       setTyped("");
     }
     onOpenChange(next);
@@ -130,9 +134,9 @@ export function DeleteCompanyDialog({
     });
   }
 
-  const needsName = clientCount !== null && needsTypedConfirmation(clientCount);
+  const needsName = contents !== null && needsTypedConfirmation(contents);
   const canDelete =
-    clientCount !== null &&
+    contents !== null &&
     !isPending &&
     (!needsName || isConfirmationMatch(typed, name));
 
@@ -142,7 +146,7 @@ export function DeleteCompanyDialog({
         <AlertDialogHeader>
           <AlertDialogTitle>¿Eliminar «{name}»?</AlertDialogTitle>
           <AlertDialogDescription>
-            {describeDeletion(clientCount)}
+            {describeDeletion(contents)}
           </AlertDialogDescription>
           {active && (
             <p className="text-sm text-muted-foreground">

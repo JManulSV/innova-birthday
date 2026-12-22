@@ -23,6 +23,7 @@ import {
 import { countActiveClients, countClients } from "@/lib/db/clients";
 import { deactivationRefusal } from "@/lib/domain/company-deactivation";
 import {
+  type CompanyContents,
   isConfirmationMatch,
   needsTypedConfirmation,
 } from "@/lib/domain/company-deletion";
@@ -216,23 +217,23 @@ const CONFIRMATION_MISMATCH_MESSAGE =
   "Escribe el nombre exacto de la empresa para confirmar.";
 
 /**
- * Counts the clients of a client company, active and inactive, for the delete
- * dialog (SPEC 05).
+ * Counts what deleting a client company removes for the delete dialog (SPEC 05,
+ * SPEC 06). A client company has no templates, so `templates` is always 0.
  *
  * @param id - UUID of the company.
  * @returns The number of clients, or a user-facing error when the id is not valid.
  * @throws The Supabase error when the count query fails.
  */
-export async function countClientCompanyClients(
+export async function countClientCompanyContents(
   id: string,
-): Promise<ActionResult<number>> {
+): Promise<ActionResult<CompanyContents>> {
   await requireUser();
 
   const validId = z.uuid().safeParse(id);
   if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
 
-  const count = await countClients({ clientCompanyId: validId.data });
-  return { ok: true, data: count };
+  const clients = await countClients({ clientCompanyId: validId.data });
+  return { ok: true, data: { clients, templates: 0 } };
 }
 
 /**
@@ -242,14 +243,14 @@ export async function countClientCompanyClients(
  *
  * @param id - UUID of the company.
  * @param confirmName - The name the user typed in the confirmation field.
- * @returns The number of clients deleted with the company, or a user-facing error.
+ * @returns The clients deleted with the company, or a user-facing error.
  * @throws The Supabase error when a query fails.
  * @see BR-13
  */
 export async function deleteClientCompany(
   id: string,
   confirmName: string,
-): Promise<ActionResult<number>> {
+): Promise<ActionResult<CompanyContents>> {
   await requireUser();
 
   const validId = z.uuid().safeParse(id);
@@ -260,7 +261,7 @@ export async function deleteClientCompany(
 
   const clientCount = await countClients({ clientCompanyId: company.id });
   if (
-    needsTypedConfirmation(clientCount) &&
+    needsTypedConfirmation({ clients: clientCount, templates: 0 }) &&
     !isConfirmationMatch(confirmName, company.name)
   )
     return { ok: false, error: CONFIRMATION_MISMATCH_MESSAGE };
@@ -270,5 +271,5 @@ export async function deleteClientCompany(
 
   revalidatePath("/client-companies");
   revalidatePath("/clients");
-  return { ok: true, data: deletedClients };
+  return { ok: true, data: { clients: deletedClients, templates: 0 } };
 }

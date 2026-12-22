@@ -1,6 +1,7 @@
 /**
  * Server Actions for internal companies: create, rename, deactivate,
- * reactivate and delete permanently with its clients (SPEC 05). Each one checks
+ * reactivate and delete permanently with its clients and templates (SPEC 05, SPEC 06).
+ * Each one checks
  * the session, validates its input with Zod and refreshes the list. Expected
  * failures come back as values, not thrown errors.
  *
@@ -21,8 +22,11 @@ import {
   setInternalCompanyActive,
   updateInternalCompany as updateInternalCompanyRow,
 } from "@/lib/db/internal-companies";
+import { removeBackgrounds } from "@/lib/db/template-backgrounds";
+import { countTemplates } from "@/lib/db/templates";
 import { deactivationRefusal } from "@/lib/domain/company-deactivation";
 import {
+  type CompanyContents,
   isConfirmationMatch,
   needsTypedConfirmation,
 } from "@/lib/domain/company-deletion";
@@ -202,40 +206,56 @@ const CONFIRMATION_MISMATCH_MESSAGE =
   "Escribe el nombre exacto de la empresa para confirmar.";
 
 /**
- * Counts the clients of an internal company, active and inactive, for the
- * delete dialog (SPEC 05).
+ * Counts what deleting an internal company removes: its clients and its
+ * templates, active and inactive.
+ *
+ * @param id - UUID of the company (already validated).
+ * @returns The number of clients and templates.
+ * @throws The Supabase error when a count query fails.
+ */
+async function countInternalContents(id: string): Promise<CompanyContents> {
+  const [clients, templates] = await Promise.all([
+    countClients({ internalCompanyId: id }),
+    countTemplates(id),
+  ]);
+  return { clients, templates };
+}
+
+/**
+ * Counts the clients and templates of an internal company for the delete
+ * dialog (SPEC 05, SPEC 06).
  *
  * @param id - UUID of the company.
- * @returns The number of clients, or a user-facing error when the id is not valid.
- * @throws The Supabase error when the count query fails.
+ * @returns The counts, or a user-facing error when the id is not valid.
+ * @throws The Supabase error when a count query fails.
  */
-export async function countInternalCompanyClients(
+export async function countInternalCompanyContents(
   id: string,
-): Promise<ActionResult<number>> {
+): Promise<ActionResult<CompanyContents>> {
   await requireUser();
 
   const validId = z.uuid().safeParse(id);
   if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
 
-  const count = await countClients({ internalCompanyId: validId.data });
-  return { ok: true, data: count };
+  return { ok: true, data: await countInternalContents(validId.data) };
 }
 
 /**
- * Permanently deletes an internal company and all of its clients (SPEC 05,
- * BR-13). When the company has clients at confirm time, the typed name must
- * match exactly, even if the dialog showed no clients.
+ * Permanently deletes an internal company with its clients and templates (SPEC 05,
+ * SPEC 06, BR-13). When the company has clients or templates at confirm time, the
+ * typed name must match exactly, even if the dialog showed none. The template
+ * files are removed after their rows.
  *
  * @param id - UUID of the company.
  * @param confirmName - The name the user typed in the confirmation field.
- * @returns The number of clients deleted with the company, or a user-facing error.
+ * @returns The clients and templates deleted with the company, or a user-facing error.
  * @throws The Supabase error when a query fails.
  * @see BR-13
  */
 export async function deleteInternalCompany(
   id: string,
   confirmName: string,
-): Promise<ActionResult<number>> {
+): Promise<ActionResult<CompanyContents>> {
   await requireUser();
 
   const validId = z.uuid().safeParse(id);
@@ -244,17 +264,25 @@ export async function deleteInternalCompany(
   const company = await getInternalCompany(validId.data);
   if (!company) return { ok: false, error: NOT_FOUND_MESSAGE };
 
-  const clientCount = await countClients({ internalCompanyId: company.id });
+  const contents = await countInternalContents(company.id);
   if (
-    needsTypedConfirmation(clientCount) &&
+    needsTypedConfirmation(contents) &&
     !isConfirmationMatch(confirmName, company.name)
   )
     return { ok: false, error: CONFIRMATION_MISMATCH_MESSAGE };
 
-  const deletedClients = await removeInternalCompany(company.id);
-  if (deletedClients === null) return { ok: false, error: NOT_FOUND_MESSAGE };
+  const removed = await removeInternalCompany(company.id);
+  if (!removed) return { ok: false, error: NOT_FOUND_MESSAGE };
 
+  await removeBackgrounds(removed.backgroundPaths);
   revalidatePath("/internal-companies");
   revalidatePath("/clients");
-  return { ok: true, data: deletedClients };
+  revalidatePath("/templates");
+  return {
+    ok: true,
+    data: {
+      clients: removed.deletedClients,
+      templates: removed.backgroundPaths.length,
+    },
+  };
 }

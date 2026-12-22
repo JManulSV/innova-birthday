@@ -1,5 +1,5 @@
 /**
- * Tests for company deletion rules and texts (SPEC 05, step 2).
+ * Tests for company deletion rules and texts (SPEC 05, step 2; SPEC 06, step 4).
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -11,11 +11,13 @@ import {
 
 describe("needsTypedConfirmation", () => {
   it.each([
-    [0, false],
-    [1, true],
-    [5, true],
-  ])("with %i clients returns %s", (clientCount, expected) => {
-    expect(needsTypedConfirmation(clientCount)).toBe(expected);
+    [{ clients: 0, templates: 0 }, false],
+    [{ clients: 1, templates: 0 }, true],
+    [{ clients: 5, templates: 0 }, true],
+    [{ clients: 0, templates: 1 }, true],
+    [{ clients: 2, templates: 3 }, true],
+  ])("with %j returns %s", (contents, expected) => {
+    expect(needsTypedConfirmation(contents)).toBe(expected);
   });
 });
 
@@ -45,24 +47,59 @@ describe("isConfirmationMatch", () => {
 
 describe("deletionWarning", () => {
   it("uses the singular text for one client", () => {
-    expect(deletionWarning(1)).toBe(
+    expect(deletionWarning({ clients: 1, templates: 0 })).toBe(
       "Se eliminarán permanentemente la empresa y su único cliente. Esta acción no se puede deshacer.",
     );
   });
 
   it("shows the number of clients when there are several", () => {
-    expect(deletionWarning(5)).toBe(
+    expect(deletionWarning({ clients: 5, templates: 0 })).toBe(
       "Se eliminarán permanentemente la empresa y sus 5 clientes (activos e inactivos). Esta acción no se puede deshacer.",
     );
+  });
+
+  it("uses the singular text for one template and no clients", () => {
+    expect(deletionWarning({ clients: 0, templates: 1 })).toBe(
+      "Se eliminarán permanentemente la empresa y su única plantilla. Esta acción no se puede deshacer.",
+    );
+  });
+
+  it("shows the number of templates when there are several and no clients", () => {
+    expect(deletionWarning({ clients: 0, templates: 2 })).toBe(
+      "Se eliminarán permanentemente la empresa y sus 2 plantillas (activas e inactivas). Esta acción no se puede deshacer.",
+    );
+  });
+
+  it.each([
+    [
+      { clients: 1, templates: 1 },
+      "Se eliminarán permanentemente la empresa, 1 cliente y 1 plantilla (activos e inactivos). Esta acción no se puede deshacer.",
+    ],
+    [
+      { clients: 20, templates: 3 },
+      "Se eliminarán permanentemente la empresa, 20 clientes y 3 plantillas (activos e inactivos). Esta acción no se puede deshacer.",
+    ],
+  ])("counts both clients and templates for %j", (contents, expected) => {
+    expect(deletionWarning(contents)).toBe(expected);
   });
 });
 
 describe("companyDeletedMessage", () => {
   it.each([
-    [0, "Empresa eliminada."],
-    [1, "Empresa eliminada junto con 1 cliente."],
-    [5, "Empresa eliminada junto con 5 clientes."],
-  ])("with %i deleted clients says the right toast", (deleted, expected) => {
+    [{ clients: 0, templates: 0 }, "Empresa eliminada."],
+    [{ clients: 1, templates: 0 }, "Empresa eliminada junto con 1 cliente."],
+    [{ clients: 5, templates: 0 }, "Empresa eliminada junto con 5 clientes."],
+    [{ clients: 0, templates: 1 }, "Empresa eliminada junto con 1 plantilla."],
+    [{ clients: 0, templates: 2 }, "Empresa eliminada junto con 2 plantillas."],
+    [
+      { clients: 20, templates: 1 },
+      "Empresa eliminada junto con 20 clientes y 1 plantilla.",
+    ],
+    [
+      { clients: 1, templates: 2 },
+      "Empresa eliminada junto con 1 cliente y 2 plantillas.",
+    ],
+  ])("with %j says the right toast", (deleted, expected) => {
     expect(companyDeletedMessage(deleted)).toBe(expected);
   });
 });

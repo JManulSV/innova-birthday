@@ -32,7 +32,7 @@ import {
 import { DeleteCompanyDialog } from "@/app/(app)/_components/delete-company-dialog";
 
 import {
-  countClientCompanyClients,
+  countClientCompanyContents,
   deactivateClientCompany,
   deleteClientCompany,
   reactivateClientCompany,
@@ -117,7 +117,7 @@ export function ClientCompanyRowActions({ id, name, active }: Props) {
         onOpenChange={setDeleteOpen}
         name={name}
         active={active}
-        countClients={() => countClientCompanyClients(id)}
+        countContents={() => countClientCompanyContents(id)}
         deleteCompany={(confirmName) => deleteClientCompany(id, confirmName)}
       />
 
