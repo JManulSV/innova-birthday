@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.9)
+# InnovaBirthday: Database (v0.10)
 
-Derived from [product-spec.md](product-spec.md) v0.7. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+Derived from [product-spec.md](product-spec.md) v0.8. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.10:** two functions, `delete_internal_company` and `delete_client_company` (migration `20261221120000_company_deletion.sql`, [spec 05](../specs/05-physical-deletion.md)), delete a company and its clients in one transaction. They are `security invoker`, and only `authenticated` can execute them. No table or column changes; the foreign keys from `clients` still block a plain `delete` of a company with clients.
 
 **Changes v0.9:** `clients` ([spec 04](../specs/04-clients.md)) gets length checks on `full_name` (1 to 100), `email` (1 to 254), `phone` (digits, spaces and `+ - ( )`, 1 to 20) and `notes` (1 to 500); `birth_date` starts at 1900-01-01; a stored generated column `birth_month` serves the monthly filter; the `updated_at` trigger (the first table to use it); RLS and table grants; 40 fake clients in the seed.
 
@@ -178,13 +180,18 @@ create unique index email_log_daily_uniq
 - A client has one internal company (required) and optionally one client company.
 - Templates belong to the internal company, not to the client company.
 - Business day = Monday to Friday whose date is not in `holidays`, any kind ([BR-01](business-rules.md#br-01-business-day)).
-- A company with active clients cannot be deleted or deactivated without reassigning them ([BR-12](business-rules.md#br-12-company-deactivation)). The deactivate actions count the active clients and refuse with that count (spec 04); the database does not block it, so the user gets the reason.
+- A company with active clients cannot be deactivated without reassigning them ([BR-12](business-rules.md#br-12-company-deactivation)). The deactivate actions count the active clients and refuse with that count (spec 04); the database does not block it, so the user gets the reason. Deleting is not blocked by this rule (see [Company deletion](#company-deletion-spec-05)).
 - `updated_at` is maintained by a trigger.
+
+## Company deletion (spec 05)
+- `delete_internal_company(p_id uuid)` and `delete_client_company(p_id uuid)` delete a company and every client that points to it, active and inactive, in one transaction. Each returns the number of clients deleted, or `null` when the company does not exist.
+- Both are `security invoker` with `search_path = ''`, so RLS and table privileges apply to the caller. Execute is revoked from `public` and `anon` and granted to `authenticated` (migration `20261221120000_company_deletion.sql`).
+- The foreign keys from `clients` to both companies have no `on delete cascade`: a plain `delete` of a company with clients fails with a foreign key error, so the cascade only happens through these functions.
 
 ## Row Level Security
 - RLS enabled on every table.
 - Authenticated users can read and write every table (no roles in the MVP); `email_log` is read-only for them.
-- `internal_companies` has `select`, `insert`, `update` and `delete` policies for `authenticated` (spec 02). The app never deletes rows: it deactivates them ([BR-13](business-rules.md#br-13-soft-delete)).
+- `internal_companies` has `select`, `insert`, `update` and `delete` policies for `authenticated` (spec 02). The app deactivates rows by default. Physical deletion (spec 05) removes a client with a plain `delete` on its row, and a company through the functions in [Company deletion](#company-deletion-spec-05) ([BR-13](business-rules.md#br-13-soft-delete)).
 - `client_companies` has the same four policies for `authenticated` (spec 03).
 - `clients` has the same four policies for `authenticated` (spec 04).
 - Anonymous users have no access.
@@ -197,5 +204,6 @@ create unique index email_log_daily_uniq
 - `supabase/seed.sql` holds fake data only, never real client data. Official holidays are loaded by a migration or seed per year.
 
 ## Open questions
+- **Stage 3 (manual send, `07-manual-send`):** what happens to `email_log` rows when a client is deleted: block the deletion, cascade, or keep the rows with the client reference cleared. The table does not exist yet, and spec 05 deletes clients without touching send history.
 - **Stage 3:** manual resends (see Idempotency).
 - **Stage 5:** if the Excel file has rows without a birth year, either `birth_date` stores a placeholder year or the schema changes to `birth_month` + `birth_day` + optional `birth_year`.

@@ -1,10 +1,12 @@
 [English](../product-spec.md) · **Español**
 
-# InnovaBirthday: Spec del producto (v0.7)
+# InnovaBirthday: Spec del producto (v0.8)
 
-> Traducción de `product-spec.md` v0.7. Si difieren, manda la versión en inglés.
+> Traducción de `product-spec.md` v0.8. Si difieren, manda la versión en inglés.
 
 > Método: desarrollo guiado por specs (ver [process.md](process.md)). Este documento define el alcance global y las etapas. Cada etapa se construye con una o más specs numeradas en `specs/`. Todo cambio de alcance se refleja primero aquí.
+
+**Cambios v0.8:** la Etapa 1 suma el borrado físico junto a la desactivación ([spec 05](../../specs/es/05-physical-deletion.md)). Desactivar sigue siendo la acción por defecto; una empresa con clientes activos sigue sin poder desactivarse hasta reasignarlos; una empresa se puede eliminar con sus clientes tras una confirmación ([BR-12](business-rules.md#br-12-desactivación-de-empresas), [BR-13](business-rules.md#br-13-borrado-lógico)). La [hoja de ruta](roadmap.md) agrega la spec `05-physical-deletion` y renumera una posición más las specs previstas después de ella.
 
 **Cambios v0.7:** se pasa al inglés (versión principal) con copia en español; el glosario pasa a [glossary.md](../glossary.md); las reglas detalladas pasan a [business-rules.md](business-rules.md); el detalle de los correos pasa a [emails.md](emails.md); el orden de construcción pasa a [roadmap.md](roadmap.md); nuevas preguntas abiertas sobre reenvíos manuales y fechas de nacimiento sin año.
 
@@ -44,7 +46,7 @@ Proyecto Next.js, Supabase y despliegue en Vercel. Login con correo y contraseñ
 CRUD de empresas internas, empresas cliente y clientes.
 - Campos del cliente: nombre, correo, teléfono, fecha de cumpleaños, género (mujer / hombre / no especificado), empresa interna (obligatoria, una sola), empresa cliente (opcional), notas, activo.
 - Lista con búsqueda y filtros por empresa interna, empresa cliente y mes de cumpleaños.
-- Borrado lógico; una empresa con clientes asociados no se puede eliminar ni desactivar sin reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)).
+- Desactivar es la acción por defecto (borrado lógico); una empresa con clientes activos no se puede desactivar hasta reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)). También hay borrado físico: al eliminar una empresa se eliminan también sus clientes, tras una confirmación que muestra cuántos son ([BR-13](business-rules.md#br-13-borrado-lógico)).
 - Validación de correo y fecha.
 
 ### Etapa 2: Plantillas e imágenes de felicitación (Por detallar)

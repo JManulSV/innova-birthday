@@ -1,10 +1,12 @@
 [English](../business-rules.md) · **Español**
 
-# InnovaBirthday: Reglas de negocio (v0.1)
+# InnovaBirthday: Reglas de negocio (v0.2)
 
-> Traducción de `business-rules.md` v0.1. Si difieren, manda la versión en inglés.
+> Traducción de `business-rules.md` v0.2. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.7. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+Deriva de [product-spec.md](product-spec.md) v0.8. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+
+**Cambios v0.2:** la [spec 05](../../specs/es/05-physical-deletion.md) cambia BR-12 (solo bloquea la desactivación) y BR-13 (desactivar es la acción por defecto; el borrado físico también está disponible).
 
 Todas las fechas son cadenas `YYYY-MM-DD` en hora de México (America/Mexico_City). "Hoy" siempre significa hoy en México, nunca la fecha del servidor.
 
@@ -74,7 +76,7 @@ Se envía cada lunes, sea hábil o no. Lista los cumpleaños de lunes a domingo 
 Solo los clientes activos (no eliminados) entran en los resúmenes y las felicitaciones.
 
 ## BR-12: Desactivación de empresas
-Una empresa interna o cliente con clientes activos no se puede eliminar ni desactivar hasta reasignar esos clientes.
+Una empresa interna o cliente con clientes activos no se puede desactivar hasta reasignar esos clientes. Eliminar esa empresa no se bloquea por esta regla: también elimina sus clientes, tras una confirmación (ver BR-13).
 
 ## BR-13: Borrado lógico
-Eliminar una empresa o un cliente es un borrado lógico (`active = false`). El historial conserva sus referencias.
+Desactivar (`active = false`) es la acción por defecto y conserva el historial y sus referencias. El borrado físico es la excepción, para registros que no deberían existir (datos de prueba, errores, empresas que ya no existen): elimina la fila de forma permanente, sin posibilidad de deshacer. Eliminar una empresa elimina también todos sus clientes (activos e inactivos) en la misma transacción. La confirmación muestra cuántos se eliminarán, y una empresa con clientes exige escribir su nombre exacto. Eliminar un cliente pide una confirmación sencilla. Qué pasa con el historial de envíos de un cliente eliminado es una pregunta abierta para la Etapa 3 ([database.md](database.md#preguntas-abiertas)).
