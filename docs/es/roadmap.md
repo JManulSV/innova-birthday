@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.9)
+# InnovaBirthday: Roadmap (v0.10)
 
-> Traducción de `roadmap.md` v0.9. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.10. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.8. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.10:** la spec `05-physical-deletion` está `Implemented`: sus criterios de aceptación se verificaron; el CI queda pendiente de un pull request.
 
 **Cambios v0.9:** la spec `05-physical-deletion` entra en la Etapa 1 (borrado físico junto a la desactivación), y las specs previstas después de ella se renumeran una posición más. La spec `05` está `Approved` y en implementación: los pasos 1 a 7 están hechos en su rama y esperan revisión; se marcará `Implemented` cuando sus criterios de aceptación se verifiquen.
 
@@ -40,7 +42,7 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 | Orden | Etapa | Estado de producto | Spec(s) previstas | Estado de la spec | Bloqueada por |
 |---|---|---|---|---|---|
 | 1 | 0. Base y acceso | Definida | [`01-base-and-auth`](../../specs/es/01-base-and-auth.md) | `Implemented` | — |
-| 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`: `Implemented`; `03`: `Implemented`; `04`: `Approved`, en implementación; `05`: `Approved`, en implementación | Etapa 0 |
+| 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`: `Implemented`; `03`: `Implemented`; `04`: `Approved`, en implementación; `05`: `Implemented` | Etapa 0 |
 | 3 | 2. Plantillas e imágenes | Por detallar | `06-templates-and-images` | Sin empezar | Preguntas abiertas de la Etapa 2 (diseños, fuente) |
 | 4 | 3. Envío manual | Parcialmente definida | `07-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
 | 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `08-summaries-history-settings` | Sin empezar | Formato de los correos |

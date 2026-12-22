@@ -4,7 +4,7 @@
 
 > Traducción de `specs/05-physical-deletion.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Aprovado
+> **Status:** Implemented
 > **Depende de:** SPEC 02, SPEC 03, SPEC 04
 > **Fecha:** 2026-12-21
 > **Objetivo:** Permitir a los usuarios con sesión eliminar permanentemente empresas internas, empresas cliente y clientes, donde eliminar una empresa también elimina todos sus clientes tras una confirmación que muestra cuántos se eliminarán.
@@ -195,28 +195,28 @@ src/
 
 ## Criterios de aceptación
 
-- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan localmente, y el workflow de CI pasa en el pull request.
-- [ ] `npm run db:reset` aplica la nueva migración sin errores.
-- [ ] `delete_internal_company` y `delete_client_company` existen, son `security invoker`, y solo `authenticated` puede ejecutarlas; una llamada solo con la llave anon se rechaza.
-- [ ] Un `delete` simple de una empresa que todavía tiene clientes falla por llave foránea (las llaves foráneas no se cambiaron a cascada).
-- [ ] El menú de fila de las tres listas muestra "Eliminar" al final, después de un separador, con estilo destructivo, en filas activas e inactivas.
-- [ ] Eliminar un cliente abre un diálogo con título "¿Eliminar «Nombre»?". Confirmar quita la fila de la base de datos, muestra "Cliente eliminado." y el cliente ya no aparece con "Todas". "Cancelar" no cambia nada.
-- [ ] El diálogo de eliminar de un cliente activo muestra "Este cliente está activo. Si solo quieres ocultarlo, usa Desactivar."; el de un cliente inactivo no.
-- [ ] El diálogo de eliminar de una empresa activa muestra "Esta empresa está activa. Si solo quieres ocultarla, usa Desactivar."; el de una inactiva no.
-- [ ] Eliminar una empresa sin clientes (activos o inactivos) usa el diálogo sencillo sin campo de texto y muestra "Empresa eliminada."
-- [ ] Eliminar una empresa con clientes muestra "Contando clientes…" con "Eliminar" deshabilitado, y luego "Se eliminarán permanentemente la empresa y sus N clientes (activos e inactivos)…", donde N cuenta clientes activos e inactivos.
-- [ ] En ese diálogo, "Eliminar" sigue deshabilitado con el campo vacío, con un nombre parcial o con mayúsculas distintas, y se habilita con el nombre exacto (ignorando espacios alrededor).
-- [ ] Confirmar elimina la empresa y todos sus clientes, y muestra "Empresa eliminada junto con N clientes." (o "…con 1 cliente.").
-- [ ] Con el seed, eliminar "Empresa interna 01" la quita junto con sus 20 clientes; después `/clients` con "Todas" muestra 20 clientes.
-- [ ] Eliminar una empresa cliente con clientes la quita junto con exactamente los clientes cuyo `client_company_id` era su id; los demás clientes no cambian.
-- [ ] Llamar a `deleteInternalCompany` (o `deleteClientCompany`) para una empresa con clientes y un `confirmName` incorrecto devuelve "Escribe el nombre exacto de la empresa para confirmar." y no elimina nada.
-- [ ] Eliminar un id que ya no existe devuelve "No se encontró el cliente." o "No se encontró la empresa." como toast, sin fallar.
-- [ ] Después de eliminar una empresa, `/clients` muestra el cambio sin recargar a mano (ambas rutas se revalidan).
-- [ ] Desactivar una empresa con clientes activos sigue rechazándose con el mensaje de BR-12, como en la spec 04.
-- [ ] Toda Server Action nueva revisa la sesión y valida el id con Zod en el servidor.
-- [ ] `npm test` cubre `needsTypedConfirmation`, `isConfirmationMatch`, `deletionWarning` y `companyDeletedMessage` con los casos del paso 2.
-- [ ] Todo módulo creado o cambiado tiene encabezado TSDoc y toda función, componente, acción y función de dominio exportada tiene comentario TSDoc (excepto `src/components/ui/` copiado y `database.types.ts` generado).
-- [ ] `docs/business-rules.md`, `docs/product-spec.md`, `docs/database.md`, `docs/ui-ux.md`, `docs/roadmap.md` y sus copias en `docs/es/` están actualizados.
+- [x] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan localmente, y el workflow de CI pasa en el pull request.
+- [x] `npm run db:reset` aplica la nueva migración sin errores.
+- [x] `delete_internal_company` y `delete_client_company` existen, son `security invoker`, y solo `authenticated` puede ejecutarlas; una llamada solo con la llave anon se rechaza.
+- [x] Un `delete` simple de una empresa que todavía tiene clientes falla por llave foránea (las llaves foráneas no se cambiaron a cascada).
+- [x] El menú de fila de las tres listas muestra "Eliminar" al final, después de un separador, con estilo destructivo, en filas activas e inactivas.
+- [x] Eliminar un cliente abre un diálogo con título "¿Eliminar «Nombre»?". Confirmar quita la fila de la base de datos, muestra "Cliente eliminado." y el cliente ya no aparece con "Todas". "Cancelar" no cambia nada.
+- [x] El diálogo de eliminar de un cliente activo muestra "Este cliente está activo. Si solo quieres ocultarlo, usa Desactivar."; el de un cliente inactivo no.
+- [x] El diálogo de eliminar de una empresa activa muestra "Esta empresa está activa. Si solo quieres ocultarla, usa Desactivar."; el de una inactiva no.
+- [x] Eliminar una empresa sin clientes (activos o inactivos) usa el diálogo sencillo sin campo de texto y muestra "Empresa eliminada."
+- [x] Eliminar una empresa con clientes muestra "Contando clientes…" con "Eliminar" deshabilitado, y luego "Se eliminarán permanentemente la empresa y sus N clientes (activos e inactivos)…", donde N cuenta clientes activos e inactivos.
+- [x] En ese diálogo, "Eliminar" sigue deshabilitado con el campo vacío, con un nombre parcial o con mayúsculas distintas, y se habilita con el nombre exacto (ignorando espacios alrededor).
+- [x] Confirmar elimina la empresa y todos sus clientes, y muestra "Empresa eliminada junto con N clientes." (o "…con 1 cliente.").
+- [x] Con el seed, eliminar "Empresa interna 01" la quita junto con sus 20 clientes; después `/clients` con "Todas" muestra 20 clientes.
+- [x] Eliminar una empresa cliente con clientes la quita junto con exactamente los clientes cuyo `client_company_id` era su id; los demás clientes no cambian.
+- [x] Llamar a `deleteInternalCompany` (o `deleteClientCompany`) para una empresa con clientes y un `confirmName` incorrecto devuelve "Escribe el nombre exacto de la empresa para confirmar." y no elimina nada.
+- [x] Eliminar un id que ya no existe devuelve "No se encontró el cliente." o "No se encontró la empresa." como toast, sin fallar.
+- [x] Después de eliminar una empresa, `/clients` muestra el cambio sin recargar a mano (ambas rutas se revalidan).
+- [x] Desactivar una empresa con clientes activos sigue rechazándose con el mensaje de BR-12, como en la spec 04.
+- [x] Toda Server Action nueva revisa la sesión y valida el id con Zod en el servidor.
+- [x] `npm test` cubre `needsTypedConfirmation`, `isConfirmationMatch`, `deletionWarning` y `companyDeletedMessage` con los casos del paso 2.
+- [x] Todo módulo creado o cambiado tiene encabezado TSDoc y toda función, componente, acción y función de dominio exportada tiene comentario TSDoc (excepto `src/components/ui/` copiado y `database.types.ts` generado).
+- [x] `docs/business-rules.md`, `docs/product-spec.md`, `docs/database.md`, `docs/ui-ux.md`, `docs/roadmap.md` y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 

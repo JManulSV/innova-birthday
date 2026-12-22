@@ -1,8 +1,10 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.9)
+# InnovaBirthday: Roadmap (v0.10)
 
 Derived from [product-spec.md](product-spec.md) v0.8. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.10:** spec `05-physical-deletion` is `Implemented`: its acceptance criteria were checked, with the CI run pending a pull request.
 
 **Changes v0.9:** spec `05-physical-deletion` is added to Stage 1 (physical deletion next to deactivation), and the planned specs after it are renumbered one number higher. Spec `05` is `Approved` and being implemented: steps 1 to 7 are done on its branch and await review; it is marked `Implemented` after its acceptance criteria are checked.
 
@@ -38,7 +40,7 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | Order | Stage | Product status | Planned spec(s) | Spec status | Blocked by |
 |---|---|---|---|---|---|
 | 1 | 0. Foundation and access | Defined | [`01-base-and-auth`](../specs/01-base-and-auth.md) | `Implemented` | — |
-| 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`: `Implemented`; `03`: `Implemented`; `04`: `Approved`, being implemented; `05`: `Approved`, being implemented | Stage 0 |
+| 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`: `Implemented`; `03`: `Implemented`; `04`: `Approved`, being implemented; `05`: `Implemented` | Stage 0 |
 | 3 | 2. Templates and images | To be detailed | `06-templates-and-images` | Not started | Stage 2 open questions (designs, font) |
 | 4 | 3. Manual sending | Partially defined | `07-manual-send` | Not started | Resend account; resend policy |
 | 5 | 4. Summaries, history, settings | Partially defined | `08-summaries-history-settings` | Not started | Email format |

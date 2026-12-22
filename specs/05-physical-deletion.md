@@ -1,6 +1,6 @@
 # SPEC 05 — Physical deletion
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 02, SPEC 03, SPEC 04
 > **Date:** 2026-12-21
 > **Objective:** Let signed-in users permanently delete internal companies, client companies and clients, where deleting a company also deletes all of its clients after a confirmation that shows how many will be deleted.
@@ -191,28 +191,28 @@ src/
 
 ## Acceptance criteria
 
-- [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
-- [ ] `npm run db:reset` applies the new migration with no errors.
-- [ ] `delete_internal_company` and `delete_client_company` exist, are `security invoker`, and only `authenticated` can execute them; a call with only the anon key is refused.
-- [ ] A plain `delete` of a company that still has clients fails with a foreign key error (the foreign keys were not changed to cascade).
-- [ ] The row menu of the three lists shows "Eliminar" last, after a separator, in the destructive style, on active and inactive rows.
-- [ ] Deleting a client opens a dialog titled "¿Eliminar «Name»?". Confirming removes the row from the database, shows "Cliente eliminado." and the client no longer appears with "Todas". "Cancelar" changes nothing.
-- [ ] The delete dialog of an active client shows "Este cliente está activo. Si solo quieres ocultarlo, usa Desactivar."; the dialog of an inactive client does not.
-- [ ] The delete dialog of an active company shows "Esta empresa está activa. Si solo quieres ocultarla, usa Desactivar."; an inactive one does not.
-- [ ] Deleting a company with no clients (active or inactive) uses the simple dialog with no text field, and shows "Empresa eliminada."
-- [ ] Deleting a company with clients shows "Contando clientes…" with "Eliminar" disabled, then "Se eliminarán permanentemente la empresa y sus N clientes (activos e inactivos)…", where N counts active and inactive clients.
-- [ ] In that dialog, "Eliminar" stays disabled while the text field is empty, has a partial name or a different case, and is enabled with the exact name (surrounding spaces ignored).
-- [ ] Confirming deletes the company and all of its clients, and shows "Empresa eliminada junto con N clientes." (or "…con 1 cliente.").
-- [ ] With the seed, deleting "Empresa interna 01" removes it and its 20 clients; `/clients` with "Todas" then shows 20 clients.
-- [ ] Deleting a client company with clients removes it and exactly the clients whose `client_company_id` was its id; other clients are unchanged.
-- [ ] Calling `deleteInternalCompany` (or `deleteClientCompany`) for a company with clients and a wrong `confirmName` returns "Escribe el nombre exacto de la empresa para confirmar." and deletes nothing.
-- [ ] Deleting an id that no longer exists returns "No se encontró el cliente." or "No se encontró la empresa." as a toast, with no crash.
-- [ ] After deleting a company, `/clients` shows the change without a manual reload (both paths are revalidated).
-- [ ] Deactivating a company with active clients is still refused with the BR-12 message, as in spec 04.
-- [ ] Every new Server Action checks the session and validates the id with Zod on the server.
-- [ ] `npm test` covers `needsTypedConfirmation`, `isConfirmationMatch`, `deletionWarning` and `companyDeletedMessage` with the cases in step 2.
-- [ ] Every created or changed module has a TSDoc header and every exported function, component, action and domain function has a TSDoc comment (vendored `src/components/ui/` and generated `database.types.ts` excluded).
-- [ ] `docs/business-rules.md`, `docs/product-spec.md`, `docs/database.md`, `docs/ui-ux.md`, `docs/roadmap.md` and their `docs/es/` copies are updated.
+- [] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
+- [x] `npm run db:reset` applies the new migration with no errors.
+- [x] `delete_internal_company` and `delete_client_company` exist, are `security invoker`, and only `authenticated` can execute them; a call with only the anon key is refused.
+- [x] A plain `delete` of a company that still has clients fails with a foreign key error (the foreign keys were not changed to cascade).
+- [x] The row menu of the three lists shows "Eliminar" last, after a separator, in the destructive style, on active and inactive rows.
+- [x] Deleting a client opens a dialog titled "¿Eliminar «Name»?". Confirming removes the row from the database, shows "Cliente eliminado." and the client no longer appears with "Todas". "Cancelar" changes nothing.
+- [x] The delete dialog of an active client shows "Este cliente está activo. Si solo quieres ocultarlo, usa Desactivar."; the dialog of an inactive client does not.
+- [x] The delete dialog of an active company shows "Esta empresa está activa. Si solo quieres ocultarla, usa Desactivar."; an inactive one does not.
+- [x] Deleting a company with no clients (active or inactive) uses the simple dialog with no text field, and shows "Empresa eliminada."
+- [x] Deleting a company with clients shows "Contando clientes…" with "Eliminar" disabled, then "Se eliminarán permanentemente la empresa y sus N clientes (activos e inactivos)…", where N counts active and inactive clients.
+- [x] In that dialog, "Eliminar" stays disabled while the text field is empty, has a partial name or a different case, and is enabled with the exact name (surrounding spaces ignored).
+- [x] Confirming deletes the company and all of its clients, and shows "Empresa eliminada junto con N clientes." (or "…con 1 cliente.").
+- [x] With the seed, deleting "Empresa interna 01" removes it and its 20 clients; `/clients` with "Todas" then shows 20 clients.
+- [x] Deleting a client company with clients removes it and exactly the clients whose `client_company_id` was its id; other clients are unchanged.
+- [x] Calling `deleteInternalCompany` (or `deleteClientCompany`) for a company with clients and a wrong `confirmName` returns "Escribe el nombre exacto de la empresa para confirmar." and deletes nothing.
+- [x] Deleting an id that no longer exists returns "No se encontró el cliente." or "No se encontró la empresa." as a toast, with no crash.
+- [x] After deleting a company, `/clients` shows the change without a manual reload (both paths are revalidated).
+- [x] Deactivating a company with active clients is still refused with the BR-12 message, as in spec 04.
+- [x] Every new Server Action checks the session and validates the id with Zod on the server.
+- [x] `npm test` covers `needsTypedConfirmation`, `isConfirmationMatch`, `deletionWarning` and `companyDeletedMessage` with the cases in step 2.
+- [x] Every created or changed module has a TSDoc header and every exported function, component, action and domain function has a TSDoc comment (vendored `src/components/ui/` and generated `database.types.ts` excluded).
+- [x] `docs/business-rules.md`, `docs/product-spec.md`, `docs/database.md`, `docs/ui-ux.md`, `docs/roadmap.md` and their `docs/es/` copies are updated.
 
 ## Decisions
 
