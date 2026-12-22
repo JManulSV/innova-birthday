@@ -1,0 +1,185 @@
+/**
+ * Server Actions for greeting templates. Each one checks the session with
+ * `requireUser()`, validates its input on the server and refreshes the list.
+ * Expected failures come back as values, not thrown errors.
+ *
+ * @see SPEC 06, "Server Actions"
+ */
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import { requireUser } from "@/lib/auth";
+import { getInternalCompany } from "@/lib/db/internal-companies";
+import {
+  removeBackgrounds,
+  uploadBackground,
+} from "@/lib/db/template-backgrounds";
+import { findActiveTemplate, insertTemplate } from "@/lib/db/templates";
+import { checkBackground } from "@/lib/domain/template-background";
+
+import { templateSchema } from "./schema";
+
+/** The active template that a new one would replace. */
+export type TemplateConflict = { id: string; name: string };
+
+/** Field names of the template form that can carry an error. */
+type TemplateField = "name" | "internalCompanyId" | "audience" | "background";
+
+/**
+ * What the template form shows after a submit: done, a conflict to confirm
+ * (the replace dialog), or the field and general errors.
+ */
+export type TemplateFormResult =
+  | { ok: true }
+  | { ok: false; conflict: TemplateConflict }
+  | {
+      ok: false;
+      error?: string;
+      fieldErrors?: Partial<Record<TemplateField, string>>;
+    };
+
+/** Message when the chosen internal company is not active (or not found). */
+const INACTIVE_COMPANY_MESSAGE = "Elige una empresa interna activa.";
+
+/** Message when no background file was chosen. */
+const BACKGROUND_REQUIRED_MESSAGE = "Elige la imagen de fondo.";
+
+/** Message when the background cannot be stored. */
+const UPLOAD_ERROR_MESSAGE = "No se pudo subir el fondo. Vuelve a intentarlo.";
+
+/** Message when the save fails after the background was uploaded. */
+const SAVE_ERROR_MESSAGE =
+  "No se pudo guardar la plantilla. Vuelve a intentarlo.";
+
+/** Message for a replaced template id that does not exist. */
+const NOT_FOUND_MESSAGE = "No se encontró la plantilla.";
+
+/**
+ * Reads the background file from the form. A missing or empty file counts as none.
+ *
+ * @param value - The `background` entry of the form data.
+ * @returns The file bytes, or `null` when no file was chosen.
+ */
+async function readBackground(
+  value: FormDataEntryValue | null,
+): Promise<Uint8Array | null> {
+  if (!(value instanceof File) || value.size === 0) return null;
+  return new Uint8Array(await value.arrayBuffer());
+}
+
+/**
+ * Collects the first message of each invalid field from a Zod error.
+ *
+ * @param issues - The Zod issues of a failed parse.
+ * @returns A message for each field that has one.
+ */
+function fieldErrorsOf(
+  issues: readonly { path: PropertyKey[]; message: string }[],
+): Partial<Record<TemplateField, string>> {
+  const errors: Partial<Record<TemplateField, string>> = {};
+  for (const issue of issues) {
+    const field = issue.path[0];
+    if (typeof field === "string" && !(field in errors)) {
+      errors[field as TemplateField] = issue.message;
+    }
+  }
+  return errors;
+}
+
+/**
+ * Creates a template from the "Nueva plantilla" form. The new template is
+ * active. When an active template exists for the same company and audience,
+ * the write goes ahead only if the user confirmed that very template
+ * (`replaceId`); otherwise the new conflict is returned. The background is
+ * uploaded before the row is written, and removed again if the row is not written.
+ *
+ * @param formData - The submitted form: name, internalCompanyId, audience,
+ *   background, and optionally replaceId.
+ * @returns `{ ok: true }`, a conflict to confirm, or the errors to show.
+ * @throws The Supabase error when a query fails for a reason other than a conflict.
+ * @see SPEC 06, "Conflict rule"
+ */
+export async function createTemplate(
+  formData: FormData,
+): Promise<TemplateFormResult> {
+  await requireUser();
+
+  const parsed = templateSchema.safeParse({
+    name: String(formData.get("name") ?? ""),
+    internalCompanyId: String(formData.get("internalCompanyId") ?? ""),
+    audience: String(formData.get("audience") ?? ""),
+  });
+  const fieldErrors = parsed.success ? {} : fieldErrorsOf(parsed.error.issues);
+
+  const bytes = await readBackground(formData.get("background"));
+  let backgroundType: "image/png" | "image/jpeg" | undefined;
+  if (!bytes) {
+    fieldErrors.background = BACKGROUND_REQUIRED_MESSAGE;
+  } else {
+    const check = checkBackground(bytes);
+    if (check.ok) backgroundType = check.type;
+    else fieldErrors.background = check.error;
+  }
+
+  const replaceRaw = String(formData.get("replaceId") ?? "");
+  const replaceId = replaceRaw ? z.uuid().safeParse(replaceRaw) : null;
+  if (replaceId && !replaceId.success)
+    return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  if (
+    !parsed.success ||
+    !bytes ||
+    !backgroundType ||
+    Object.keys(fieldErrors).length > 0
+  )
+    return { ok: false, fieldErrors };
+
+  const { name, internalCompanyId, audience } = parsed.data;
+  const company = await getInternalCompany(internalCompanyId);
+  if (!company?.active)
+    return {
+      ok: false,
+      fieldErrors: { internalCompanyId: INACTIVE_COMPANY_MESSAGE },
+    };
+
+  // Check for a conflict before uploading, so a refused save leaves no file.
+  const replacedId = replaceId?.data;
+  const active = await findActiveTemplate(internalCompanyId, audience);
+  if (active && active.id !== replacedId)
+    return { ok: false, conflict: active };
+
+  let backgroundPath: string;
+  try {
+    backgroundPath = await uploadBackground(bytes, backgroundType);
+  } catch (error) {
+    console.error("Could not upload a template background", {
+      internalCompanyId,
+      error,
+    });
+    return { ok: false, error: UPLOAD_ERROR_MESSAGE };
+  }
+
+  let result;
+  try {
+    result = await insertTemplate(
+      { internalCompanyId, name, audience, backgroundPath },
+      replacedId,
+    );
+  } catch (error) {
+    await removeBackgrounds([backgroundPath]);
+    throw error;
+  }
+
+  if (!result.ok) {
+    // Another template became active while the form was open.
+    await removeBackgrounds([backgroundPath]);
+    const current = await findActiveTemplate(internalCompanyId, audience);
+    if (current) return { ok: false, conflict: current };
+    return { ok: false, error: SAVE_ERROR_MESSAGE };
+  }
+
+  revalidatePath("/templates");
+  return { ok: true };
+}
