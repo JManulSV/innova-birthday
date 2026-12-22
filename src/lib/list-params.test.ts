@@ -7,6 +7,7 @@ import {
   buildListHref,
   getPageRange,
   getTotalPages,
+  parseAudience,
   parseMonth,
   parsePage,
   parseStatusFilter,
@@ -126,5 +127,20 @@ describe("buildListHref with keep", () => {
         keep: { month: "12", clientCompany: "" },
       }),
     ).toBe("/clients?status=all&page=2&month=12");
+  });
+});
+
+describe("parseAudience", () => {
+  it("reads the three known values", () => {
+    expect(parseAudience("female")).toBe("female");
+    expect(parseAudience("male")).toBe("male");
+    expect(parseAudience("universal")).toBe("universal");
+  });
+
+  it("means all audiences when unknown, missing, empty or repeated", () => {
+    expect(parseAudience("Mujer")).toBeUndefined();
+    expect(parseAudience("")).toBeUndefined();
+    expect(parseAudience(undefined)).toBeUndefined();
+    expect(parseAudience(["female", "male"])).toBeUndefined();
   });
 });

@@ -1,9 +1,10 @@
 /**
- * Pure helpers that read list parameters (`?status=`, `?page=`) from the URL
- * and turn them into a page range for the database. No I/O.
+ * Pure helpers that read list parameters (`?status=`, `?page=`, `?audience=`)
+ * from the URL and turn them into a page range for the database. No I/O.
  *
  * @see SPEC 02, "List parameters"
  */
+import { AUDIENCES, type Audience } from "@/lib/domain/template-audience";
 
 /** Rows per page in every list of the app. */
 export const PAGE_SIZE = 25;
@@ -57,6 +58,21 @@ export function parseMonth(
   if (typeof raw !== "string" || !/^(1[0-2]|[1-9])$/.test(raw))
     return undefined;
   return Number(raw);
+}
+
+/**
+ * Reads the audience filter from the URL. Only `female`, `male` or
+ * `universal` count; anything else (missing, repeated, unknown) means all audiences.
+ *
+ * @param raw - The `audience` search parameter as Next.js gives it.
+ * @returns The audience, or `undefined` for all audiences.
+ * @see SPEC 06, "List parameters"
+ */
+export function parseAudience(
+  raw: string | string[] | undefined,
+): Audience | undefined {
+  if (typeof raw !== "string") return undefined;
+  return AUDIENCES.find((audience) => audience === raw);
 }
 
 /**
