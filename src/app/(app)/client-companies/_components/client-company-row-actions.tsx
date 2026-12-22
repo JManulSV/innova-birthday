@@ -1,7 +1,8 @@
 /**
  * Row actions menu of the client companies list: "Editar", plus
  * "Desactivar" (with a confirmation dialog that names the company) or
- * "Reactivar" (no dialog). Results show as toasts.
+ * "Reactivar" (no dialog), and "Eliminar" (permanent, with its clients; see
+ * SPEC 05). Results show as toasts.
  */
 "use client";
 
@@ -25,16 +26,23 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { DeleteCompanyDialog } from "@/app/(app)/_components/delete-company-dialog";
 
-import { deactivateClientCompany, reactivateClientCompany } from "../actions";
+import {
+  countClientCompanyClients,
+  deactivateClientCompany,
+  deleteClientCompany,
+  reactivateClientCompany,
+} from "../actions";
 
 /** The company a row stands for. */
 type Props = { id: string; name: string; active: boolean };
 
 /**
- * Renders the "Acciones" menu of one row and the deactivate dialog.
+ * Renders the "Acciones" menu of one row and its deactivate and delete dialogs.
  *
  * @param props.id - UUID of the company.
  * @param props.name - Name of the company, shown in the dialog and the label.
@@ -43,6 +51,7 @@ type Props = { id: string; name: string; active: boolean };
 export function ClientCompanyRowActions({ id, name, active }: Props) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   /** Deactivates after the dialog is confirmed. */
@@ -93,8 +102,24 @@ export function ClientCompanyRowActions({ id, name, active }: Props) {
               Reactivar
             </DropdownMenuItem>
           )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => setDeleteOpen(true)}
+          >
+            Eliminar
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <DeleteCompanyDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        name={name}
+        active={active}
+        countClients={() => countClientCompanyClients(id)}
+        deleteCompany={(confirmName) => deleteClientCompany(id, confirmName)}
+      />
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>

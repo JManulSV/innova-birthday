@@ -1,8 +1,10 @@
 **English** · [Español](es/business-rules.md)
 
-# InnovaBirthday: Business rules (v0.1)
+# InnovaBirthday: Business rules (v0.2)
 
-Derived from [product-spec.md](product-spec.md) v0.7. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+Derived from [product-spec.md](product-spec.md) v0.8. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+
+**Changes v0.2:** [spec 05](../specs/05-physical-deletion.md) changes BR-12 (it blocks deactivation only) and BR-13 (deactivation is the default; physical deletion is also available).
 
 All dates are `YYYY-MM-DD` strings in Mexico time (America/Mexico_City). "Today" always means today in Mexico, never the server's date.
 
@@ -72,7 +74,7 @@ Sent every Monday, business day or not. It lists the birthdays from Monday to Su
 Only active, non-deleted clients are covered by summaries and greetings.
 
 ## BR-12: Company deactivation
-An internal or client company with active clients cannot be deleted or deactivated until those clients are reassigned.
+An internal or client company with active clients cannot be deactivated until those clients are reassigned. Deleting such a company is not blocked by this rule: it deletes its clients too, after a confirmation (see BR-13).
 
 ## BR-13: Soft delete
-Deleting a company or a client is a soft delete (`active = false`). History keeps its references.
+Deactivating (`active = false`) is the default, and keeps the history and its references. Physical deletion is the exception, for records that should not exist (test data, mistakes, companies that no longer exist): it removes the row for good, with no undo. Deleting a company also deletes all of its clients (active and inactive) in the same transaction. The confirmation shows how many will be deleted, and a company with clients requires its exact name to be typed. Deleting a client asks for a simple confirmation. What happens to the send history of a deleted client is an open question for Stage 3 ([database.md](database.md#open-questions)).

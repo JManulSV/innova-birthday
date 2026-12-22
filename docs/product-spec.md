@@ -1,8 +1,10 @@
 **English** · [Español](es/product-spec.md)
 
-# InnovaBirthday: Product spec (v0.7)
+# InnovaBirthday: Product spec (v0.8)
 
 > Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.8:** Stage 1 adds physical deletion next to deactivation ([spec 05](../specs/05-physical-deletion.md)). Deactivation stays the default; a company with active clients still cannot be deactivated until they are reassigned; a company can be deleted with its clients after a confirmation ([BR-12](business-rules.md#br-12-company-deactivation), [BR-13](business-rules.md#br-13-soft-delete)). The [roadmap](roadmap.md) adds spec `05-physical-deletion` and renumbers the planned specs after it, one number higher.
 
 **Changes v0.7:** translated to English (canonical) with a Spanish copy; glossary moved to [glossary.md](glossary.md); detailed rules moved to [business-rules.md](business-rules.md); email details moved to [emails.md](emails.md); build order moved to [roadmap.md](roadmap.md); new open questions on manual resends and on birth dates without a year.
 
@@ -42,7 +44,7 @@ Next.js project, Supabase and deployment on Vercel. Login with email and passwor
 CRUD for internal companies, client companies and clients.
 - Client fields: name, email, phone, birth date, gender (female / male / unspecified), internal company (required, exactly one), client company (optional), notes, active.
 - List with search and filters by internal company, client company and birth month.
-- Soft delete; a company with associated clients cannot be deleted or deactivated until they are reassigned ([BR-12](business-rules.md#br-12-company-deactivation)).
+- Deactivation is the default (soft delete); a company with active clients cannot be deactivated until they are reassigned ([BR-12](business-rules.md#br-12-company-deactivation)). Physical deletion is also available: deleting a company deletes its clients too, after a confirmation that shows how many ([BR-13](business-rules.md#br-13-soft-delete)).
 - Email and date validation.
 
 ### Stage 2: Templates and greeting images (To be detailed)

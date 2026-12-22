@@ -276,3 +276,22 @@ export async function setClientCompanyActive(
     .eq("id", id);
   if (error) throw error;
 }
+
+/**
+ * Permanently deletes a client company and the clients that belong to it, in
+ * one transaction, through the `delete_client_company` function (SPEC 05).
+ *
+ * @param id - UUID of the company (validate it before calling).
+ * @returns The number of clients deleted, or `null` when no company has that id.
+ * @throws The Supabase error when the call fails.
+ * @see BR-13
+ */
+export async function removeClientCompany(id: string): Promise<number | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("delete_client_company", {
+    p_id: id,
+  });
+  if (error) throw error;
+
+  return data;
+}

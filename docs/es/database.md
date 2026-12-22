@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.9)
+# InnovaBirthday: Base de datos (v0.10)
 
-> Traducción de `database.md` v0.9. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.10. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.7. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+Deriva de [product-spec.md](product-spec.md) v0.8. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.10:** dos funciones, `delete_internal_company` y `delete_client_company` (migración `20261221120000_company_deletion.sql`, [spec 05](../../specs/es/05-physical-deletion.md)), eliminan una empresa y sus clientes en una transacción. Son `security invoker` y solo `authenticated` puede ejecutarlas. No hay cambios de tablas ni columnas; las llaves foráneas de `clients` siguen bloqueando un `delete` directo de una empresa con clientes.
 
 **Cambios v0.9:** `clients` ([spec 04](../../specs/es/04-clients.md)) tiene verificaciones de longitud en `full_name` (1 a 100), `email` (1 a 254), `phone` (dígitos, espacios y `+ - ( )`, 1 a 20) y `notes` (1 a 500); `birth_date` desde 1900-01-01; una columna generada y almacenada `birth_month` para el filtro por mes; el trigger de `updated_at` (la primera tabla que lo usa); RLS y grants de tabla; 40 clientes falsos en el seed.
 
@@ -180,13 +182,18 @@ create unique index email_log_daily_uniq
 - Un cliente tiene una empresa interna (obligatoria) y, opcionalmente, una empresa cliente.
 - Las plantillas pertenecen a la empresa interna, no a la empresa cliente.
 - Día hábil = lunes a viernes cuya fecha no está en `holidays`, de cualquier tipo ([BR-01](business-rules.md#br-01-día-hábil)).
-- Una empresa con clientes activos no se puede eliminar ni desactivar sin reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)). Las acciones de desactivar cuentan los clientes activos y rechazan con ese conteo (spec 04); la base de datos no lo bloquea, así que el usuario recibe el motivo.
+- Una empresa con clientes activos no se puede desactivar sin reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)). Las acciones de desactivar cuentan los clientes activos y rechazan con ese conteo (spec 04); la base de datos no lo bloquea, así que el usuario recibe el motivo. Eliminar no se bloquea con esta regla (ver [Eliminación de empresas](#eliminación-de-empresas-spec-05)).
 - `updated_at` se mantiene con un trigger.
+
+## Eliminación de empresas (spec 05)
+- `delete_internal_company(p_id uuid)` y `delete_client_company(p_id uuid)` eliminan una empresa y todos los clientes que apuntan a ella, activos e inactivos, en una sola transacción. Devuelven el número de clientes eliminados, o `null` si la empresa no existe.
+- Ambas son `security invoker` con `search_path = ''`, así que RLS y los privilegios de tabla se aplican al usuario que llama. El permiso de ejecución se quita de `public` y `anon` y se concede a `authenticated` (migración `20261221120000_company_deletion.sql`).
+- Las llaves foráneas de `clients` hacia ambas empresas no tienen `on delete cascade`: un `delete` directo de una empresa con clientes falla con un error de llave foránea, así que la eliminación en cascada solo ocurre con estas funciones.
 
 ## Seguridad a nivel de fila (RLS)
 - RLS activado en todas las tablas.
 - Los usuarios autenticados pueden leer y escribir todas las tablas (sin roles en el MVP); `email_log` es de solo lectura para ellos.
-- `internal_companies` tiene políticas `select`, `insert`, `update` y `delete` para `authenticated` (spec 02). La aplicación nunca borra filas: las desactiva ([BR-13](business-rules.md#br-13-borrado-lógico)).
+- `internal_companies` tiene políticas `select`, `insert`, `update` y `delete` para `authenticated` (spec 02). La aplicación desactiva las filas por defecto; el borrado físico (spec 05) elimina un cliente con un `delete` directo de su fila, y una empresa con las funciones de [Eliminación de empresas](#eliminación-de-empresas-spec-05) ([BR-13](business-rules.md#br-13-borrado-lógico)).
 - `client_companies` tiene las mismas cuatro políticas para `authenticated` (spec 03).
 - `clients` tiene las mismas cuatro políticas para `authenticated` (spec 04).
 - Los usuarios anónimos no tienen acceso.
@@ -199,5 +206,6 @@ create unique index email_log_daily_uniq
 - `supabase/seed.sql` solo contiene datos falsos, nunca datos reales de clientes. Los feriados oficiales se cargan por migración o seed cada año.
 
 ## Preguntas abiertas
+- **Etapa 3 (envío manual, `07-manual-send`):** qué pasa con las filas de `email_log` cuando se elimina un cliente: bloquear el borrado, borrar en cascada, o conservar las filas con la referencia al cliente en `null`. La tabla todavía no existe, y la spec 05 elimina clientes sin tocar el historial de envíos.
 - **Etapa 3:** reenvíos manuales (ver Idempotencia).
 - **Etapa 5:** si el Excel trae filas sin año de nacimiento, o `birth_date` guarda un año de relleno, o el esquema cambia a `birth_month` + `birth_day` + `birth_year` opcional.

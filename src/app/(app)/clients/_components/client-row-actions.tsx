@@ -1,7 +1,7 @@
 /**
- * Row actions menu of the clients list: "Editar", plus "Desactivar" (with a
- * confirmation dialog that names the client) or "Reactivar" (no dialog).
- * Results show as toasts.
+ * Row actions menu of the clients list: "Editar", "Desactivar" (with a
+ * confirmation dialog that names the client) or "Reactivar" (no dialog), and
+ * "Eliminar" (permanent, with its own confirmation dialog). Results show as toasts.
  *
  * @see SPEC 04, "On the list" and "Interface text"
  */
@@ -27,24 +27,26 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-import { deactivateClient, reactivateClient } from "../actions";
+import { deactivateClient, deleteClient, reactivateClient } from "../actions";
 
 /** The client a row stands for. */
 type Props = { id: string; name: string; active: boolean };
 
 /**
- * Renders the "Acciones" menu of one row and the deactivate dialog.
+ * Renders the "Acciones" menu of one row and its deactivate and delete dialogs.
  *
  * @param props.id - UUID of the client.
  * @param props.name - Full name of the client, shown in the dialog and the label.
- * @param props.active - Whether the client is active (decides the second action).
+ * @param props.active - Whether the client is active (decides the second action and the delete warning).
  */
 export function ClientRowActions({ id, name, active }: Props) {
   const router = useRouter();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   /** Deactivates after the dialog is confirmed. */
@@ -53,6 +55,16 @@ export function ClientRowActions({ id, name, active }: Props) {
     startTransition(async () => {
       const result = await deactivateClient(id);
       if (result.ok) toast.success("Cliente desactivado.");
+      else toast.error(result.error);
+    });
+  }
+
+  /** Deletes permanently after the dialog is confirmed. */
+  function remove() {
+    setDeleteOpen(false);
+    startTransition(async () => {
+      const result = await deleteClient(id);
+      if (result.ok) toast.success("Cliente eliminado.");
       else toast.error(result.error);
     });
   }
@@ -93,8 +105,38 @@ export function ClientRowActions({ id, name, active }: Props) {
               Reactivar
             </DropdownMenuItem>
           )}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            variant="destructive"
+            onClick={() => setDeleteOpen(true)}
+          >
+            Eliminar
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>¿Eliminar «{name}»?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Se eliminará permanentemente. Esta acción no se puede deshacer.
+            </AlertDialogDescription>
+            {active && (
+              <p className="text-sm text-muted-foreground">
+                Este cliente está activo. Si solo quieres ocultarlo, usa
+                Desactivar.
+              </p>
+            )}
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={remove}>
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>

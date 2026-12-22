@@ -278,3 +278,53 @@ export async function listSelectableCompanies(): Promise<{
 
   return { internal: internal.data, client: client.data };
 }
+
+/**
+ * Permanently deletes a client (SPEC 05). Clients have no dependent rows, so
+ * a plain delete is enough. Deleting a company's clients goes through its
+ * company function instead (see `removeInternalCompany`).
+ *
+ * @param id - UUID of the client (validate it before calling).
+ * @returns `true` when a row was deleted, `false` when no row has that id.
+ * @throws The Supabase error when the delete fails.
+ * @see BR-13
+ */
+export async function removeClient(id: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .delete()
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+
+  return data.length > 0;
+}
+
+/**
+ * Counts the clients of one company, active and inactive. The delete dialog
+ * uses it to show how many clients a company deletion will remove.
+ *
+ * @param company - Either the internal or the client company to count for.
+ * @returns The number of clients linked to that company.
+ * @throws The Supabase error when the query fails.
+ * @see SPEC 05, "Data access"
+ */
+export async function countClients(
+  company: { internalCompanyId: string } | { clientCompanyId: string },
+): Promise<number> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from("clients")
+    .select("id", { count: "exact", head: true });
+
+  query =
+    "internalCompanyId" in company
+      ? query.eq("internal_company_id", company.internalCompanyId)
+      : query.eq("client_company_id", company.clientCompanyId);
+
+  const { count, error } = await query;
+  if (error) throw error;
+
+  return count ?? 0;
+}
