@@ -77,13 +77,39 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"templates": {
+                  Row: {
+                    "active": boolean,"audience": Database["public"]['Enums']["audience"],"background_path": string,"created_at": string,"id": string,"internal_company_id": string,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"audience": Database["public"]['Enums']["audience"],"background_path": string,"created_at"?: string,"id"?: string,"internal_company_id": string,"name": string
+                  }
+                  Update: {
+                    "active"?: boolean,"audience"?: Database["public"]['Enums']["audience"],"background_path"?: string,"created_at"?: string,"id"?: string,"internal_company_id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "templates_internal_company_id_fkey"
+      columns: ["internal_company_id"]
+isOneToOne: false
+      referencedRelation: "internal_companies"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            "delete_client_company":
+            "activate_template":
+{ Args: { "p_id": string,"p_replace_id"?: string }; Returns: boolean
+                           },
+"create_template":
+{ Args: { "p_audience": Database["public"]['Enums']["audience"],"p_background_path": string,"p_internal_company_id": string,"p_name": string,"p_replace_id"?: string }; Returns: string
+                           },
+"delete_client_company":
 { Args: { "p_id": string }; Returns: number
                            },
 "delete_internal_company":
@@ -91,7 +117,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "gender": "female"|"male"|"unspecified"
+            "audience": "female"|"male"|"universal","gender": "female"|"male"|"unspecified"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -211,7 +237,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "gender": ["female", "male", "unspecified"]
+            "audience": ["female", "male", "universal"],"gender": ["female", "male", "unspecified"]
           }
         }
 } as const
