@@ -13,7 +13,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import opentype from "opentype.js";
+import { type Font, parse } from "opentype.js";
 import type { FontId } from "@/lib/domain/template-config";
 
 /** File name of each font, inside `src/lib/images/fonts`. */
@@ -28,7 +28,7 @@ const FONT_FILES: Record<FontId, string> = {
 const FONTS_DIR = path.join(process.cwd(), "src", "lib", "images", "fonts");
 
 const fontDataCache = new Map<FontId, Promise<Buffer>>();
-const parsedFontCache = new Map<FontId, Promise<opentype.Font>>();
+const parsedFontCache = new Map<FontId, Promise<Font>>();
 
 /**
  * Reads the font file of a font, once. A failed read is not kept, so the next
@@ -53,7 +53,7 @@ export function getFontData(font: FontId): Promise<Buffer> {
  * @param font - The font to load.
  * @returns The parsed font from `opentype.js`.
  */
-export function loadFont(font: FontId): Promise<opentype.Font> {
+export function loadFont(font: FontId): Promise<Font> {
   let parsed = parsedFontCache.get(font);
   if (!parsed) {
     parsed = getFontData(font).then((data) => {
@@ -61,7 +61,7 @@ export function loadFont(font: FontId): Promise<opentype.Font> {
         data.byteOffset,
         data.byteOffset + data.byteLength,
       );
-      return opentype.parse(bytes as ArrayBuffer);
+      return parse(bytes as ArrayBuffer);
     });
     parsedFontCache.set(font, parsed);
     parsed.catch(() => parsedFontCache.delete(font));
