@@ -27,3 +27,14 @@ const mexicoDateFormatter = new Intl.DateTimeFormat("en-CA", {
 export function todayInMexico(now: Date = new Date()): string {
   return mexicoDateFormatter.format(now);
 }
+
+/**
+ * Returns the year of an instant in Mexico City: the year of a greeting.
+ *
+ * @param now - The instant to convert. Defaults to the current time.
+ * @returns The year, such as 2026.
+ * @see SPEC 07, "Birthday text"
+ */
+export function greetingYear(now: Date = new Date()): number {
+  return Number(todayInMexico(now).slice(0, 4));
+}
