@@ -20,7 +20,7 @@ import {
 import type { TemplateRow } from "@/lib/db/templates";
 import { audienceLabel } from "@/lib/domain/template-audience";
 
-/** Thumbnail size in pixels, keeping the 17:11 proportion of every background. */
+/** Default thumbnail size in pixels, keeping the 17:11 proportion of every background. */
 const THUMB_WIDTH = 85;
 const THUMB_HEIGHT = 55;
 
@@ -28,15 +28,28 @@ const THUMB_HEIGHT = 55;
  * The thumbnail of a background, served by the private route. It loads lazily
  * and is not optimized again, because the route already serves the final file.
  *
- * @param props.template - The template whose background is shown.
+ * @param props.backgroundPath - Object name of the background.
+ * @param props.name - Template name, for the alternative text.
+ * @param props.width - Width in pixels; defaults to the list size.
+ * @param props.height - Height in pixels; defaults to the list size.
  */
-function Thumbnail({ template }: { template: TemplateRow }) {
+export function Thumbnail({
+  backgroundPath,
+  name,
+  width = THUMB_WIDTH,
+  height = THUMB_HEIGHT,
+}: {
+  backgroundPath: string;
+  name: string;
+  width?: number;
+  height?: number;
+}) {
   return (
     <Image
-      src={`/templates/backgrounds/${template.background_path}`}
-      alt={`Fondo de «${template.name}»`}
-      width={THUMB_WIDTH}
-      height={THUMB_HEIGHT}
+      src={`/templates/backgrounds/${backgroundPath}`}
+      alt={`Fondo de «${name}»`}
+      width={width}
+      height={height}
       unoptimized
       loading="lazy"
       className="rounded-md border object-cover"
@@ -79,7 +92,10 @@ export function TemplateTable({ rows }: { rows: TemplateRow[] }) {
           {rows.map((template) => (
             <TableRow key={template.id}>
               <TableCell>
-                <Thumbnail template={template} />
+                <Thumbnail
+                  backgroundPath={template.background_path}
+                  name={template.name}
+                />
               </TableCell>
               <TableCell className="font-medium">{template.name}</TableCell>
               <TableCell>{template.internal_company.name}</TableCell>
@@ -108,7 +124,10 @@ export function TemplateCards({ rows }: { rows: TemplateRow[] }) {
         <li key={template.id}>
           <Card>
             <CardContent className="flex items-center gap-3">
-              <Thumbnail template={template} />
+              <Thumbnail
+                backgroundPath={template.background_path}
+                name={template.name}
+              />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="truncate font-medium">{template.name}</span>
                 <span className="truncate text-sm text-muted-foreground">

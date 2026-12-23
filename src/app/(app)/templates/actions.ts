@@ -16,10 +16,18 @@ import {
   removeBackgrounds,
   uploadBackground,
 } from "@/lib/db/template-backgrounds";
-import { findActiveTemplate, insertTemplate } from "@/lib/db/templates";
+import {
+  findActiveTemplate,
+  getTemplate,
+  insertTemplate,
+  updateTemplate as updateTemplateRow,
+} from "@/lib/db/templates";
 import { checkBackground } from "@/lib/domain/template-background";
 
 import { templateSchema } from "./schema";
+
+/** Only the name can be changed in an edit (SPEC 06). */
+const templateNameSchema = templateSchema.pick({ name: true });
 
 /** The active template that a new one would replace. */
 export type TemplateConflict = { id: string; name: string };
@@ -180,6 +188,86 @@ export async function createTemplate(
     return { ok: false, error: SAVE_ERROR_MESSAGE };
   }
 
+  revalidatePath("/templates");
+  return { ok: true };
+}
+
+/**
+ * Updates a template's name and, when a new file is chosen, its background.
+ * Company and audience are never changed, even if the form sends them. With
+ * a new background, the file is uploaded first, then the row is written, and
+ * the old file is removed last: a failed removal leaves only an unreachable
+ * file (SPEC 06, "Files in Storage").
+ *
+ * @param id - UUID of the template, bound by the form.
+ * @param formData - The submitted form: name and, optionally, background.
+ * @returns `{ ok: true }`, or the errors to show (including "not found").
+ * @throws The Supabase error when a query fails.
+ */
+export async function updateTemplate(
+  id: string,
+  formData: FormData,
+): Promise<TemplateFormResult> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const parsed = templateNameSchema.safeParse({
+    name: String(formData.get("name") ?? ""),
+  });
+  const fieldErrors = parsed.success ? {} : fieldErrorsOf(parsed.error.issues);
+
+  // No file chosen means: keep the current background.
+  const bytes = await readBackground(formData.get("background"));
+  let backgroundType: "image/png" | "image/jpeg" | undefined;
+  if (bytes) {
+    const check = checkBackground(bytes);
+    if (check.ok) backgroundType = check.type;
+    else fieldErrors.background = check.error;
+  }
+
+  if (!parsed.success || Object.keys(fieldErrors).length > 0)
+    return { ok: false, fieldErrors };
+
+  const current = await getTemplate(validId.data);
+  if (!current) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const { name } = parsed.data;
+  if (!bytes || !backgroundType) {
+    const updated = await updateTemplateRow(current.id, { name });
+    if (!updated) return { ok: false, error: NOT_FOUND_MESSAGE };
+    revalidatePath("/templates");
+    return { ok: true };
+  }
+
+  let backgroundPath: string;
+  try {
+    backgroundPath = await uploadBackground(bytes, backgroundType);
+  } catch (error) {
+    console.error("Could not upload a template background", {
+      templateId: current.id,
+      error,
+    });
+    return { ok: false, error: UPLOAD_ERROR_MESSAGE };
+  }
+
+  let updated: boolean;
+  try {
+    updated = await updateTemplateRow(current.id, {
+      name,
+      background_path: backgroundPath,
+    });
+  } catch (error) {
+    await removeBackgrounds([backgroundPath]);
+    throw error;
+  }
+  if (!updated) {
+    await removeBackgrounds([backgroundPath]);
+    return { ok: false, error: NOT_FOUND_MESSAGE };
+  }
+
+  await removeBackgrounds([current.background_path]);
   revalidatePath("/templates");
   return { ok: true };
 }

@@ -1,9 +1,11 @@
 /**
- * Form of the "Nueva plantilla" page: name, internal company, audience and
- * background, with "Guardar" and "Cancelar". The form is sent from `onSubmit`
- * with its FormData, not with the `action` prop: React resets a form after an
- * action, and a file input cannot be filled again from code. This way the typed
- * values and the chosen file survive a validation error and the replace dialog.
+ * Form of the template pages. Creating (`/templates/new`) asks for name,
+ * internal company, audience and background. Editing (`/templates/[id]/edit`)
+ * asks for the name and an optional new background; company and audience are
+ * shown but cannot change. Both use `onSubmit` with the form's FormData, not
+ * the `action` prop: React resets a form after an action, and a file input
+ * cannot be filled again from code. This way the typed values and the chosen
+ * file survive a validation error and the replace dialog.
  *
  * @see SPEC 06, "Form behavior"
  */
@@ -24,18 +26,16 @@ import {
   audienceLabel,
   type Audience,
 } from "@/lib/domain/template-audience";
-import {
-  BACKGROUND_HEIGHT,
-  BACKGROUND_WIDTH,
-  MAX_BACKGROUND_BYTES,
-} from "@/lib/domain/template-background";
+import { MAX_BACKGROUND_BYTES } from "@/lib/domain/template-background";
 
 import {
   createTemplate,
   type TemplateConflict,
   type TemplateFormResult,
+  updateTemplate,
 } from "../actions";
 
+import { BackgroundField } from "./background-field";
 import { ReplaceTemplateDialog } from "./replace-template-dialog";
 
 /** Same look as the text fields, for a native select. */
@@ -47,16 +47,31 @@ type FieldErrors = Partial<
   Record<"name" | "internalCompanyId" | "audience" | "background", string>
 >;
 
-/** A submit waiting for the user's answer to the replace dialog. */
+/** A create submit waiting for the user's answer to the replace dialog. */
 type Pending = {
   data: FormData;
   companyName: string;
   audience: Audience;
 };
 
+/** The template being edited, as the edit page reads it. */
+export type EditingTemplate = {
+  id: string;
+  name: string;
+  backgroundPath: string;
+  companyName: string;
+  audience: Audience;
+};
+
+/** Props of {@link TemplateForm}: companies to create with, or a template to edit. */
+type Props = {
+  companies?: CompanyOption[];
+  template?: EditingTemplate;
+};
+
 /**
  * Checks the chosen file before sending it: size and type. The server repeats
- * these checks and also reads the dimensions.
+ * these checks and also reads the dimensions. An empty file input is not an error here.
  *
  * @param file - The `background` entry of the form data.
  * @returns The Spanish message, or `undefined` when the file looks valid or none was chosen.
@@ -71,13 +86,14 @@ function clientFileError(file: FormDataEntryValue | null): string | undefined {
 }
 
 /**
- * Renders the template form and sends it to the create Server Action. A
- * conflict opens the replace dialog; confirming sends the same form again with
- * the id of the template to replace.
+ * Renders the form and sends it to the create or the update Server Action. In
+ * create mode a conflict opens the replace dialog; confirming sends the same
+ * form again with the id of the template to replace.
  *
- * @param props.companies - Active internal companies for the selector.
+ * @param props.companies - Active internal companies for the selector (create mode).
+ * @param props.template - The template to edit; omitted when creating.
  */
-export function TemplateForm({ companies }: { companies: CompanyOption[] }) {
+export function TemplateForm({ companies = [], template }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -94,7 +110,9 @@ export function TemplateForm({ companies }: { companies: CompanyOption[] }) {
    */
   function send(data: FormData, companyName: string, audience: Audience) {
     startTransition(async () => {
-      const result: TemplateFormResult = await createTemplate(data);
+      const result: TemplateFormResult = template
+        ? await updateTemplate(template.id, data)
+        : await createTemplate(data);
       if ("conflict" in result) {
         setPending({ data, companyName, audience });
         setConflict(result.conflict);
@@ -127,6 +145,10 @@ export function TemplateForm({ companies }: { companies: CompanyOption[] }) {
     setFieldErrors({});
     setFormError(undefined);
 
+    if (template) {
+      send(data, template.companyName, template.audience);
+      return;
+    }
     const companyId = String(data.get("internalCompanyId") ?? "");
     const audience = String(data.get("audience") ?? "") as Audience;
     const companyName =
@@ -160,12 +182,77 @@ export function TemplateForm({ companies }: { companies: CompanyOption[] }) {
         <Input
           id="name"
           name="name"
+          defaultValue={template?.name}
           aria-invalid={Boolean(fieldErrors.name)}
           aria-describedby={fieldErrors.name ? "name-error" : undefined}
         />
         <FieldError id="name-error" message={fieldErrors.name} />
       </div>
 
+      {template ? (
+        <ReadOnlyFields
+          companyName={template.companyName}
+          audience={template.audience}
+        />
+      ) : (
+        <SelectFields companies={companies} fieldErrors={fieldErrors} />
+      )}
+
+      <BackgroundField
+        current={
+          template && {
+            backgroundPath: template.backgroundPath,
+            name: template.name,
+          }
+        }
+        error={fieldErrors.background}
+      />
+
+      {formError && (
+        <p role="alert" className="text-sm text-destructive">
+          {formError}
+        </p>
+      )}
+
+      <div className="flex items-center gap-3">
+        <Button type="submit" disabled={isPending}>
+          {isPending && <Loader2 className="animate-spin" aria-hidden />}
+          Guardar
+        </Button>
+        <Link
+          href="/templates"
+          className={buttonVariants({ variant: "ghost" })}
+        >
+          Cancelar
+        </Link>
+      </div>
+
+      <ReplaceTemplateDialog
+        conflict={conflict}
+        companyName={pending?.companyName ?? ""}
+        audienceLabel={pending ? audienceLabel(pending.audience) : ""}
+        onCancel={cancelReplace}
+        onConfirm={confirmReplace}
+      />
+    </form>
+  );
+}
+
+/**
+ * The company and audience selectors of the create form.
+ *
+ * @param props.companies - Active internal companies to choose from.
+ * @param props.fieldErrors - Errors of the form, to show under each selector.
+ */
+function SelectFields({
+  companies,
+  fieldErrors,
+}: {
+  companies: CompanyOption[];
+  fieldErrors: FieldErrors;
+}) {
+  return (
+    <>
       <div className="flex flex-col gap-2">
         <Label htmlFor="internal-company">Empresa interna</Label>
         <select
@@ -203,55 +290,35 @@ export function TemplateForm({ companies }: { companies: CompanyOption[] }) {
         </select>
         <FieldError message={fieldErrors.audience} />
       </div>
+    </>
+  );
+}
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="background">Fondo</Label>
-        <p id="background-help" className="text-sm text-muted-foreground">
-          PNG o JPG de {BACKGROUND_WIDTH} × {BACKGROUND_HEIGHT} píxeles, máximo
-          4 MB. Sin el nombre ni la fecha del cliente.
-        </p>
-        <Input
-          id="background"
-          name="background"
-          type="file"
-          accept="image/png,image/jpeg"
-          aria-invalid={Boolean(fieldErrors.background)}
-          aria-describedby={
-            fieldErrors.background
-              ? "background-help background-error"
-              : "background-help"
-          }
-        />
-        <FieldError id="background-error" message={fieldErrors.background} />
+/**
+ * Company and audience of a template being edited. They are shown only: they
+ * are not sent and cannot change (SPEC 06).
+ *
+ * @param props.companyName - Name of the internal company.
+ * @param props.audience - The audience of the template.
+ */
+function ReadOnlyFields({
+  companyName,
+  audience,
+}: {
+  companyName: string;
+  audience: Audience;
+}) {
+  return (
+    <dl className="grid gap-2 text-sm">
+      <div className="flex gap-2">
+        <dt className="font-medium">Empresa interna:</dt>
+        <dd>{companyName}</dd>
       </div>
-
-      {formError && (
-        <p role="alert" className="text-sm text-destructive">
-          {formError}
-        </p>
-      )}
-
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={isPending}>
-          {isPending && <Loader2 className="animate-spin" aria-hidden />}
-          Guardar
-        </Button>
-        <Link
-          href="/templates"
-          className={buttonVariants({ variant: "ghost" })}
-        >
-          Cancelar
-        </Link>
+      <div className="flex gap-2">
+        <dt className="font-medium">Audiencia:</dt>
+        <dd>{audienceLabel(audience)}</dd>
       </div>
-
-      <ReplaceTemplateDialog
-        conflict={conflict}
-        companyName={pending?.companyName ?? ""}
-        audienceLabel={pending ? audienceLabel(pending.audience) : ""}
-        onCancel={cancelReplace}
-        onConfirm={confirmReplace}
-      />
-    </form>
+    </dl>
   );
 }
 
