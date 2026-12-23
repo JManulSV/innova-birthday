@@ -56,7 +56,7 @@ export type TemplateUpdateInput = {
 
 /** Why a write could not replace or activate a template. */
 export type TemplateWriteResult =
-  { ok: true } | { ok: false; reason: "conflict" };
+  { ok: true; id: string } | { ok: false; reason: "conflict" };
 
 /** Why an activation failed: another template is active, or the id does not exist. */
 export type TemplateActivateResult =
@@ -212,7 +212,7 @@ export async function insertTemplate(
   replaceId?: string,
 ): Promise<TemplateWriteResult> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("create_template", {
+  const { data, error } = await supabase.rpc("create_template", {
     p_internal_company_id: input.internalCompanyId,
     p_name: input.name,
     p_audience: input.audience,
@@ -223,7 +223,7 @@ export async function insertTemplate(
   if (error?.code === "23505") return { ok: false, reason: "conflict" };
   if (error) throw error;
 
-  return { ok: true };
+  return { ok: true, id: data };
 }
 
 /**

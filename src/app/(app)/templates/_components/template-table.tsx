@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/table";
 import type { TemplateRow } from "@/lib/db/templates";
 import { audienceLabel } from "@/lib/domain/template-audience";
+import { parseTemplateConfig } from "@/lib/domain/template-config";
 
 import { TemplateRowActions } from "./template-row-actions";
 
@@ -73,6 +74,17 @@ function StatusBadge({ active }: { active: boolean }) {
 }
 
 /**
+ * The "Sin textos" badge, shown while the template has no saved texts: it
+ * makes no greetings until they are saved (SPEC 07).
+ *
+ * @param props.config - The stored `config` column of the template.
+ */
+function TextsBadge({ config }: { config: TemplateRow["config"] }) {
+  if (parseTemplateConfig(config) !== null) return null;
+  return <Badge variant="destructive">Sin textos</Badge>;
+}
+
+/**
  * Desktop table of templates, with the thumbnail as the first column.
  *
  * @param props.rows - The templates of the current page.
@@ -105,8 +117,9 @@ export function TemplateTable({ rows }: { rows: TemplateRow[] }) {
               <TableCell className="font-medium">{template.name}</TableCell>
               <TableCell>{template.internal_company.name}</TableCell>
               <TableCell>{audienceLabel(template.audience)}</TableCell>
-              <TableCell>
+              <TableCell className="flex flex-wrap gap-1">
                 <StatusBadge active={template.active} />
+                <TextsBadge config={template.config} />
               </TableCell>
               <TableCell>
                 <TemplateRowActions template={template} />
@@ -143,7 +156,10 @@ export function TemplateCards({ rows }: { rows: TemplateRow[] }) {
                   {audienceLabel(template.audience)}
                 </span>
               </div>
-              <StatusBadge active={template.active} />
+              <div className="flex flex-col items-end gap-1">
+                <StatusBadge active={template.active} />
+                <TextsBadge config={template.config} />
+              </div>
               <TemplateRowActions template={template} />
             </CardContent>
           </Card>

@@ -43,7 +43,7 @@ type TemplateField = "name" | "internalCompanyId" | "audience" | "background";
  * (the replace dialog), or the field and general errors.
  */
 export type TemplateFormResult =
-  | { ok: true }
+  | { ok: true; id: string; backgroundChanged: boolean }
   | { ok: false; conflict: TemplateConflict }
   | {
       ok: false;
@@ -192,7 +192,7 @@ export async function createTemplate(
   }
 
   revalidatePath("/templates");
-  return { ok: true };
+  return { ok: true, id: result.id, backgroundChanged: true };
 }
 
 /**
@@ -204,7 +204,8 @@ export async function createTemplate(
  *
  * @param id - UUID of the template, bound by the form.
  * @param formData - The submitted form: name and, optionally, background.
- * @returns `{ ok: true }`, or the errors to show (including "not found").
+ * @returns `{ ok: true, id, backgroundChanged }`, or the errors to show
+ *   (including "not found"). `backgroundChanged` is true when a new file was stored.
  * @throws The Supabase error when a query fails.
  */
 export async function updateTemplate(
@@ -241,7 +242,7 @@ export async function updateTemplate(
     const updated = await updateTemplateRow(current.id, { name });
     if (!updated) return { ok: false, error: NOT_FOUND_MESSAGE };
     revalidatePath("/templates");
-    return { ok: true };
+    return { ok: true, id: current.id, backgroundChanged: false };
   }
 
   let backgroundPath: string;
@@ -272,7 +273,7 @@ export async function updateTemplate(
 
   await removeBackgrounds([current.background_path]);
   revalidatePath("/templates");
-  return { ok: true };
+  return { ok: true, id: current.id, backgroundChanged: true };
 }
 
 /** Result of deactivate and delete: done, or the message to show. */
