@@ -1,10 +1,12 @@
 [English](../business-rules.md) · **Español**
 
-# InnovaBirthday: Reglas de negocio (v0.3)
+# InnovaBirthday: Reglas de negocio (v0.4)
 
-> Traducción de `business-rules.md` v0.2. Si difieren, manda la versión en inglés.
+> Traducción de `business-rules.md` v0.4. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.9. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+Deriva de [product-spec.md](product-spec.md) v0.10. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+
+**Cambios v0.4:** la [spec 07](../../specs/es/07-greeting-images.md) agrega BR-15 (los textos de la felicitación y la regla de ajuste), BR-06 da el resultado "sin textos", y BR-05 conserva el 29 de febrero en el texto de cumpleaños de la felicitación.
 
 **Cambios v0.3:** la [spec 06](../../specs/es/06-templates.md) agrega BR-14 (una plantilla activa por empresa y audiencia; activar otra la reemplaza tras una confirmación) y amplía BR-13: eliminar una empresa elimina también sus plantillas, y su confirmación las cuenta.
 
@@ -51,6 +53,8 @@ Los clientes nacidos el 29 de febrero cumplen años el 28 de febrero en los año
 | 2027 | 2027-02-28 |
 | 2028 | 2028-02-29 |
 
+El texto de cumpleaños de una felicitación conserva el día: un cliente nacido el 29 de febrero muestra "29 de febrero de 2027" en 2027, seguido del año de la felicitación, nunca el año de nacimiento (ver [BR-15](#br-15-textos-de-la-felicitación)).
+
 ## BR-06: Selección de plantilla
 Para un cliente, se usa la plantilla activa de su empresa interna cuya audiencia coincide con su género. Si no existe, la plantilla Universal activa de esa empresa. Si no hay ninguna, el resultado es el error controlado "sin plantilla".
 
@@ -61,6 +65,9 @@ Para un cliente, se usa la plantilla activa de su empresa interna cuya audiencia
 | unspecified | female, male, universal | universal |
 | unspecified | female, male | sin plantilla |
 | female | (ninguna) | sin plantilla |
+| female | female, sin textos | sin textos |
+
+Si la plantilla elegida no tiene textos guardados, el resultado es "sin textos"; no se usa la plantilla Universal en su lugar ([BR-15](#br-15-textos-de-la-felicitación)).
 
 ## BR-07: Sin envíos dobles
 El cumpleaños de un cliente (cliente, fecha objetivo) se felicita como máximo una vez con un envío exitoso. La ejecución diaria omite los cumpleaños que ya tienen un envío exitoso, manual o diario. Un envío fallido no cuenta. Si se permite reenviar manualmente después de un envío exitoso es una pregunta abierta de la Etapa 3.
@@ -93,3 +100,20 @@ Una empresa tiene como máximo una plantilla activa por cada audiencia. Crear o 
 | Empresa A, Mujer: T1 activa; reactivar T2 (inactiva) | Confirmación que nombra a T1. Cancelar deja T1 activa y T2 inactiva |
 | Empresa A, Hombre: T1 activa; crear T2 (Mujer) | T2 queda activa; no hay conflicto, porque la audiencia es distinta |
 | Empresa B inactiva; reactivar su plantilla inactiva | Rechazado: primero hay que reactivar la empresa |
+
+## BR-15: Textos de la felicitación
+Una plantilla genera felicitaciones solo cuando sus textos están guardados: para el nombre del cliente y para el texto de cumpleaños, la fuente, tamaño, color, mayúsculas, centro y ancho máximo ([spec 07](../../specs/es/07-greeting-images.md)). El texto de cumpleaños es el día y mes de la fecha de nacimiento, seguidos del año de la felicitación, en español: "9 de diciembre de 2026". El año es el actual en America/Mexico_City, nunca el año de nacimiento.
+
+El texto nunca se corta. El ancho utilizable es el ancho máximo por 0.97.
+
+1. Usar el tamaño entero más grande, desde el tamaño configurado hasta el 60% de él (redondeado hacia arriba), con el que el texto cabe en una línea.
+2. Si ninguno cabe, usar el tamaño del 60% en dos líneas, partiendo en el espacio que deje la línea más ancha lo más angosta posible.
+3. Si ni en dos líneas cabe, no se genera la felicitación: `name-too-long` para el nombre, `birthday-too-long` para el texto de cumpleaños.
+
+| Texto | Resultado |
+|---|---|
+| "María López", cabe con el tamaño configurado | Una línea con el tamaño configurado |
+| Nombre largo que solo cabe con un tamaño menor | Una línea con el tamaño menor |
+| Nombre que cabe en dos líneas al 60% | Dos líneas al 60% |
+| Nombre que ni en dos líneas cabe | `name-too-long`, sin imagen |
+| Texto de cumpleaños en una caja demasiado angosta para dos líneas | `birthday-too-long`, sin imagen |

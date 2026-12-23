@@ -1,8 +1,10 @@
 **English** · [Español](es/product-spec.md)
 
-# InnovaBirthday: Product spec (v0.9)
+# InnovaBirthday: Product spec (v0.10)
 
 > Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.10:** Stage 2 is defined by [spec 07](../specs/07-greeting-images.md): each template sets its own texts on a Textos page with a live preview, the greeting also shows the year of the greeting, and the font question is closed.
 
 **Changes v0.9:** Stage 2 is partly decided: backgrounds are 1700 × 1100 pixels from Canva, the greeting shows the full name and the birthday day and month, and each company has one active template per audience ([spec 06](../specs/06-templates.md), [BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)). The background question leaves §7; the font stays open for spec 07. Deleting a company also deletes its templates ([BR-13](business-rules.md#br-13-soft-delete)). The [roadmap](roadmap.md) splits Stage 2 into `06-templates` and `07-greeting-images` and renumbers the planned specs after them, one number higher.
 
@@ -49,11 +51,11 @@ CRUD for internal companies, client companies and clients.
 - Deactivation is the default (soft delete); a company with active clients cannot be deactivated until they are reassigned ([BR-12](business-rules.md#br-12-company-deactivation)). Physical deletion is also available: deleting a company deletes its clients too, after a confirmation that shows how many ([BR-13](business-rules.md#br-13-soft-delete)).
 - Email and date validation.
 
-### Stage 2: Templates and greeting images (Partially defined)
+### Stage 2: Templates and greeting images (Defined)
 Templates per internal company with audience Female / Male / Universal (e.g. Internal company A: Female and Male; Internal company B: Universal). Image generated with the client's name over the selected template. Selection rule: [BR-06](business-rules.md#br-06-template-selection).
-Decided in [spec 06](../specs/06-templates.md): backgrounds are designed in Canva at 1700 × 1100 pixels, exported without the client's name or the date, and uploaded as PNG or JPG files of 4 MB at most. Each internal company has at most one active template per audience ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)). The greeting shows the client's full name and birthday (day and month, no year).
+Decided in [spec 06](../specs/06-templates.md): backgrounds are designed in Canva at 1700 × 1100 pixels, exported without the client's name or the date, and uploaded as PNG or JPG files of 4 MB at most. Each internal company has at most one active template per audience ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)). The greeting shows the client's full name, the birthday day and month, and the year of the greeting (never the birth year).
 
-*Still to detail (spec 07):* the font (a Google Fonts typeface similar to the one used in Canva, whose sample looks like Montserrat), how the text is placed, long names and the preview.
+Decided in [spec 07](../specs/07-greeting-images.md): each template has its own text settings (font, size, color, uppercase, center and maximum width), set on a Textos page with a live preview. The fonts are Raleway Bold, Montserrat Medium and Bold, and Square Peg, which replaces the handwritten name of one design. A template without texts makes no greetings. A long name first gets a smaller size, then two lines; a text that still does not fit is refused, never cut.
 
 ### Stage 3: Manual sending (Partially defined)
 "Cumpleaños" screen (Today / Week / Month) with an image preview and a send button. The email goes to the recipient with the image attached; the send is logged and the user is warned if that birthday was already sent. Email: [emails.md](emails.md#e1-manual-greeting).
@@ -90,6 +92,8 @@ Direct sending to the client (email and WhatsApp), custom email domain, one emai
 - Two separate entities: internal companies and client companies. No sub-companies.
 - A client belongs to exactly one internal company (required); the client company is optional.
 - The client's internal company determines the template.
+- Each template has its own text settings; there is no single font for all greetings.
+- The greeting year is the current year in Mexico City, never the birth year.
 - Three levels of automatic sending: monthly summary (day 1), weekly summary (Monday) and daily greeting on the birthday itself.
 - The monthly summary (with weekly breakdown) and the weekly summary are separate emails.
 - The daily greeting is sent only on business days and covers the weekends and holidays that follow.
@@ -101,7 +105,6 @@ Direct sending to the client (email and WhatsApp), custom email domain, one emai
 - Excel columns and image details are defined in their stages.
 
 ## 7. Open questions (by stage)
-- **Stage 2 (spec 07):** Which font is used today in Canva? Spec 07 proposes a Google Fonts typeface similar to it.
 - **Stage 3:** Does a manual send always go to the forwarding recipient, or sometimes directly to the client? (the recipient is assumed)
 - **Stage 3:** Can a birthday be resent manually after it was sent (manual or daily)? This decides whether the no-double-send index also covers `manual` sends ([database.md](database.md#idempotency)).
 - **Stage 5:** Which columns does the Excel file have today?

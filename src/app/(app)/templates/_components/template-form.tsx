@@ -121,7 +121,12 @@ export function TemplateForm({ companies = [], template }: Props) {
       setPending(null);
       if (result.ok) {
         toast.success("Plantilla guardada.");
-        router.push("/templates");
+        // A new background has no texts yet for the greeting: go to them.
+        router.push(
+          result.backgroundChanged
+            ? `/templates/${result.id}/texts`
+            : "/templates",
+        );
         return;
       }
       setFieldErrors(result.fieldErrors ?? {});

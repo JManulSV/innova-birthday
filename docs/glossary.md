@@ -9,13 +9,14 @@ Archivo único bilingüe. La documentación usa el término en inglés, la inter
 | Empresa interna | Internal company | `internal_companies` | Our own company. Decides which greeting templates are used. |
 | Empresa cliente | Client company | `client_companies` | Company a client belongs to. Several clients can share one. Optional. |
 | Cliente | Client | `clients` | Person to greet. Belongs to exactly one internal company and optionally one client company. |
-| Plantilla | Template | `templates` | Background image plus rules for where to write the name. Belongs to an internal company. |
+| Plantilla | Template | `templates` | Background image plus its text settings. Belongs to an internal company. |
+| Textos | Texts | `templates.config` | Text settings of a template: font, size, color, uppercase, center and maximum width, for the client's name and for the birthday. Without saved texts the template makes no greetings ([BR-15](business-rules.md#br-15-greeting-texts)). |
 | Audiencia | Audience | `audience` (`female`, `male`, `universal`) | Who a template is for. |
 | Género | Gender | `gender` (`female`, `male`, `unspecified`) | Client gender, used to pick the template. |
 | Mujer / Hombre / No especificado | Female / Male / Unspecified | `female` / `male` / `unspecified` | Gender and audience values. |
 | Universal | Universal | `universal` | Template for any gender. |
 | Destinatario | Recipient | `settings.notify_email` | Internal person who receives the emails and forwards them to the client. |
-| Felicitación | Greeting | `greeting` | Generated image with the client's name. |
+| Felicitación | Greeting | `greeting` | Generated image with the client's full name, the birthday day and month, and the year of the greeting. |
 | Felicitación diaria | Daily greeting | `email_type = 'daily'` | Automatic email with the greetings covered by one run. |
 | Envío manual | Manual send | `email_type = 'manual'` | Greeting sent from the "Cumpleaños" screen. |
 | Resumen mensual | Monthly summary | `email_type = 'monthly'` | Email on day 1 with the month's birthdays by week. |

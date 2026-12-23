@@ -93,6 +93,13 @@ export function ClientRowActions({ id, name, active }: Props) {
           <MoreHorizontalIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          {active && (
+            <DropdownMenuItem
+              onClick={() => router.push(`/clients/${id}/greeting`)}
+            >
+              Ver felicitación
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem onClick={() => router.push(`/clients/${id}/edit`)}>
             Editar
           </DropdownMenuItem>

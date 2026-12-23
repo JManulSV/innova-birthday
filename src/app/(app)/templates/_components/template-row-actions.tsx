@@ -1,5 +1,5 @@
 /**
- * Row actions menu of the templates list: "Editar", "Desactivar" (with a
+ * Row actions menu of the templates list: "Textos", "Editar", "Desactivar" (with a
  * confirmation) or "Reactivar" (which may open the replace dialog), and
  * "Eliminar" (with a confirmation that names the template). Results show as
  * toasts; the list refreshes from the action's revalidation.
@@ -112,6 +112,11 @@ export function TemplateRowActions({ template }: Props) {
           <MoreHorizontalIcon aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
+          <DropdownMenuItem
+            onClick={() => router.push(`/templates/${template.id}/texts`)}
+          >
+            Textos
+          </DropdownMenuItem>
           <DropdownMenuItem
             onClick={() => router.push(`/templates/${template.id}/edit`)}
           >

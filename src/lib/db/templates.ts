@@ -8,7 +8,7 @@
  */
 import "server-only";
 
-import type { Tables, TablesUpdate } from "@/lib/db/database.types";
+import type { Json, Tables, TablesUpdate } from "@/lib/db/database.types";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import {
   getPageRange,
@@ -16,6 +16,7 @@ import {
   type StatusFilter,
 } from "@/lib/list-params";
 import type { Audience } from "@/lib/domain/template-audience";
+import type { TemplateConfig } from "@/lib/domain/template-config";
 
 /** A template as stored, joined with the name and state of its internal company. */
 export type TemplateRow = Tables<"templates"> & {
@@ -55,7 +56,7 @@ export type TemplateUpdateInput = {
 
 /** Why a write could not replace or activate a template. */
 export type TemplateWriteResult =
-  { ok: true } | { ok: false; reason: "conflict" };
+  { ok: true; id: string } | { ok: false; reason: "conflict" };
 
 /** Why an activation failed: another template is active, or the id does not exist. */
 export type TemplateActivateResult =
@@ -171,6 +172,28 @@ export async function getTemplate(id: string): Promise<TemplateRow | null> {
 }
 
 /**
+ * Lists the active templates of an internal company: the input of template
+ * selection (BR-06).
+ *
+ * @param internalCompanyId - UUID of the internal company (validate it before calling).
+ * @returns The active templates, in no particular order.
+ * @throws The Supabase error when the query fails.
+ */
+export async function listActiveTemplates(
+  internalCompanyId: string,
+): Promise<Tables<"templates">[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("templates")
+    .select("*")
+    .eq("internal_company_id", internalCompanyId)
+    .eq("active", true);
+  if (error) throw error;
+
+  return data;
+}
+
+/**
  * Finds the active template of a company and audience, to name it in the
  * replace dialog.
  *
@@ -211,7 +234,7 @@ export async function insertTemplate(
   replaceId?: string,
 ): Promise<TemplateWriteResult> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.rpc("create_template", {
+  const { data, error } = await supabase.rpc("create_template", {
     p_internal_company_id: input.internalCompanyId,
     p_name: input.name,
     p_audience: input.audience,
@@ -222,7 +245,7 @@ export async function insertTemplate(
   if (error?.code === "23505") return { ok: false, reason: "conflict" };
   if (error) throw error;
 
-  return { ok: true };
+  return { ok: true, id: data };
 }
 
 /**
@@ -246,6 +269,29 @@ export async function updateTemplate(
   const { data, error } = await supabase
     .from("templates")
     .update(values)
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+
+  return data.length > 0;
+}
+
+/**
+ * Saves the text settings of a template (SPEC 07).
+ *
+ * @param id - UUID of the template (validate it before calling).
+ * @param config - Settings that already passed `templateConfigSchema`.
+ * @returns `true` when the row was updated; `false` when no template has that id.
+ * @throws The Supabase error when the query fails.
+ */
+export async function saveTemplateConfig(
+  id: string,
+  config: TemplateConfig,
+): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("templates")
+    .update({ config: config as Json })
     .eq("id", id)
     .select("id");
   if (error) throw error;

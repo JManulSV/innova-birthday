@@ -79,14 +79,14 @@ isOneToOne: false
                   ]
                 },"templates": {
                   Row: {
-                    "active": boolean,"audience": Database["public"]['Enums']["audience"],"background_path": string,"created_at": string,"id": string,"internal_company_id": string,"name": string
+                    "active": boolean,"audience": Database["public"]['Enums']["audience"],"background_path": string,"config": Json | null,"created_at": string,"id": string,"internal_company_id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"audience": Database["public"]['Enums']["audience"],"background_path": string,"created_at"?: string,"id"?: string,"internal_company_id": string,"name": string
+                    "active"?: boolean,"audience": Database["public"]['Enums']["audience"],"background_path": string,"config"?: Json | null,"created_at"?: string,"id"?: string,"internal_company_id": string,"name": string
                   }
                   Update: {
-                    "active"?: boolean,"audience"?: Database["public"]['Enums']["audience"],"background_path"?: string,"created_at"?: string,"id"?: string,"internal_company_id"?: string,"name"?: string
+                    "active"?: boolean,"audience"?: Database["public"]['Enums']["audience"],"background_path"?: string,"config"?: Json | null,"created_at"?: string,"id"?: string,"internal_company_id"?: string,"name"?: string
                   }
                   Relationships: [
                     {

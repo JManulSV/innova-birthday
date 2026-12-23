@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.7)
+# InnovaBirthday: UI/UX (v0.8)
 
-> Traducción de `ui-ux.md` v0.6. Si difieren, manda la versión en inglés.
+> Traducción de `ui-ux.md` v0.8. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.9. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+Deriva de [product-spec.md](product-spec.md) v0.10. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.8:** §3 agrega la vista previa en vivo: un formulario que cambia una imagen la muestra junto a los campos, hecha por el mismo código que la imagen real ([spec 07](../../specs/es/07-greeting-images.md)).
 
 **Cambios v0.7:** §3 agrega la subida de archivos y las miniaturas: el formulario de plantillas revisa el fondo en el navegador (tipo y tamaño) antes de enviarlo, y el servidor lo revisa otra vez, incluidas las dimensiones; cada listado muestra una miniatura pequeña del archivo; un diálogo pide confirmación antes de que una plantilla nueva o reactivada reemplace a la activa ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)); el patrón de borrado también cuenta las plantillas ([spec 06](../../specs/es/06-templates.md)).
 
@@ -55,6 +57,7 @@ Inicio después del login (`/`): **Cumpleaños** cuando exista la Etapa 3; antes
 | Respuesta | Toast para éxito; mensaje en línea para errores que el usuario puede corregir |
 | Estado vacío | Texto corto más la acción principal (ej. "No hay clientes. Agregar cliente") |
 | Cargando | Skeletons en listas; botón deshabilitado con indicador al enviar |
+| Vista previa en vivo | Un formulario que cambia una imagen muestra la vista previa junto a sus campos (la página Textos, [spec 07](../../specs/es/07-greeting-images.md)). La vista previa sale del mismo código del servidor que la imagen real, se pide 400 ms después del último cambio, y una respuesta vieja nunca reemplaza a una nueva. Los valores que no pasan la validación muestran su error y no hacen ninguna petición. |
 | Errores | Mensaje amable en español, sin detalle técnico; el detalle va a los logs del servidor |
 | Etiquetas de estado | Activo / Inactivo; Enviado / Fallido; Oficial / Empresa |
 

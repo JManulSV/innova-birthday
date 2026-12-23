@@ -1,8 +1,10 @@
 **English** · [Español](es/ui-ux.md)
 
-# InnovaBirthday: UI/UX (v0.7)
+# InnovaBirthday: UI/UX (v0.8)
 
-Derived from [product-spec.md](product-spec.md) v0.9. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+Derived from [product-spec.md](product-spec.md) v0.10. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+**Changes v0.8:** §3 adds the live preview: a form that changes an image shows it next to the fields, made by the same code as the real image ([spec 07](../specs/07-greeting-images.md)).
 
 **Changes v0.7:** §3 adds file upload and thumbnails: the template form checks a background in the browser (type and size) before sending, and the server checks it again, dimensions included; each list shows a small thumbnail of the file; a dialog asks before a new or reactivated template replaces the active one ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)); the delete pattern counts templates too ([spec 06](../specs/06-templates.md)).
 
@@ -50,6 +52,7 @@ Home after login (`/`): **Cumpleaños** once Stage 3 exists; before that, Client
 | File upload | The rules (format, size, dimensions) are written under the field. The browser checks type and size before sending; the server repeats the checks and also reads the dimensions. After an error the typed values and the chosen file are kept. On an edit form the current file is shown, and a new one is optional |
 | Replace | When a new or reactivated template would deactivate the active one of the same company and audience, a dialog names that template and asks to confirm. Cancelar keeps the form as it is ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)) |
 | Delete / deactivate | Deactivating asks for a confirmation dialog that names the item; it is blocked with an explanation when [BR-12](business-rules.md#br-12-company-deactivation) applies. Reactivating asks for no confirmation. **Eliminar** (permanent) comes last in the row menu, after a separator, in the destructive style. Its dialog names the item and says it cannot be undone; on an active row it suggests Desactivar. A company with clients or templates shows how many of each will be deleted and requires its exact name to be typed |
+| Live preview | A form that changes an image shows the preview next to its fields (the Textos page, [spec 07](../specs/07-greeting-images.md)). The preview comes from the same server code as the real image, is requested 400 ms after the last change, and an older answer never replaces a newer one. Values that fail validation show their error and make no request. |
 | Feedback | Toast for success; inline message for errors the user can fix |
 | Empty state | Short text plus the main action (e.g. "No hay clientes. Agregar cliente") |
 | Loading | Skeletons in lists; disabled button with spinner on submit |

@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.10)
+# InnovaBirthday: Arquitectura (v0.11)
 
-> Traducción de `architecture.md` v0.9. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.11. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.9. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+Deriva de [product-spec.md](product-spec.md) v0.10. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.11:** la [spec 07](../../specs/es/07-greeting-images.md) decide las imágenes: `next/og` dibuja los textos y `sharp` escribe el JPG final (§1, §2, §7). §3 agrega los archivos de la felicitación, la página Textos y la página de felicitación. §4 agrega la regla de que los nombres de los clientes nunca se envían a un servicio de fuentes.
 
 **Cambios v0.10:** §3 agrega los archivos de plantillas de la [spec 06](../../specs/es/06-templates.md): las rutas `(app)/templates/` (listado, nuevo, editar, formulario, menú de fila, acciones y esquema), la ruta de fondos `templates/backgrounds/[path]`, `lib/db/templates.ts`, `lib/db/template-backgrounds.ts`, las funciones puras de fondos y audiencias en `lib/domain/`, las dos migraciones, y la excepción del proxy que permite que la ruta de fondos responda 401. §4 agrega las reglas para los archivos en Storage.
 
@@ -23,7 +25,7 @@ Deriva de [product-spec.md](product-spec.md) v0.9. Si algo aquí contradice la s
 |---|---|---|
 | Frontend y API | Next.js (App Router, TypeScript) en Vercel | Server Actions y Route Handlers |
 | Base de datos y auth | Supabase (PostgreSQL + Auth + Storage) | RLS en todas las tablas |
-| Imágenes | `next/og` (Satori + Resvg) | Candidata; se confirma en la Etapa 2 |
+| Imágenes | `next/og` (Satori + Resvg) para los textos; `sharp` para el JPG final | Decidida en la [spec 07](../../specs/es/07-greeting-images.md) |
 | Correo | Resend (plan gratuito) | Ver restricción en §6 |
 | Tareas programadas | Vercel Cron | Un solo cron diario que despacha las tareas |
 | Importación | `xlsx` (SheetJS) | Se confirma en la Etapa 5 |
@@ -39,7 +41,7 @@ flowchart LR
   D --> N
   N -->|clave anon + sesión| S[(Supabase: Postgres, Auth, Storage)]
   N -->|clave de servicio, solo servidor| S
-  N -->|PNG con next/og| I[Generación de imágenes]
+  N -->|textos con next/og, JPG con sharp| I[Generación de imágenes]
   N -->|SDK| R[Resend]
   R -->|correo| E[Destinatario]
   E -->|reenvía| K[Cliente]
@@ -58,8 +60,10 @@ src/
     (app)/internal-companies/  listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 02)
     (app)/client-companies/    listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 03)
     (app)/clients/            listado, páginas de nueva y editar, Server Actions, esquema, formulario y menú de fila (spec 04)
+                              [id]/greeting/ es la página de felicitación; [id]/greeting/image/ sirve el JPG (spec 07)
     (app)/templates/          listado, páginas de nueva y editar, Server Actions, esquema, formulario, menú de fila y
                               diálogo de reemplazo (spec 06); backgrounds/[path]/ sirve los archivos privados
+                              [id]/texts/ es la página Textos con su vista previa; [id]/preview/ sirve la vista previa (spec 07)
     api/cron/daily/       despachador del cron (Etapa 6)
     error.tsx, not-found.tsx
   components/
@@ -82,14 +86,16 @@ src/
       templates.ts           acceso a datos de plantillas, solo servidor (spec 06)
       template-backgrounds.ts  subida, descarga y borrado de archivos de fondo, solo servidor (spec 06)
       database.types.ts      generado por npm run db:types; no editar
+    greetings.ts          felicitación de un cliente: elección de plantilla, textos e imagen, solo servidor (spec 07)
     domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (spec 04: fechas de nacimiento, hora de México, mensaje de BR-12)
                           (fechas, días hábiles, cobertura, selección de plantilla)
                           (spec 06: revisión de archivos de fondo, etiquetas de audiencia)
+                          (spec 07: ajustes de texto, texto de cumpleaños y regla de ajuste, petición de vista previa, borrador del formulario)
     email/                envoltorio de Resend y armado de correos (Etapa 3)
-    images/               generación de la imagen de felicitación (Etapa 2)
+    images/               imágenes de felicitación (spec 07): fonts.ts (lee y mide las fuentes), greeting-image.tsx (diseño, textos con next/og, JPG con sharp), fonts/ (cuatro archivos .ttf y sus licencias)
 supabase/
   config.jsonc            configuración local de Supabase (formato de la CLI; registro desactivado)
-  migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03, clients de la spec 04, plantillas y eliminación de empresas con plantillas de la spec 06)
+  migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03, clients de la spec 04, plantillas y eliminación de empresas con plantillas de la spec 06, configuración de plantillas de la spec 07)
   seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas, 30 empresas cliente y 40 clientes)
 ```
 
@@ -99,6 +105,7 @@ supabase/
 - **Lógica del dominio:** días hábiles, cobertura, 29 de febrero y selección de plantilla siguen [business-rules.md](business-rules.md) y viven en `src/lib/domain/` con pruebas unitarias.
 - **Seguridad:** variables de entorno validadas al arranque; clave de servicio solo en archivos de servidor; sin registro público en Supabase Auth; middleware que protege todas las rutas salvo `/login` y `/templates/backgrounds/`, que responde 401 por sí misma (spec 06); RLS en todas las tablas ([database.md](database.md#seguridad-a-nivel-de-fila-rls)).
 - **Archivos en Storage (spec 06):** el bucket privado `template-backgrounds` guarda los fondos. El nombre del objeto es un UUID nuevo sin extensión, que se guarda en `background_path`, con el tipo de contenido guardado en el objeto. Un objeto nunca se sobrescribe: un fondo nuevo es un objeto nuevo y su URL puede cachearse. La subida va primero y después se escribe la fila; si la fila falla, el objeto nuevo se elimina. Los borrados van después de la fila: cuando cambia un fondo, se elimina una plantilla o se elimina una empresa, primero se escribe la fila y el objeto anterior se elimina al final. Si un borrado falla, el error se registra y el usuario sigue viendo éxito, porque el archivo sobrante no es accesible desde la aplicación. La única forma de leer un fondo es `GET /templates/backgrounds/[path]`, que revisa la sesión.
+- **Nombres de clientes y servicios de fuentes (spec 07):** las fuentes son los cuatro archivos .ttf del repositorio, que se leen del disco. El nombre de un cliente nunca se envía a un servicio de fuentes: `layoutGreeting` revisa cada carácter antes de dibujar, así que `next/og` nunca pide un glifo que falte.
 - **Pruebas:** unitarias con Vitest en fechas, días hábiles, cobertura, selección de plantilla y, en su etapa, validación de la importación.
 
 ## 5. Automatización: un cron diario que despacha
@@ -128,7 +135,7 @@ generar cada imagen, enviar UN correo con todas, registrar una fila por cliente 
 Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede enviar al correo con el que se registró la cuenta. Funciona en el MVP si la cuenta se crea con el correo del destinatario. Verificar este comportamiento y los límites del plan gratuito en la documentación vigente antes de la Etapa 3.
 
 ## 7. Decisiones preliminares por etapa (se confirman en cada spec)
-- **Etapa 2:** `next/og` genera el PNG bajo demanda (fondo desde Storage + nombre encima); las fuentes se cargan como archivos .ttf; Satori soporta un subconjunto de CSS, suficiente para fondo más texto. Validar una plantilla real al inicio de la etapa.
+- **Etapa 2 (decidida en la spec 07):** `next/og` dibuja los textos sobre una imagen transparente de 1700 × 1100; `sharp` los pone sobre el fondo y escribe el JPG final (calidad 90, 4:4:4), así que los fondos CMYK pasan a colores normales. Las fuentes son cuatro archivos .ttf estáticos; `opentype.js` las mide, porque `next/og` no soporta fuentes variables. La felicitación se genera bajo demanda y nunca se guarda.
 - **Etapa 3:** envío con el SDK de Resend, imagen adjunta; el aviso de "ya enviado" consulta `email_log` por `(client_id, target_date)`.
 - **Etapa 4:** correos de resumen como tabla HTML sencilla con enlace al sistema.
 - **Etapa 5:** mapeo de columnas, validación fila por fila con Zod, vista previa antes de confirmar.

@@ -57,6 +57,24 @@ export async function downloadBackground(path: string): Promise<Blob | null> {
 }
 
 /**
+ * Checks that a background object still exists, without downloading it. Used
+ * before a greeting is made, so a missing file is reported as
+ * `background-missing` on the page too.
+ *
+ * @param path - Object name stored in `background_path` (validate it before calling).
+ * @returns `true` when the object exists, `false` when it is missing.
+ * @throws The Storage error when the check fails for a reason other than a missing object.
+ */
+export async function backgroundExists(path: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  // A missing object comes back as `false` together with its "not found" error.
+  // The client throws every other failure, so the error is not checked here.
+  const { data } = await supabase.storage.from(BUCKET).exists(path);
+
+  return data;
+}
+
+/**
  * Removes background objects. Called after their template rows are deleted
  * (or replaced). A failure is logged and never thrown: the row is the source
  * of truth, and a leftover file is not reachable from the app.

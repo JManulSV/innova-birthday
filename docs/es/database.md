@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.11)
+# InnovaBirthday: Base de datos (v0.12)
 
-> Traducción de `database.md` v0.10. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.12. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.9. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+Deriva de [product-spec.md](product-spec.md) v0.10. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.12:** la tabla `templates` recibe su columna `config` con la [spec 07](../../specs/es/07-greeting-images.md) (migración `20261223120000_template_config.sql`): un objeto JSON con los ajustes de texto del nombre y del cumpleaños, nulo hasta que se guardan los textos ([BR-15](business-rules.md#br-15-textos-de-la-felicitación)). Las políticas y privilegios de la tabla ya la cubren.
 
 **Cambios v0.11:** la tabla `templates` pasa a ser real con la [spec 06](../../specs/es/06-templates.md) (migración `20261222120000_templates.sql`): sin `width`, `height` ni `config` por ahora (`config` llega con la spec 07), y con una verificación de `name`, un `background_path` único, `created_at`, RLS y grants. El bucket privado de Storage `template-backgrounds` y sus políticas llegan en la misma migración, junto con las funciones `create_template` y `activate_template`. `delete_internal_company` también elimina plantillas y devuelve las rutas de sus fondos (migración `20261222120100_company_deletion_templates.sql`).
 
@@ -54,6 +56,7 @@ erDiagram
     audience audience
     text background_path
     boolean active
+    jsonb config
   }
   holidays {
     date date PK
@@ -135,7 +138,8 @@ create table templates (
   audience audience not null,
   background_path text not null unique,    -- nombre del objeto en el bucket template-backgrounds
   active boolean not null default true,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  config jsonb check (config is null or jsonb_typeof(config) = 'object')  -- ajustes de texto de la felicitación (SPEC 07); nulo hasta guardar los textos
 );
 create unique index templates_active_uniq
   on templates (internal_company_id, audience) where active;

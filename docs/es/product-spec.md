@@ -1,10 +1,12 @@
 [English](../product-spec.md) · **Español**
 
-# InnovaBirthday: Spec del producto (v0.9)
+# InnovaBirthday: Spec del producto (v0.10)
 
-> Traducción de `product-spec.md` v0.8. Si difieren, manda la versión en inglés.
+> Traducción de `product-spec.md` v0.10. Si difieren, manda la versión en inglés.
 
 > Método: desarrollo guiado por specs (ver [process.md](process.md)). Este documento define el alcance global y las etapas. Cada etapa se construye con una o más specs numeradas en `specs/`. Todo cambio de alcance se refleja primero aquí.
+
+**Cambios v0.10:** la Etapa 2 queda definida por la [spec 07](../../specs/es/07-greeting-images.md): cada plantilla fija sus propios textos en una página Textos con vista previa, la felicitación también muestra el año de la felicitación, y la pregunta de la fuente queda cerrada.
 
 **Cambios v0.9:** la Etapa 2 queda parcialmente definida: los fondos son de 1700 × 1100 píxeles desde Canva, la felicitación muestra el nombre completo y el día y mes del cumpleaños, y cada empresa tiene una plantilla activa por audiencia ([spec 06](../../specs/es/06-templates.md), [BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)). La pregunta de los fondos sale de la §7; la fuente queda abierta para la spec 07. Eliminar una empresa elimina también sus plantillas ([BR-13](business-rules.md#br-13-borrado-lógico)). La [hoja de ruta](roadmap.md) divide la Etapa 2 en `06-templates` y `07-greeting-images` y renumera una posición más las specs previstas después de ellas.
 
@@ -51,11 +53,11 @@ CRUD de empresas internas, empresas cliente y clientes.
 - Desactivar es la acción por defecto (borrado lógico); una empresa con clientes activos no se puede desactivar hasta reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)). También hay borrado físico: al eliminar una empresa se eliminan también sus clientes, tras una confirmación que muestra cuántos son ([BR-13](business-rules.md#br-13-borrado-lógico)).
 - Validación de correo y fecha.
 
-### Etapa 2: Plantillas e imágenes de felicitación (Parcialmente definida)
+### Etapa 2: Plantillas e imágenes de felicitación (Definida)
 Plantillas por empresa interna con audiencia Mujer / Hombre / Universal (ej. Empresa interna A: Mujer y Hombre; Empresa interna B: Universal). Generación de la imagen con el nombre del cliente sobre la plantilla elegida. Regla de selección: [BR-06](business-rules.md#br-06-selección-de-plantilla).
-Decidido en la [spec 06](../../specs/es/06-templates.md): los fondos se diseñan en Canva a 1700 × 1100 píxeles, se exportan sin el nombre ni la fecha del cliente, y se suben como PNG o JPG de 4 MB como máximo. Cada empresa interna tiene como máximo una plantilla activa por audiencia ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)). La felicitación muestra el nombre completo del cliente y su cumpleaños (día y mes, sin año).
+Decidido en la [spec 06](../../specs/es/06-templates.md): los fondos se diseñan en Canva a 1700 × 1100 píxeles, se exportan sin el nombre ni la fecha del cliente, y se suben como PNG o JPG de 4 MB como máximo. Cada empresa interna tiene como máximo una plantilla activa por audiencia ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)). La felicitación muestra el nombre completo del cliente, el día y mes del cumpleaños, y el año de la felicitación (nunca el año de nacimiento).
 
-*Aún por detallar (spec 07):* la tipografía (una fuente de Google Fonts parecida a la de Canva, cuya muestra parece Montserrat), cómo se coloca el texto, los nombres largos y la vista previa.
+Decidido en la [spec 07](../../specs/es/07-greeting-images.md): cada plantilla tiene sus propios ajustes de texto (fuente, tamaño, color, mayúsculas, centro y ancho máximo), que se fijan en una página Textos con vista previa. Las fuentes son Raleway negrita, Montserrat media y negrita, y Square Peg, que reemplaza el nombre manuscrito de un diseño. Una plantilla sin textos no genera felicitaciones. Un nombre largo primero baja de tamaño y luego pasa a dos líneas; un texto que aun así no cabe se rechaza, nunca se corta.
 
 ### Etapa 3: Envío manual (Parcialmente definida)
 Pantalla "Cumpleaños" (Hoy / Semana / Mes) con vista previa de la imagen y botón de envío. El correo va al destinatario con la imagen adjunta; el envío queda registrado y se avisa si ya se envió ese cumpleaños. Correo: [emails.md](emails.md#e1-felicitación-manual).
@@ -92,6 +94,8 @@ Envío directo al cliente (correo y WhatsApp), dominio propio de correo, un corr
 - Dos entidades separadas: empresas internas y empresas cliente. No hay sub-empresas.
 - Un cliente pertenece a una sola empresa interna (obligatoria); la empresa cliente es opcional.
 - La empresa interna del cliente determina la plantilla.
+- Cada plantilla tiene sus propios ajustes de texto; no hay una sola fuente para todas las felicitaciones.
+- El año de la felicitación es el año actual en Ciudad de México, nunca el año de nacimiento.
 - Envío automático en tres niveles: resumen mensual (día 1), resumen semanal (lunes) y felicitación diaria el mismo día del cumpleaños.
 - El resumen mensual (con desglose por semana) y el semanal son correos separados.
 - La felicitación diaria se envía solo en días hábiles y cubre los fines de semana y feriados que le siguen.
@@ -103,7 +107,6 @@ Envío directo al cliente (correo y WhatsApp), dominio propio de correo, un corr
 - Las columnas del Excel y el detalle de imágenes se definen en sus etapas.
 
 ## 7. Preguntas abiertas (por etapa)
-- **Etapa 2 (spec 07):** ¿Qué fuente usan hoy en Canva? La spec 07 propone una fuente de Google Fonts parecida.
 - **Etapa 3:** ¿El envío manual va siempre al destinatario que reenvía, o a veces directo al cliente? (se asume el destinatario)
 - **Etapa 3:** ¿Se puede reenviar manualmente un cumpleaños que ya se envió (manual o diario)? Esto decide si el índice contra duplicados también cubre los envíos `manual` ([database.md](database.md#idempotencia)).
 - **Etapa 5:** ¿Qué columnas trae hoy el Excel?
