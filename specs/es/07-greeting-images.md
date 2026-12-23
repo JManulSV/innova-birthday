@@ -120,7 +120,7 @@ selectTemplate<T extends { audience: Audience }>(gender: Gender, activeTemplates
 // greeting-text.ts
 const MIN_SIZE_RATIO = 0.6;
 const FIT_MARGIN = 0.97;
-formatBirthday(birthDate: string): string        // "1990-12-09" → "9 de diciembre"
+formatBirthday(birthDate: string, year: number): string   // ("1990-12-09", 2026) → "9 de diciembre de 2026"
 fitText(text: string, settings: TextSettings, measure: (text: string, size: number) => number):
   | { ok: true; lines: string[]; size: number }
   | { ok: false }
@@ -132,7 +132,7 @@ greetingErrorMessage(error: GreetingError): string   // ver Texto de la interfaz
 greetingFileName(fullName: string): string           // "José Muñoz" → "felicitacion-jose-munoz.jpg"
 ```
 
-**Texto del cumpleaños.** Muestra el día y el mes de `birth_date`, nunca el año. Un cliente nacido el 29 de febrero siempre muestra "29 de febrero", incluso en los años en que se le felicita el 28 ([BR-05](../../docs/es/business-rules.md)).
+**Texto del cumpleaños.** Muestra el día y el mes de `birth_date`, y después el año de la felicitación: el año actual en America/Mexico_City, nunca el año de nacimiento. "9 de diciembre de 2026" es un ejemplo para una felicitación hecha en 2026. Un cliente nacido el 29 de febrero siempre muestra "29 de febrero", seguido del año de la felicitación, incluso en los años en que se le felicita el 28 ([BR-05](../../docs/es/business-rules.md)).
 
 **Mayúsculas.** Se aplica `toLocaleUpperCase("es-MX")` antes de medir. Sin esa opción, el nombre aparece como se capturó.
 
@@ -315,11 +315,11 @@ src/
 - [ ] Cambiar un campo válido actualiza la vista previa sin guardar. Recargar sin guardar muestra los valores anteriores.
 - [ ] Un valor fuera de sus límites, un color no válido o una caja fuera de la imagen muestra su mensaje, y una petición falsificada con esos valores no guarda nada.
 - [ ] Con los valores de partida de los tres diseños reales, cada vista previa muestra el nombre y el cumpleaños en el mismo lugar, color y estilo de letra que su muestra de Canva (Square Peg reemplaza la letra manuscrita de TPVs).
-- [ ] "Mayúsculas" muestra "MARÍA LÓPEZ" y "30 DE SEPTIEMBRE"; sin ella, "María López" y "30 de septiembre".
+- [ ] "Mayúsculas" muestra "MARÍA LÓPEZ" y "30 DE SEPTIEMBRE DE 2026" (en 2026); sin ella, "María López" y "30 de septiembre de 2026".
 - [ ] Un nombre que no cabe al tamaño configurado se dibuja más chico, nunca por debajo del 60% de ese tamaño. Si aún no cabe, se dibuja en dos líneas. Ningún nombre se corta.
 - [ ] Un nombre que no cabe en dos líneas muestra el mensaje de `name-too-long` y no genera imagen.
 - [ ] Un cliente cuyo nombre tiene un carácter que la fuente no incluye (por ejemplo "李") muestra el mensaje de `unsupported-characters`. El servidor no hace ninguna petición a `fonts.googleapis.com`.
-- [ ] Un cliente nacido el 02-29 muestra "29 de febrero".
+- [ ] Un cliente nacido el 02-29 muestra "29 de febrero de 2026" (en 2026), con el año de la felicitación y no el de nacimiento.
 - [ ] Las cinco filas de la tabla de BR-06 pasan como pruebas unitarias.
 - [ ] "Ver felicitación" aparece solo en clientes activos. La URL de un cliente inactivo muestra el mensaje de `client-inactive`.
 - [ ] La página de la felicitación muestra la plantilla usada y la imagen. "Descargar" guarda un JPG de 1700×1100 con un nombre como `felicitacion-jose-munoz.jpg`.
@@ -347,6 +347,7 @@ Lo marcado con *(decisión mía)* no se preguntó durante la definición y convi
 - **Sí:** cambiar el fondo conserva los textos y abre la página Textos para revisarlos. *(decisión mía)*
 - **Sí:** si la plantilla seleccionada no tiene textos, mostrar el error. **No:** recurrir a la Universal, que oculta el problema. *(decisión mía)*
 - **Sí:** "29 de febrero" siempre. **No:** "28 de febrero" en años no bisiestos, que hace que la imagen dependa del año.
+- **Sí:** el año de la felicitación, como "9 de diciembre de 2026". **No:** el año de nacimiento, que revelaría la edad del cliente. **No:** sin año, como en el primer borrador. *(decidido después del primer borrador; cambia la regla "nunca el año" del primer borrador)*
 - **Sí:** la felicitación de clientes reales en esta spec. **No:** esperar a la spec 08, porque descargarla ya es útil.
 - **Sí:** JPG a calidad 90, mucho más ligero que PNG para correo y WhatsApp. *(el valor de calidad es decisión mía)*
 - **Sí:** `next/og` para los textos y `sharp` para lo demás. Acepta fondos en CMYK y no pasa una imagen de 4 MB por `next/og`. **No:** solo `next/og`, que únicamente genera PNG. *(decisión mía)*

@@ -116,7 +116,7 @@ selectTemplate<T extends { audience: Audience }>(gender: Gender, activeTemplates
 // greeting-text.ts
 const MIN_SIZE_RATIO = 0.6;
 const FIT_MARGIN = 0.97;
-formatBirthday(birthDate: string): string        // "1990-12-09" → "9 de diciembre"
+formatBirthday(birthDate: string, year: number): string   // ("1990-12-09", 2026) → "9 de diciembre de 2026"
 fitText(text: string, settings: TextSettings, measure: (text: string, size: number) => number):
   | { ok: true; lines: string[]; size: number }
   | { ok: false }
@@ -128,7 +128,7 @@ greetingErrorMessage(error: GreetingError): string   // see Interface text
 greetingFileName(fullName: string): string           // "José Muñoz" → "felicitacion-jose-munoz.jpg"
 ```
 
-**Birthday text.** It shows the day and month of `birth_date`, never the year. A client born on February 29 always shows "29 de febrero", even in the years when they are greeted on February 28 ([BR-05](../docs/business-rules.md#br-05-february-29)).
+**Birthday text.** It shows the day and month of `birth_date`, then the year of the greeting: the current year in America/Mexico_City, never the birth year. "9 de diciembre de 2026" is an example for a greeting made in 2026. A client born on February 29 always shows "29 de febrero", followed by the year of the greeting, even in the years when they are greeted on February 28 ([BR-05](../docs/business-rules.md#br-05-february-29)).
 
 **Uppercase.** It uses `toLocaleUpperCase("es-MX")` before measuring. Without it, the name appears as it was captured.
 
@@ -311,11 +311,11 @@ src/
 - [ ] Changing a valid field updates the preview without saving. Reloading without saving shows the previous values.
 - [ ] A value outside its limits, an invalid color or a box outside the image shows its message, and a forged request with those values saves nothing.
 - [ ] With the starting values for the three real designs, each preview shows the name and the birthday in the same place, color and letter style as its Canva sample (Square Peg replaces the handwriting of TPVs).
-- [ ] "Mayúsculas" shows "MARÍA LÓPEZ" and "30 DE SEPTIEMBRE"; without it, "María López" and "30 de septiembre".
+- [ ] "Mayúsculas" shows "MARÍA LÓPEZ" and "30 DE SEPTIEMBRE DE 2026" (in 2026); without it, "María López" and "30 de septiembre de 2026".
 - [ ] A name that does not fit at the configured size is drawn smaller, never under 60% of that size. If it still does not fit, it is drawn on two lines. No name is cut.
 - [ ] A name that does not fit on two lines shows the `name-too-long` message and makes no image.
 - [ ] A client whose name has a character missing from the font (for example "李") shows the `unsupported-characters` message. The server makes no request to `fonts.googleapis.com`.
-- [ ] A client born on 02-29 shows "29 de febrero".
+- [ ] A client born on 02-29 shows "29 de febrero de 2026" (in 2026), with the year of the greeting and not the birth year.
 - [ ] The five rows of the BR-06 table pass as unit tests.
 - [ ] "Ver felicitación" appears on active clients only. The URL of an inactive client shows the `client-inactive` message.
 - [ ] The greeting page shows the template used and the image. "Descargar" saves a 1700×1100 JPG named like `felicitacion-jose-munoz.jpg`.
@@ -343,6 +343,7 @@ Items marked *(my decision)* were not asked during the definition and should be 
 - **Yes:** changing the background keeps the texts and opens the Textos page to check them. *(my decision)*
 - **Yes:** if the selected template has no texts, show the error. **No:** falling back to Universal, which hides the problem. *(my decision)*
 - **Yes:** "29 de febrero" always. **No:** "28 de febrero" in non-leap years, which makes the image depend on the year.
+- **Yes:** the year of the greeting, such as "9 de diciembre de 2026". **No:** the birth year, which would reveal the client's age. **No:** no year at all, as first written. *(decided by the user after the first draft; it changes the "never the year" rule of the first draft)*
 - **Yes:** the greeting of real clients in this spec. **No:** waiting for spec 08, because downloading is already useful.
 - **Yes:** JPG at quality 90, much lighter than PNG for email and WhatsApp. *(the quality value is my decision)*
 - **Yes:** `next/og` for the texts and `sharp` for the rest. It handles CMYK backgrounds and does not pass a 4 MB image through `next/og`. **No:** `next/og` alone, which only makes PNG. *(my decision)*
