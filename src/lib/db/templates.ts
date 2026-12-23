@@ -172,6 +172,28 @@ export async function getTemplate(id: string): Promise<TemplateRow | null> {
 }
 
 /**
+ * Lists the active templates of an internal company: the input of template
+ * selection (BR-06).
+ *
+ * @param internalCompanyId - UUID of the internal company (validate it before calling).
+ * @returns The active templates, in no particular order.
+ * @throws The Supabase error when the query fails.
+ */
+export async function listActiveTemplates(
+  internalCompanyId: string,
+): Promise<Tables<"templates">[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("templates")
+    .select("*")
+    .eq("internal_company_id", internalCompanyId)
+    .eq("active", true);
+  if (error) throw error;
+
+  return data;
+}
+
+/**
  * Finds the active template of a company and audience, to name it in the
  * replace dialog.
  *
