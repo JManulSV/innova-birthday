@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.10)
+# InnovaBirthday: Database (v0.11)
 
-Derived from [product-spec.md](product-spec.md) v0.8. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+Derived from [product-spec.md](product-spec.md) v0.9. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.11:** the `templates` table becomes real with [spec 06](../specs/06-templates.md) (migration `20261222120000_templates.sql`): no `width`, `height` or `config` yet (`config` comes with spec 07), and a name check, a unique `background_path`, `created_at`, RLS and grants. The private Storage bucket `template-backgrounds` and its policies come in the same migration, with the functions `create_template` and `activate_template`. `delete_internal_company` also deletes templates and returns their background paths (migration `20261222120100_company_deletion_templates.sql`).
 
 **Changes v0.10:** two functions, `delete_internal_company` and `delete_client_company` (migration `20261221120000_company_deletion.sql`, [spec 05](../specs/05-physical-deletion.md)), delete a company and its clients in one transaction. They are `security invoker`, and only `authenticated` can execute them. No table or column changes; the foreign keys from `clients` still block a plain `delete` of a company with clients.
 
@@ -46,9 +48,9 @@ erDiagram
   templates {
     uuid id PK
     uuid internal_company_id FK
+    text name
     audience audience
     text background_path
-    jsonb config
     boolean active
   }
   holidays {
@@ -124,16 +126,14 @@ end $$;
 create trigger clients_set_updated_at before update on clients
   for each row execute function set_updated_at();
 
-create table templates (                   -- config detail defined in Stage 2
+create table templates (
   id uuid primary key default gen_random_uuid(),
   internal_company_id uuid not null references internal_companies(id),
-  name text not null,
+  name text not null check (char_length(name) between 1 and 100),
   audience audience not null,
-  background_path text not null,           -- Supabase Storage path
-  width int not null default 1080,
-  height int not null default 1080,
-  config jsonb not null,
-  active boolean not null default true
+  background_path text not null unique,    -- object name in the template-backgrounds bucket
+  active boolean not null default true,
+  created_at timestamptz not null default now()
 );
 create unique index templates_active_uniq
   on templates (internal_company_id, audience) where active;
@@ -183,8 +183,16 @@ create unique index email_log_daily_uniq
 - A company with active clients cannot be deactivated without reassigning them ([BR-12](business-rules.md#br-12-company-deactivation)). The deactivate actions count the active clients and refuse with that count (spec 04); the database does not block it, so the user gets the reason. Deleting is not blocked by this rule (see [Company deletion](#company-deletion-spec-05)).
 - `updated_at` is maintained by a trigger.
 
+## Templates (spec 06)
+- `templates` has one active row per company and audience at most, enforced by the partial unique index `templates_active_uniq` ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)). Inactive rows have no limit.
+- `create_template(p_internal_company_id, p_name, p_audience, p_background_path, p_replace_id default null)` inserts an active template. With `p_replace_id`, it first deactivates that template, but only when it has the same company and audience.
+- `activate_template(p_id, p_replace_id default null)` activates an existing template under the same rule, and returns `false` when `p_id` does not exist.
+- Both are `security invoker` with `search_path = ''`. Execute is revoked from `public` and `anon` and granted to `authenticated` only. A second active template without `p_replace_id` fails with error `23505`, and nothing changes.
+- The background bucket is private, allows only PNG and JPG, and has a 4 MB limit (`file_size_limit 4194304`).
+
 ## Company deletion (spec 05)
-- `delete_internal_company(p_id uuid)` and `delete_client_company(p_id uuid)` delete a company and every client that points to it, active and inactive, in one transaction. Each returns the number of clients deleted, or `null` when the company does not exist.
+- `delete_client_company(p_id uuid)` deletes a client company and every client that points to it, active and inactive, in one transaction. It returns the number of clients deleted, or `null` when the company does not exist.
+- `delete_internal_company(p_id uuid)` also deletes the company's templates, active and inactive. It returns one row with `deleted_clients` and `background_paths` (the `background_path` of each deleted template), or no rows when the company does not exist. The app removes those files after the transaction (spec 06, [Files in Storage](architecture.md#4-cross-cutting-rules)). The function was re-created in migration `20261222120100_company_deletion_templates.sql`, which also reapplies its grants.
 - Both are `security invoker` with `search_path = ''`, so RLS and table privileges apply to the caller. Execute is revoked from `public` and `anon` and granted to `authenticated` (migration `20261221120000_company_deletion.sql`).
 - The foreign keys from `clients` to both companies have no `on delete cascade`: a plain `delete` of a company with clients fails with a foreign key error, so the cascade only happens through these functions.
 
@@ -193,9 +201,10 @@ create unique index email_log_daily_uniq
 - Authenticated users can read and write every table (no roles in the MVP); `email_log` is read-only for them.
 - `internal_companies` has `select`, `insert`, `update` and `delete` policies for `authenticated` (spec 02). The app deactivates rows by default. Physical deletion (spec 05) removes a client with a plain `delete` on its row, and a company through the functions in [Company deletion](#company-deletion-spec-05) ([BR-13](business-rules.md#br-13-soft-delete)).
 - `client_companies` has the same four policies for `authenticated` (spec 03).
+- `templates` has the same four policies for `authenticated` (spec 06). Its background files are in the private bucket `template-backgrounds`: `storage.objects` gives `authenticated` `select`, `insert` and `delete` on that bucket only, with no `update`, and nothing for `anon`.
 - `clients` has the same four policies for `authenticated` (spec 04).
 - Anonymous users have no access.
-- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) grants them in its own migration, `20261211200000_client_companies.sql`. `clients` (spec 04) grants them in `20261211210000_clients.sql`.
+- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) grants them in its own migration, `20261211200000_client_companies.sql`. `clients` (spec 04) grants them in `20261211210000_clients.sql`, and `templates` (spec 06) in `20261222120000_templates.sql`.
 - Scheduled jobs and email sending use the service role key, only in server code.
 
 ## Migrations and seed data
@@ -204,6 +213,6 @@ create unique index email_log_daily_uniq
 - `supabase/seed.sql` holds fake data only, never real client data. Official holidays are loaded by a migration or seed per year.
 
 ## Open questions
-- **Stage 3 (manual send, `07-manual-send`):** what happens to `email_log` rows when a client is deleted: block the deletion, cascade, or keep the rows with the client reference cleared. The table does not exist yet, and spec 05 deletes clients without touching send history.
+- **Stage 3 (manual send, `08-manual-send`):** what happens to `email_log` rows when a client is deleted: block the deletion, cascade, or keep the rows with the client reference cleared. The table does not exist yet, and spec 05 deletes clients without touching send history.
 - **Stage 3:** manual resends (see Idempotency).
 - **Stage 5:** if the Excel file has rows without a birth year, either `birth_date` stores a placeholder year or the schema changes to `birth_month` + `birth_day` + optional `birth_year`.

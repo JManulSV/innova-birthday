@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.10)
+# InnovaBirthday: Base de datos (v0.11)
 
 > Traducción de `database.md` v0.10. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.8. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+Deriva de [product-spec.md](product-spec.md) v0.9. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.11:** la tabla `templates` pasa a ser real con la [spec 06](../../specs/es/06-templates.md) (migración `20261222120000_templates.sql`): sin `width`, `height` ni `config` por ahora (`config` llega con la spec 07), y con una verificación de `name`, un `background_path` único, `created_at`, RLS y grants. El bucket privado de Storage `template-backgrounds` y sus políticas llegan en la misma migración, junto con las funciones `create_template` y `activate_template`. `delete_internal_company` también elimina plantillas y devuelve las rutas de sus fondos (migración `20261222120100_company_deletion_templates.sql`).
 
 **Cambios v0.10:** dos funciones, `delete_internal_company` y `delete_client_company` (migración `20261221120000_company_deletion.sql`, [spec 05](../../specs/es/05-physical-deletion.md)), eliminan una empresa y sus clientes en una transacción. Son `security invoker` y solo `authenticated` puede ejecutarlas. No hay cambios de tablas ni columnas; las llaves foráneas de `clients` siguen bloqueando un `delete` directo de una empresa con clientes.
 
@@ -48,9 +50,9 @@ erDiagram
   templates {
     uuid id PK
     uuid internal_company_id FK
+    text name
     audience audience
     text background_path
-    jsonb config
     boolean active
   }
   holidays {
@@ -126,16 +128,14 @@ end $$;
 create trigger clients_set_updated_at before update on clients
   for each row execute function set_updated_at();
 
-create table templates (                   -- detalle de config en la Etapa 2
+create table templates (
   id uuid primary key default gen_random_uuid(),
   internal_company_id uuid not null references internal_companies(id),
-  name text not null,
+  name text not null check (char_length(name) between 1 and 100),
   audience audience not null,
-  background_path text not null,           -- ruta en Supabase Storage
-  width int not null default 1080,
-  height int not null default 1080,
-  config jsonb not null,
-  active boolean not null default true
+  background_path text not null unique,    -- nombre del objeto en el bucket template-backgrounds
+  active boolean not null default true,
+  created_at timestamptz not null default now()
 );
 create unique index templates_active_uniq
   on templates (internal_company_id, audience) where active;
@@ -185,8 +185,16 @@ create unique index email_log_daily_uniq
 - Una empresa con clientes activos no se puede desactivar sin reasignarlos ([BR-12](business-rules.md#br-12-desactivación-de-empresas)). Las acciones de desactivar cuentan los clientes activos y rechazan con ese conteo (spec 04); la base de datos no lo bloquea, así que el usuario recibe el motivo. Eliminar no se bloquea con esta regla (ver [Eliminación de empresas](#eliminación-de-empresas-spec-05)).
 - `updated_at` se mantiene con un trigger.
 
+## Plantillas (spec 06)
+- `templates` tiene como máximo una fila activa por empresa y audiencia, con el índice único parcial `templates_active_uniq` ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)). Las filas inactivas no tienen límite.
+- `create_template(p_internal_company_id, p_name, p_audience, p_background_path, p_replace_id default null)` inserta una plantilla activa. Con `p_replace_id`, primero desactiva esa plantilla, pero solo si tiene la misma empresa y audiencia.
+- `activate_template(p_id, p_replace_id default null)` activa una plantilla existente con la misma regla, y devuelve `false` cuando `p_id` no existe.
+- Ambas son `security invoker` con `search_path = ''`. El permiso de ejecución se quita de `public` y `anon` y se concede solo a `authenticated`. Una segunda plantilla activa sin `p_replace_id` falla con el error `23505`, y nada cambia.
+- El bucket de fondos es privado, solo admite PNG y JPG, y tiene un límite de 4 MB (`file_size_limit 4194304`).
+
 ## Eliminación de empresas (spec 05)
-- `delete_internal_company(p_id uuid)` y `delete_client_company(p_id uuid)` eliminan una empresa y todos los clientes que apuntan a ella, activos e inactivos, en una sola transacción. Devuelven el número de clientes eliminados, o `null` si la empresa no existe.
+- `delete_client_company(p_id uuid)` elimina una empresa cliente y todos los clientes que apuntan a ella, activos e inactivos, en una sola transacción. Devuelve el número de clientes eliminados, o `null` si la empresa no existe.
+- `delete_internal_company(p_id uuid)` también elimina las plantillas de la empresa, activas e inactivas. Devuelve una fila con `deleted_clients` y `background_paths` (la `background_path` de cada plantilla eliminada), o ninguna fila si la empresa no existe. La aplicación elimina esos archivos después de la transacción (spec 06, [Archivos en Storage](architecture.md#4-reglas-transversales)). La función se volvió a crear en la migración `20261222120100_company_deletion_templates.sql`, que también vuelve a aplicar sus grants.
 - Ambas son `security invoker` con `search_path = ''`, así que RLS y los privilegios de tabla se aplican al usuario que llama. El permiso de ejecución se quita de `public` y `anon` y se concede a `authenticated` (migración `20261221120000_company_deletion.sql`).
 - Las llaves foráneas de `clients` hacia ambas empresas no tienen `on delete cascade`: un `delete` directo de una empresa con clientes falla con un error de llave foránea, así que la eliminación en cascada solo ocurre con estas funciones.
 
@@ -196,8 +204,9 @@ create unique index email_log_daily_uniq
 - `internal_companies` tiene políticas `select`, `insert`, `update` y `delete` para `authenticated` (spec 02). La aplicación desactiva las filas por defecto; el borrado físico (spec 05) elimina un cliente con un `delete` directo de su fila, y una empresa con las funciones de [Eliminación de empresas](#eliminación-de-empresas-spec-05) ([BR-13](business-rules.md#br-13-borrado-lógico)).
 - `client_companies` tiene las mismas cuatro políticas para `authenticated` (spec 03).
 - `clients` tiene las mismas cuatro políticas para `authenticated` (spec 04).
+- `templates` tiene las mismas cuatro políticas para `authenticated` (spec 06). Sus archivos de fondo están en el bucket privado `template-backgrounds`: `storage.objects` da a `authenticated` `select`, `insert` y `delete` solo en ese bucket, sin `update`, y nada para `anon`.
 - Los usuarios anónimos no tienen acceso.
-- RLS no sustituye los privilegios de tabla. Cada migración que crea una tabla también concede `select`, `insert`, `update` y `delete` a `authenticated` y quita todo a `anon`: producción no los concede por defecto, y sin el grant la aplicación falla con `permission denied` (corrección de la spec 02, migración `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) los concede en su propia migración, `20261211200000_client_companies.sql`. `clients` (spec 04) los concede en `20261211210000_clients.sql`.
+- RLS no sustituye los privilegios de tabla. Cada migración que crea una tabla también concede `select`, `insert`, `update` y `delete` a `authenticated` y quita todo a `anon`: producción no los concede por defecto, y sin el grant la aplicación falla con `permission denied` (corrección de la spec 02, migración `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) los concede en su propia migración, `20261211200000_client_companies.sql`. `clients` (spec 04) los concede en `20261211210000_clients.sql`, y `templates` (spec 06) en `20261222120000_templates.sql`.
 - Las tareas programadas y el envío de correos usan la clave de servicio, solo en código de servidor.
 
 ## Migraciones y datos de prueba
@@ -206,6 +215,6 @@ create unique index email_log_daily_uniq
 - `supabase/seed.sql` solo contiene datos falsos, nunca datos reales de clientes. Los feriados oficiales se cargan por migración o seed cada año.
 
 ## Preguntas abiertas
-- **Etapa 3 (envío manual, `07-manual-send`):** qué pasa con las filas de `email_log` cuando se elimina un cliente: bloquear el borrado, borrar en cascada, o conservar las filas con la referencia al cliente en `null`. La tabla todavía no existe, y la spec 05 elimina clientes sin tocar el historial de envíos.
+- **Etapa 3 (envío manual, `08-manual-send`):** qué pasa con las filas de `email_log` cuando se elimina un cliente: bloquear el borrado, borrar en cascada, o conservar las filas con la referencia al cliente en `null`. La tabla todavía no existe, y la spec 05 elimina clientes sin tocar el historial de envíos.
 - **Etapa 3:** reenvíos manuales (ver Idempotencia).
 - **Etapa 5:** si el Excel trae filas sin año de nacimiento, o `birth_date` guarda un año de relleno, o el esquema cambia a `birth_month` + `birth_day` + `birth_year` opcional.

@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.9)
+# InnovaBirthday: Arquitectura (v0.10)
 
 > Traducción de `architecture.md` v0.9. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.7. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+Deriva de [product-spec.md](product-spec.md) v0.9. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.10:** §3 agrega los archivos de plantillas de la [spec 06](../../specs/es/06-templates.md): las rutas `(app)/templates/` (listado, nuevo, editar, formulario, menú de fila, acciones y esquema), la ruta de fondos `templates/backgrounds/[path]`, `lib/db/templates.ts`, `lib/db/template-backgrounds.ts`, las funciones puras de fondos y audiencias en `lib/domain/`, las dos migraciones, y la excepción del proxy que permite que la ruta de fondos responda 401. §4 agrega las reglas para los archivos en Storage.
 
 **Cambios v0.9:** §3 agrega los archivos de clientes de la [spec 04](../../specs/es/04-clients.md): las rutas `(app)/clients/` (lista, nuevo, editar, formulario, menú de fila, acciones y esquema), `lib/db/clients.ts`, las funciones de fecha puras en `lib/domain/` y el mensaje de rechazo de BR-12 (`company-deactivation.ts`), y la migración de clientes.
 
@@ -44,7 +46,7 @@ flowchart LR
 ```
 
 ## 3. Estructura de carpetas propuesta
-Confirmada por la [spec 01](../../specs/es/01-base-and-auth.md) (Etapa 0) la [spec 02](../../specs/es/02-internal-companies.md) (empresas internas), la [spec 03](../../specs/es/03-client-companies.md) (empresas cliente) y la [spec 04](../../specs/es/04-clients.md) (clientes). Las carpetas marcadas *(Etapa N)* todavía no existen; las crea la primera spec que las necesite.
+Confirmada por la [spec 01](../../specs/es/01-base-and-auth.md) (Etapa 0) la [spec 02](../../specs/es/02-internal-companies.md) (empresas internas), la [spec 03](../../specs/es/03-client-companies.md) (empresas cliente) y la [spec 04](../../specs/es/04-clients.md) (clientes) y la [spec 06](../../specs/es/06-templates.md) (plantillas). Las carpetas marcadas *(Etapa N)* todavía no existen; las crea la primera spec que las necesite.
 ```
 .github/workflows/ci.yml  CI: revisión de formato, lint, typecheck, pruebas, build
 src/
@@ -56,6 +58,8 @@ src/
     (app)/internal-companies/  listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 02)
     (app)/client-companies/    listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 03)
     (app)/clients/            listado, páginas de nueva y editar, Server Actions, esquema, formulario y menú de fila (spec 04)
+    (app)/templates/          listado, páginas de nueva y editar, Server Actions, esquema, formulario, menú de fila y
+                              diálogo de reemplazo (spec 06); backgrounds/[path]/ sirve los archivos privados
     api/cron/daily/       despachador del cron (Etapa 6)
     error.tsx, not-found.tsx
   components/
@@ -75,14 +79,17 @@ src/
       internal-companies.ts  acceso a datos de empresas internas, solo servidor (spec 02)
       client-companies.ts    acceso a datos de empresas cliente, solo servidor (spec 03)
       clients.ts             acceso a datos de clientes, solo servidor (spec 04)
+      templates.ts           acceso a datos de plantillas, solo servidor (spec 06)
+      template-backgrounds.ts  subida, descarga y borrado de archivos de fondo, solo servidor (spec 06)
       database.types.ts      generado por npm run db:types; no editar
     domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (spec 04: fechas de nacimiento, hora de México, mensaje de BR-12)
                           (fechas, días hábiles, cobertura, selección de plantilla)
+                          (spec 06: revisión de archivos de fondo, etiquetas de audiencia)
     email/                envoltorio de Resend y armado de correos (Etapa 3)
     images/               generación de la imagen de felicitación (Etapa 2)
 supabase/
   config.jsonc            configuración local de Supabase (formato de la CLI; registro desactivado)
-  migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03, clients de la spec 04)
+  migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03, clients de la spec 04, plantillas y eliminación de empresas con plantillas de la spec 06)
   seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas, 30 empresas cliente y 40 clientes)
 ```
 
@@ -90,7 +97,8 @@ supabase/
 - **Zona horaria:** America/Mexico_City (UTC-6 fijo, sin horario de verano). Los crons de Vercel corren en UTC: 8:00 México = 14:00 UTC. Las fechas de negocio son cadenas `YYYY-MM-DD` en hora de México para evitar errores de desfase.
 - **Hora de envío:** fija en 8:00, definida en `vercel.json`; no se configura desde la pantalla de ajustes en el MVP.
 - **Lógica del dominio:** días hábiles, cobertura, 29 de febrero y selección de plantilla siguen [business-rules.md](business-rules.md) y viven en `src/lib/domain/` con pruebas unitarias.
-- **Seguridad:** variables de entorno validadas al arranque; clave de servicio solo en archivos de servidor; sin registro público en Supabase Auth; middleware que protege todas las rutas salvo `/login`; RLS en todas las tablas ([database.md](database.md#seguridad-a-nivel-de-fila-rls)).
+- **Seguridad:** variables de entorno validadas al arranque; clave de servicio solo en archivos de servidor; sin registro público en Supabase Auth; middleware que protege todas las rutas salvo `/login` y `/templates/backgrounds/`, que responde 401 por sí misma (spec 06); RLS en todas las tablas ([database.md](database.md#seguridad-a-nivel-de-fila-rls)).
+- **Archivos en Storage (spec 06):** el bucket privado `template-backgrounds` guarda los fondos. El nombre del objeto es un UUID nuevo sin extensión, que se guarda en `background_path`, con el tipo de contenido guardado en el objeto. Un objeto nunca se sobrescribe: un fondo nuevo es un objeto nuevo y su URL puede cachearse. La subida va primero y después se escribe la fila; si la fila falla, el objeto nuevo se elimina. Los borrados van después de la fila: cuando cambia un fondo, se elimina una plantilla o se elimina una empresa, primero se escribe la fila y el objeto anterior se elimina al final. Si un borrado falla, el error se registra y el usuario sigue viendo éxito, porque el archivo sobrante no es accesible desde la aplicación. La única forma de leer un fondo es `GET /templates/backgrounds/[path]`, que revisa la sesión.
 - **Pruebas:** unitarias con Vitest en fechas, días hábiles, cobertura, selección de plantilla y, en su etapa, validación de la importación.
 
 ## 5. Automatización: un cron diario que despacha

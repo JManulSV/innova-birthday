@@ -1,8 +1,10 @@
 **English** · [Español](es/business-rules.md)
 
-# InnovaBirthday: Business rules (v0.2)
+# InnovaBirthday: Business rules (v0.3)
 
-Derived from [product-spec.md](product-spec.md) v0.8. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+Derived from [product-spec.md](product-spec.md) v0.9. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+
+**Changes v0.3:** [spec 06](../specs/06-templates.md) adds BR-14 (one active template per company and audience; activating another one replaces it after a confirmation) and extends BR-13: deleting a company also deletes its templates, and its confirmation counts them.
 
 **Changes v0.2:** [spec 05](../specs/05-physical-deletion.md) changes BR-12 (it blocks deactivation only) and BR-13 (deactivation is the default; physical deletion is also available).
 
@@ -77,4 +79,15 @@ Only active, non-deleted clients are covered by summaries and greetings.
 An internal or client company with active clients cannot be deactivated until those clients are reassigned. Deleting such a company is not blocked by this rule: it deletes its clients too, after a confirmation (see BR-13).
 
 ## BR-13: Soft delete
-Deactivating (`active = false`) is the default, and keeps the history and its references. Physical deletion is the exception, for records that should not exist (test data, mistakes, companies that no longer exist): it removes the row for good, with no undo. Deleting a company also deletes all of its clients (active and inactive) in the same transaction. The confirmation shows how many will be deleted, and a company with clients requires its exact name to be typed. Deleting a client asks for a simple confirmation. What happens to the send history of a deleted client is an open question for Stage 3 ([database.md](database.md#open-questions)).
+Deactivating (`active = false`) is the default, and keeps the history and its references. Physical deletion is the exception, for records that should not exist (test data, mistakes, companies that no longer exist): it removes the row for good, with no undo. Deleting a company also deletes all of its clients and all of its templates (active and inactive) in the same transaction, and their background files after it. The confirmation shows how many of each will be deleted, and a company with clients or templates requires its exact name to be typed. Deleting a client asks for a simple confirmation. What happens to the send history of a deleted client is an open question for Stage 3 ([database.md](database.md#open-questions)).
+
+## BR-14: One active template per company and audience
+A company has at most one active template for each audience. Creating or reactivating a template when another one of the same company and audience is active asks for a confirmation that names the active template. Confirming deactivates that template, which keeps its row and its background file, and activates the new one. Inactive templates have no limit. A template whose internal company is inactive cannot be reactivated. Deactivating a template leaves its company and audience without an active template, so [BR-06](#br-06-template-selection) gives "no template" for those clients.
+
+| Situation | Result |
+|---|---|
+| Company A, female: template T1 active; create T2 (female) | Confirmation naming T1. If confirmed, T1 is inactive and T2 is active |
+| Company A, female: T1 inactive and no other active; reactivate T1 | T1 is active, no confirmation |
+| Company A, female: T1 active; reactivate T2 (inactive) | Confirmation naming T1. Cancelar keeps T1 active and T2 inactive |
+| Company A, male: T1 active; create T2 (female) | T2 is active; no conflict, because the audience differs |
+| Company B inactive; reactivate its inactive template | Refused: the company must be reactivated first |

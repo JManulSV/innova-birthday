@@ -1,8 +1,10 @@
 **English** · [Español](es/ui-ux.md)
 
-# InnovaBirthday: UI/UX (v0.6)
+# InnovaBirthday: UI/UX (v0.7)
 
-Derived from [product-spec.md](product-spec.md) v0.8. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+Derived from [product-spec.md](product-spec.md) v0.9. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+**Changes v0.7:** §3 adds file upload and thumbnails: the template form checks a background in the browser (type and size) before sending, and the server checks it again, dimensions included; each list shows a small thumbnail of the file; a dialog asks before a new or reactivated template replaces the active one ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)); the delete pattern counts templates too ([spec 06](../specs/06-templates.md)).
 
 **Changes v0.6:** §3 the “Delete / deactivate” pattern adds permanent deletion ([spec 05](../specs/05-physical-deletion.md)): Eliminar comes last in the row menu, after a separator; the dialog names the item, says it cannot be undone, and suggests Desactivar on an active row; a company with clients shows how many clients will be deleted and requires its exact name to be typed.
 
@@ -43,9 +45,11 @@ Home after login (`/`): **Cumpleaños** once Stage 3 exists; before that, Client
 ## 3. Common patterns
 | Pattern | Rule |
 |---|---|
-| Lists | Table with search box and filters above it: search by name in `?q=`; status filter Activas / Inactivas / Todas in `?status=`, default Activas; server-side pagination of 25 rows with Anterior / Siguiente and "Página N de M" (`?page=`); on phones, one stacked card per row instead of a table; row actions in a menu at the end of the row; every list uses the same shared controls (search, filter, pagination); a list can add its own filters (for example birth month and companies on clients) in the same URL |
+| Lists | Table with search box and filters above it: search by name in `?q=`; status filter Activas / Inactivas / Todas in `?status=`, default Activas; server-side pagination of 25 rows with Anterior / Siguiente and "Página N de M" (`?page=`); on phones, one stacked card per row instead of a table; row actions in a menu at the end of the row; a list with images shows a small thumbnail first; every list uses the same shared controls (search, filter, pagination); a list can add its own filters (for example birth month and companies on clients) in the same URL |
 | Forms | One column; required fields marked; validation with Zod on the server and shown next to each field; Save / Cancel buttons at the bottom; an empty optional text field is stored as nothing (`null`), never as an empty string |
-| Delete / deactivate | Deactivating asks for a confirmation dialog that names the item; it is blocked with an explanation when [BR-12](business-rules.md#br-12-company-deactivation) applies. Reactivating asks for no confirmation. **Eliminar** (permanent) comes last in the row menu, after a separator, in the destructive style. Its dialog names the item and says it cannot be undone; on an active row it suggests Desactivar. A company with clients shows how many clients will be deleted and requires its exact name to be typed |
+| File upload | The rules (format, size, dimensions) are written under the field. The browser checks type and size before sending; the server repeats the checks and also reads the dimensions. After an error the typed values and the chosen file are kept. On an edit form the current file is shown, and a new one is optional |
+| Replace | When a new or reactivated template would deactivate the active one of the same company and audience, a dialog names that template and asks to confirm. Cancelar keeps the form as it is ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)) |
+| Delete / deactivate | Deactivating asks for a confirmation dialog that names the item; it is blocked with an explanation when [BR-12](business-rules.md#br-12-company-deactivation) applies. Reactivating asks for no confirmation. **Eliminar** (permanent) comes last in the row menu, after a separator, in the destructive style. Its dialog names the item and says it cannot be undone; on an active row it suggests Desactivar. A company with clients or templates shows how many of each will be deleted and requires its exact name to be typed |
 | Feedback | Toast for success; inline message for errors the user can fix |
 | Empty state | Short text plus the main action (e.g. "No hay clientes. Agregar cliente") |
 | Loading | Skeletons in lists; disabled button with spinner on submit |
