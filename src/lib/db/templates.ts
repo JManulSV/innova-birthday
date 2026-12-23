@@ -8,7 +8,7 @@
  */
 import "server-only";
 
-import type { Tables, TablesUpdate } from "@/lib/db/database.types";
+import type { Json, Tables, TablesUpdate } from "@/lib/db/database.types";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import {
   getPageRange,
@@ -16,6 +16,7 @@ import {
   type StatusFilter,
 } from "@/lib/list-params";
 import type { Audience } from "@/lib/domain/template-audience";
+import type { TemplateConfig } from "@/lib/domain/template-config";
 
 /** A template as stored, joined with the name and state of its internal company. */
 export type TemplateRow = Tables<"templates"> & {
@@ -246,6 +247,29 @@ export async function updateTemplate(
   const { data, error } = await supabase
     .from("templates")
     .update(values)
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+
+  return data.length > 0;
+}
+
+/**
+ * Saves the text settings of a template (SPEC 07).
+ *
+ * @param id - UUID of the template (validate it before calling).
+ * @param config - Settings that already passed `templateConfigSchema`.
+ * @returns `true` when the row was updated; `false` when no template has that id.
+ * @throws The Supabase error when the query fails.
+ */
+export async function saveTemplateConfig(
+  id: string,
+  config: TemplateConfig,
+): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("templates")
+    .update({ config: config as Json })
     .eq("id", id)
     .select("id");
   if (error) throw error;
