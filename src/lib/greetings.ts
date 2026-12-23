@@ -3,15 +3,18 @@
  * the final image. The clients page and the image route both use it. Server only.
  *
  * `prepareGreeting` checks in order: the client is active (BR-11), a template is
- * selected (BR-06), its texts are configured, and the texts fit. It never falls
- * back to another template.
+ * selected (BR-06), its texts are configured, the texts fit, and its background
+ * file exists. It never falls back to another template.
  *
  * @see SPEC 07, "Greeting of a client"
  */
 import "server-only";
 
 import type { ClientRow } from "@/lib/db/clients";
-import { downloadBackground } from "@/lib/db/template-backgrounds";
+import {
+  backgroundExists,
+  downloadBackground,
+} from "@/lib/db/template-backgrounds";
 import { listActiveTemplates } from "@/lib/db/templates";
 import type { GreetingError } from "@/lib/domain/greeting-error";
 import { greetingYear } from "@/lib/domain/mexico-date";
@@ -37,7 +40,8 @@ export type PreparedGreeting =
  *
  * @param client - The client, with the columns of `getClient`.
  * @returns The template and the fitted layout, or the error and, when a
- *   template was chosen, its id (to link to its Textos page).
+ *   template was chosen, its id (to link to its Textos page). `background-missing`
+ *   when the background file of the template is gone.
  * @throws The Supabase error when a query fails.
  * @see BR-06, BR-11
  */
@@ -60,6 +64,10 @@ export async function prepareGreeting(
   });
   if (!layout.ok) {
     return { ok: false, error: layout.error, templateId: template.id };
+  }
+
+  if (!(await backgroundExists(template.background_path))) {
+    return { ok: false, error: "background-missing", templateId: template.id };
   }
 
   return {

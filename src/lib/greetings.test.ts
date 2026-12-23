@@ -12,10 +12,14 @@ import { DEFAULT_TEMPLATE_CONFIG } from "@/lib/domain/template-config";
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/db/templates", () => ({ listActiveTemplates: vi.fn() }));
 vi.mock("@/lib/db/template-backgrounds", () => ({
+  backgroundExists: vi.fn(),
   downloadBackground: vi.fn(),
 }));
 
-import { downloadBackground } from "@/lib/db/template-backgrounds";
+import {
+  backgroundExists,
+  downloadBackground,
+} from "@/lib/db/template-backgrounds";
 import { listActiveTemplates } from "@/lib/db/templates";
 import { generateGreeting, prepareGreeting } from "./greetings";
 
@@ -77,6 +81,7 @@ async function background(): Promise<Blob> {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(listActiveTemplates).mockResolvedValue([]);
+  vi.mocked(backgroundExists).mockResolvedValue(true);
   vi.mocked(downloadBackground).mockImplementation(async () => background());
 });
 
@@ -106,6 +111,17 @@ describe("prepareGreeting", () => {
     expect(await prepareGreeting(client())).toEqual({
       ok: false,
       error: "no-texts",
+      templateId: "template-female",
+    });
+  });
+
+  it("reports background-missing, with the template id, when the background file is gone", async () => {
+    vi.mocked(listActiveTemplates).mockResolvedValue([template("female")]);
+    vi.mocked(backgroundExists).mockResolvedValueOnce(false);
+
+    expect(await prepareGreeting(client())).toEqual({
+      ok: false,
+      error: "background-missing",
       templateId: "template-female",
     });
   });

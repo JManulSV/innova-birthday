@@ -68,3 +68,69 @@ describe("saveTemplateTexts", () => {
     expect(saveTemplateConfig).not.toHaveBeenCalled();
   });
 });
+
+/** Values that the form never sends, as a forged request could. */
+const FORGED: { label: string; input: unknown; field: string }[] = [
+  {
+    label: "a font that is not in the list",
+    input: withName({ font: "comic-sans" }),
+    field: "name.font",
+  },
+  {
+    label: "a size above the limit",
+    input: withName({ size: 9999 }),
+    field: "name.size",
+  },
+  {
+    label: "a color that is not hex",
+    input: withName({ color: "javascript:alert(1)" }),
+    field: "name.color",
+  },
+  {
+    label: "a box that leaves the image on the left",
+    input: withName({ centerX: 0, maxWidth: 800 }),
+    field: "name.maxWidth",
+  },
+  {
+    label: "a text as a string instead of a number",
+    input: withName({ size: "48" }),
+    field: "name.size",
+  },
+  {
+    label: "a config that is not an object",
+    input: "[1, 2]",
+    field: "",
+  },
+];
+
+/** The default settings with one field of the name changed. */
+function withName(changes: Record<string, unknown>) {
+  return {
+    ...DEFAULT_TEMPLATE_CONFIG,
+    name: { ...DEFAULT_TEMPLATE_CONFIG.name, ...changes },
+  };
+}
+
+describe("saveTemplateTexts with forged values", () => {
+  it.each(FORGED)(
+    "refuses $label and saves nothing",
+    async ({ input, field }) => {
+      const result = await saveTemplateTexts(ID, input);
+
+      expect(result.ok).toBe(false);
+      expect(saveTemplateConfig).not.toHaveBeenCalled();
+      if (!result.ok && field) {
+        expect(result.fieldErrors).toHaveProperty([field]);
+      }
+    },
+  );
+
+  it("refuses a forged request even when the user has no session", async () => {
+    vi.mocked(requireUser).mockRejectedValueOnce(new Error("no session"));
+
+    await expect(
+      saveTemplateTexts(ID, DEFAULT_TEMPLATE_CONFIG),
+    ).rejects.toThrow("no session");
+    expect(saveTemplateConfig).not.toHaveBeenCalled();
+  });
+});
