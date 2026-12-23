@@ -123,7 +123,7 @@ fitText(text: string, settings: TextSettings, measure: (text: string, size: numb
 
 // greeting-error.ts
 type GreetingError = "client-inactive" | "no-template" | "no-texts" | "name-too-long"
-  | "unsupported-characters" | "background-missing";
+  | "birthday-too-long" | "unsupported-characters" | "background-missing";
 greetingErrorMessage(error: GreetingError): string   // see Interface text
 greetingFileName(fullName: string): string           // "José Muñoz" → "felicitacion-jose-munoz.jpg"
 ```
@@ -136,7 +136,7 @@ greetingFileName(fullName: string): string           // "José Muñoz" → "feli
 
 1. Use the largest whole size, from `size` down to `ceil(size * MIN_SIZE_RATIO)`, at which the text fits on one line.
 2. If none fits, use the minimum size and two lines. Split at the space that makes the wider line as narrow as possible.
-3. If two lines do not fit, or there is no space to split at, return `{ ok: false }`. The greeting reports `name-too-long`.
+3. If two lines do not fit, or there is no space to split at, return `{ ok: false }`. The greeting reports `name-too-long` for the name and `birthday-too-long` for the birthday text.
 
 The text is never cut. Two lines are centered on the same `centerY`, with a line height of 1.1.
 
@@ -245,6 +245,7 @@ Preview samples, all made up: "María López" (short), "María Fernanda de los �
 | `no-template` | "No hay una plantilla activa para este cliente en su empresa interna." |
 | `no-texts` | "La plantilla de este cliente todavía no tiene textos configurados." |
 | `name-too-long` | "El nombre no cabe en la plantilla. Aumenta el ancho máximo o reduce el tamaño." |
+| `birthday-too-long` | "La fecha de cumpleaños no cabe en la plantilla. Aumenta el ancho máximo o reduce el tamaño." |
 | `unsupported-characters` | "El nombre tiene caracteres que la fuente de la plantilla no puede mostrar." |
 | `background-missing` | "No se encontró la imagen de fondo de la plantilla. Vuelve a subirla." |
 
@@ -314,6 +315,7 @@ src/
 - [ ] "Mayúsculas" shows "MARÍA LÓPEZ" and "30 DE SEPTIEMBRE DE 2026" (in 2026); without it, "María López" and "30 de septiembre de 2026".
 - [ ] A name that does not fit at the configured size is drawn smaller, never under 60% of that size. If it still does not fit, it is drawn on two lines. No name is cut.
 - [ ] A name that does not fit on two lines shows the `name-too-long` message and makes no image.
+- [ ] A birthday text that does not fit on two lines shows the `birthday-too-long` message and makes no image.
 - [ ] A client whose name has a character missing from the font (for example "李") shows the `unsupported-characters` message. The server makes no request to `fonts.googleapis.com`.
 - [ ] A client born on 02-29 shows "29 de febrero de 2026" (in 2026), with the year of the greeting and not the birth year.
 - [ ] The five rows of the BR-06 table pass as unit tests.

@@ -4,7 +4,15 @@
  */
 import { describe, expect, it, vi } from "vitest";
 import sharp from "sharp";
-import { renderGreeting, type GreetingLayout } from "./greeting-image";
+import {
+  layoutGreeting,
+  renderGreeting,
+  type GreetingLayout,
+} from "./greeting-image";
+import {
+  DEFAULT_TEMPLATE_CONFIG,
+  type TemplateConfig,
+} from "@/lib/domain/template-config";
 
 vi.mock("server-only", () => ({}));
 
@@ -74,5 +82,57 @@ describe("renderGreeting", () => {
     expect(metadata.channels).toBe(3);
     expect(metadata.width).toBe(1700);
     expect(metadata.height).toBe(1100);
+  });
+});
+
+describe("layoutGreeting", () => {
+  const data = { fullName: "María López", birthDate: "1990-09-30", year: 2026 };
+
+  it("lays out both texts when they fit", async () => {
+    const result = await layoutGreeting(DEFAULT_TEMPLATE_CONFIG, data);
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.layout.name.lines).toEqual(["María López"]);
+    expect(result.layout.name.size).toBe(DEFAULT_TEMPLATE_CONFIG.name.size);
+    expect(result.layout.birthday.lines).toEqual(["30 de septiembre de 2026"]);
+  });
+
+  it("reports unsupported-characters when the font lacks a letter", async () => {
+    const result = await layoutGreeting(DEFAULT_TEMPLATE_CONFIG, {
+      ...data,
+      fullName: "李",
+    });
+
+    expect(result).toEqual({ ok: false, error: "unsupported-characters" });
+  });
+
+  it("reports name-too-long when the name fits neither in one nor in two lines", async () => {
+    const config: TemplateConfig = {
+      ...DEFAULT_TEMPLATE_CONFIG,
+      name: { ...DEFAULT_TEMPLATE_CONFIG.name, maxWidth: 100 },
+    };
+    const result = await layoutGreeting(config, {
+      ...data,
+      fullName:
+        "Supercalifragilisticoexpialidocious Supercalifragilisticoexpialidocious",
+    });
+
+    expect(result).toEqual({ ok: false, error: "name-too-long" });
+  });
+
+  it("reports birthday-too-long when the birthday text fits neither in one nor in two lines", async () => {
+    // At the minimum size (60 px) the word "febrero" alone is wider than 100 px.
+    const config: TemplateConfig = {
+      ...DEFAULT_TEMPLATE_CONFIG,
+      birthday: {
+        ...DEFAULT_TEMPLATE_CONFIG.birthday,
+        size: 100,
+        maxWidth: 100,
+      },
+    };
+    const result = await layoutGreeting(config, data);
+
+    expect(result).toEqual({ ok: false, error: "birthday-too-long" });
   });
 });

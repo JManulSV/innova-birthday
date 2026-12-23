@@ -2,7 +2,12 @@
  * Tests for the birthday text and the fit rule of a greeting (SPEC 07, step 3).
  */
 import { describe, expect, it } from "vitest";
-import { fitText, formatBirthday, type FitResult } from "./greeting-text";
+import {
+  fitText,
+  formatBirthday,
+  normalizeText,
+  type FitResult,
+} from "./greeting-text";
 import type { TextSettings } from "./template-config";
 
 /** A fake measure: every character is half the size wide. */
@@ -165,5 +170,17 @@ describe("fitText", () => {
       lines: ["María López"],
       size: 48,
     });
+  });
+});
+
+describe("normalizeText", () => {
+  it("collapses spaces and trims the text", () => {
+    expect(normalizeText("  María   López ", { uppercase: false })).toBe(
+      "María López",
+    );
+  });
+
+  it("uppercases with the Spanish (Mexico) rules when asked", () => {
+    expect(normalizeText("ángel", { uppercase: true })).toBe("ÁNGEL");
   });
 });

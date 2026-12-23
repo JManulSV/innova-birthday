@@ -11,6 +11,7 @@ export type GreetingError =
   | "no-template"
   | "no-texts"
   | "name-too-long"
+  | "birthday-too-long"
   | "unsupported-characters"
   | "background-missing";
 
@@ -23,6 +24,8 @@ const GREETING_ERROR_MESSAGES: Record<GreetingError, string> = {
     "La plantilla de este cliente todavía no tiene textos configurados.",
   "name-too-long":
     "El nombre no cabe en la plantilla. Aumenta el ancho máximo o reduce el tamaño.",
+  "birthday-too-long":
+    "La fecha de cumpleaños no cabe en la plantilla. Aumenta el ancho máximo o reduce el tamaño.",
   "unsupported-characters":
     "El nombre tiene caracteres que la fuente de la plantilla no puede mostrar.",
   "background-missing":

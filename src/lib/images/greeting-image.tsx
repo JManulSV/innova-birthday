@@ -11,12 +11,20 @@
 import "server-only";
 import { ImageResponse } from "next/og";
 import sharp from "sharp";
-import { getFontData } from "./fonts";
+import { getFontData, hasEveryCharacter, loadFont } from "./fonts";
 import {
   IMAGE_HEIGHT,
   IMAGE_WIDTH,
   type FontId,
+  type TemplateConfig,
+  type TextSettings,
 } from "@/lib/domain/template-config";
+import {
+  fitText,
+  formatBirthday,
+  normalizeText,
+} from "@/lib/domain/greeting-text";
+import type { GreetingError } from "@/lib/domain/greeting-error";
 
 /** Line height of a text, as a share of its size (SPEC 07). */
 const LINE_HEIGHT = 1.1;
@@ -34,6 +42,96 @@ export type PlacedText = {
 
 /** Both texts of a greeting, ready to draw. */
 export type GreetingLayout = { name: PlacedText; birthday: PlacedText };
+
+/** What a greeting is made from: the client's name, birth date and the year of the greeting. */
+export type GreetingData = {
+  fullName: string;
+  birthDate: string;
+  year: number;
+};
+
+/** Result of laying out a greeting: the texts, or the reason they cannot be drawn. */
+export type LayoutResult =
+  { ok: true; layout: GreetingLayout } | { ok: false; error: GreetingError };
+
+/**
+ * Turns a fitted text into a text ready to draw, with the font, color and place
+ * of its setting.
+ *
+ * @param fit - The lines and size from `fitText`.
+ * @param settings - The setting of the text.
+ * @returns The text to draw.
+ */
+function placeText(
+  fit: { lines: string[]; size: number },
+  settings: TextSettings,
+): PlacedText {
+  return {
+    lines: fit.lines,
+    size: fit.size,
+    font: settings.font,
+    color: settings.color,
+    centerX: settings.centerX,
+    centerY: settings.centerY,
+    maxWidth: settings.maxWidth,
+  };
+}
+
+/**
+ * Lays out both texts of a greeting, or says why they cannot be drawn. Checks
+ * every character before fitting, so nothing is drawn with a missing glyph.
+ * Pure apart from reading the font files.
+ *
+ * @param config - The text settings of the template.
+ * @param data - The client's name, birth date and the year of the greeting.
+ * @returns The fitted texts, or `{ ok: false }` with the error to report:
+ *   `unsupported-characters`, `name-too-long` or `birthday-too-long`.
+ * @see SPEC 07, "Fonts and rendering" and "Fit rule"
+ */
+export async function layoutGreeting(
+  config: TemplateConfig,
+  data: GreetingData,
+): Promise<LayoutResult> {
+  const birthday = formatBirthday(data.birthDate, data.year);
+
+  const hasCharacters = await Promise.all([
+    hasEveryCharacter(
+      config.name.font,
+      normalizeText(data.fullName, config.name),
+    ),
+    hasEveryCharacter(
+      config.birthday.font,
+      normalizeText(birthday, config.birthday),
+    ),
+  ]);
+  if (!hasCharacters.every(Boolean)) {
+    return { ok: false, error: "unsupported-characters" };
+  }
+
+  // fitText needs a synchronous measure, so each font is read before fitting.
+  const [nameFont, birthdayFont] = await Promise.all([
+    loadFont(config.name.font),
+    loadFont(config.birthday.font),
+  ]);
+
+  const name = fitText(data.fullName, config.name, (text, size) =>
+    nameFont.getAdvanceWidth(text, size),
+  );
+  if (!name.ok) return { ok: false, error: "name-too-long" };
+
+  const birthdayFit = fitText(birthday, config.birthday, (text, size) =>
+    birthdayFont.getAdvanceWidth(text, size),
+  );
+  if (!birthdayFit.ok) return { ok: false, error: "birthday-too-long" };
+
+  return {
+    ok: true,
+    layout: {
+      name: placeText(name, config.name),
+      birthday: placeText(birthdayFit, config.birthday),
+    },
+  };
+}
 
 /**
  * Draws the texts on a transparent image of the greeting size.

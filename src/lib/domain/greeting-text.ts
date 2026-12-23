@@ -87,6 +87,26 @@ function narrowestSplit(
 }
 
 /**
+ * Prepares a text as it is drawn: extra spaces collapsed, and uppercased with
+ * the Spanish (Mexico) rules when the setting asks for it. `fitText` and the
+ * character check both use it, so they see the same characters.
+ *
+ * @param text - The text as captured (a name or a birthday).
+ * @param settings - The setting of the text; only `uppercase` is used.
+ * @returns The text that will be drawn.
+ * @see SPEC 07, "Fit rule"
+ */
+export function normalizeText(
+  text: string,
+  settings: Pick<TextSettings, "uppercase">,
+): string {
+  const normalized = text.trim().replace(/\s+/g, " ");
+  return settings.uppercase
+    ? normalized.toLocaleUpperCase("es-MX")
+    : normalized;
+}
+
+/**
  * Fits a text in the box of its setting. The text is never cut:
  * 1. It uses the largest whole size, down to the minimum size, at which it fits on one line.
  * 2. If none fits, it uses the minimum size on two lines, split at the space that makes the wider line narrowest.
@@ -108,10 +128,7 @@ export function fitText(
   settings: TextSettings,
   measure: (text: string, size: number) => number,
 ): FitResult {
-  const normalized = text.trim().replace(/\s+/g, " ");
-  const content = settings.uppercase
-    ? normalized.toLocaleUpperCase("es-MX")
-    : normalized;
+  const content = normalizeText(text, settings);
   const usable = settings.maxWidth * FIT_MARGIN;
   const minSize = Math.ceil(settings.size * MIN_SIZE_RATIO);
 

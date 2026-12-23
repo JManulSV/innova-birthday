@@ -27,6 +27,10 @@ describe("greetingErrorMessage", () => {
       "El nombre no cabe en la plantilla. Aumenta el ancho máximo o reduce el tamaño.",
     ],
     [
+      "birthday-too-long",
+      "La fecha de cumpleaños no cabe en la plantilla. Aumenta el ancho máximo o reduce el tamaño.",
+    ],
+    [
       "unsupported-characters",
       "El nombre tiene caracteres que la fuente de la plantilla no puede mostrar.",
     ],

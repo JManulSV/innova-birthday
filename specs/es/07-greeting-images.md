@@ -127,7 +127,7 @@ fitText(text: string, settings: TextSettings, measure: (text: string, size: numb
 
 // greeting-error.ts
 type GreetingError = "client-inactive" | "no-template" | "no-texts" | "name-too-long"
-  | "unsupported-characters" | "background-missing";
+  | "birthday-too-long" | "unsupported-characters" | "background-missing";
 greetingErrorMessage(error: GreetingError): string   // ver Texto de la interfaz
 greetingFileName(fullName: string): string           // "José Muñoz" → "felicitacion-jose-munoz.jpg"
 ```
@@ -140,7 +140,7 @@ greetingFileName(fullName: string): string           // "José Muñoz" → "feli
 
 1. Usar el tamaño entero más grande, desde `size` hasta `ceil(size * MIN_SIZE_RATIO)`, con el que el texto cabe en una línea.
 2. Si ninguno cabe, usar el tamaño mínimo y dos líneas. Se parte en el espacio que deja lo más angosta posible la línea más ancha.
-3. Si no cabe en dos líneas, o no hay un espacio donde partir, devolver `{ ok: false }`. La felicitación informa `name-too-long`.
+3. Si no cabe en dos líneas, o no hay un espacio donde partir, devolver `{ ok: false }`. La felicitación informa `name-too-long` para el nombre y `birthday-too-long` para el texto de cumpleaños.
 
 El texto nunca se corta. Las dos líneas se centran en el mismo `centerY`, con un interlineado de 1.1.
 
@@ -249,6 +249,7 @@ Datos de ejemplo de la vista previa, todos inventados: "María López" (corto), 
 | `no-template` | "No hay una plantilla activa para este cliente en su empresa interna." |
 | `no-texts` | "La plantilla de este cliente todavía no tiene textos configurados." |
 | `name-too-long` | "El nombre no cabe en la plantilla. Aumenta el ancho máximo o reduce el tamaño." |
+| `birthday-too-long` | "La fecha de cumpleaños no cabe en la plantilla. Aumenta el ancho máximo o reduce el tamaño." |
 | `unsupported-characters` | "El nombre tiene caracteres que la fuente de la plantilla no puede mostrar." |
 | `background-missing` | "No se encontró la imagen de fondo de la plantilla. Vuelve a subirla." |
 
@@ -318,6 +319,7 @@ src/
 - [ ] "Mayúsculas" muestra "MARÍA LÓPEZ" y "30 DE SEPTIEMBRE DE 2026" (en 2026); sin ella, "María López" y "30 de septiembre de 2026".
 - [ ] Un nombre que no cabe al tamaño configurado se dibuja más chico, nunca por debajo del 60% de ese tamaño. Si aún no cabe, se dibuja en dos líneas. Ningún nombre se corta.
 - [ ] Un nombre que no cabe en dos líneas muestra el mensaje de `name-too-long` y no genera imagen.
+- [ ] Un texto de cumpleaños que no cabe en dos líneas muestra el mensaje de `birthday-too-long` y no genera imagen.
 - [ ] Un cliente cuyo nombre tiene un carácter que la fuente no incluye (por ejemplo "李") muestra el mensaje de `unsupported-characters`. El servidor no hace ninguna petición a `fonts.googleapis.com`.
 - [ ] Un cliente nacido el 02-29 muestra "29 de febrero de 2026" (en 2026), con el año de la felicitación y no el de nacimiento.
 - [ ] Las cinco filas de la tabla de BR-06 pasan como pruebas unitarias.
