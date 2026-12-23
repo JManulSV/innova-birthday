@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.11)
+# InnovaBirthday: Database (v0.12)
 
-Derived from [product-spec.md](product-spec.md) v0.9. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+Derived from [product-spec.md](product-spec.md) v0.10. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.12:** the `templates` table gets its `config` column with [spec 07](../specs/07-greeting-images.md) (migration `20261223120000_template_config.sql`): a JSON object with the text settings of the name and of the birthday, null until the texts are saved ([BR-15](business-rules.md#br-15-greeting-texts)). The existing policies and table privileges already cover it.
 
 **Changes v0.11:** the `templates` table becomes real with [spec 06](../specs/06-templates.md) (migration `20261222120000_templates.sql`): no `width`, `height` or `config` yet (`config` comes with spec 07), and a name check, a unique `background_path`, `created_at`, RLS and grants. The private Storage bucket `template-backgrounds` and its policies come in the same migration, with the functions `create_template` and `activate_template`. `delete_internal_company` also deletes templates and returns their background paths (migration `20261222120100_company_deletion_templates.sql`).
 
@@ -52,6 +54,7 @@ erDiagram
     audience audience
     text background_path
     boolean active
+    jsonb config
   }
   holidays {
     date date PK
@@ -133,7 +136,8 @@ create table templates (
   audience audience not null,
   background_path text not null unique,    -- object name in the template-backgrounds bucket
   active boolean not null default true,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  config jsonb check (config is null or jsonb_typeof(config) = 'object')  -- text settings of the greeting (SPEC 07); null until the texts are saved
 );
 create unique index templates_active_uniq
   on templates (internal_company_id, audience) where active;

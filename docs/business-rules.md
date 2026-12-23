@@ -1,8 +1,10 @@
 **English** · [Español](es/business-rules.md)
 
-# InnovaBirthday: Business rules (v0.3)
+# InnovaBirthday: Business rules (v0.4)
 
-Derived from [product-spec.md](product-spec.md) v0.9. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+Derived from [product-spec.md](product-spec.md) v0.10. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+
+**Changes v0.4:** [spec 07](../specs/07-greeting-images.md) adds BR-15 (the greeting texts and the fit rule), BR-06 gives the "no texts" result, and BR-05 keeps the 29 of February in the birthday text of the greeting.
 
 **Changes v0.3:** [spec 06](../specs/06-templates.md) adds BR-14 (one active template per company and audience; activating another one replaces it after a confirmation) and extends BR-13: deleting a company also deletes its templates, and its confirmation counts them.
 
@@ -49,6 +51,8 @@ Clients born on February 29 have their birthday on February 28 in non-leap years
 | 2027 | 2027-02-28 |
 | 2028 | 2028-02-29 |
 
+The birthday text of a greeting keeps the day: a client born on February 29 shows "29 de febrero de 2027" in 2027, followed by the year of the greeting, never the birth year (see [BR-15](#br-15-greeting-texts)).
+
 ## BR-06: Template selection
 For a client, use the active template of their internal company whose audience matches their gender. If none exists, use that company's active Universal template. If there is none, the result is the controlled error "no template".
 
@@ -59,6 +63,9 @@ For a client, use the active template of their internal company whose audience m
 | unspecified | female, male, universal | universal |
 | unspecified | female, male | no template |
 | female | (none) | no template |
+| female | female, without texts | no texts |
+
+When the selected template has no texts saved, the result is "no texts"; the Universal template is not used in its place ([BR-15](#br-15-greeting-texts)).
 
 ## BR-07: No double send
 A client's birthday (client, target date) is greeted at most once with a successful send. The daily run skips birthdays that already have a successful send, manual or daily. A failed send does not count. Whether a manual resend is allowed after a successful send is an open question for Stage 3.
@@ -91,3 +98,20 @@ A company has at most one active template for each audience. Creating or reactiv
 | Company A, female: T1 active; reactivate T2 (inactive) | Confirmation naming T1. Cancelar keeps T1 active and T2 inactive |
 | Company A, male: T1 active; create T2 (female) | T2 is active; no conflict, because the audience differs |
 | Company B inactive; reactivate its inactive template | Refused: the company must be reactivated first |
+
+## BR-15: Greeting texts
+A template makes greetings only when its texts are saved: for the client's name and for the birthday text, the font, size, color, uppercase, center and maximum width ([spec 07](../specs/07-greeting-images.md)). The birthday text is the day and month of the birth date, then the year of the greeting, in Spanish: "9 de diciembre de 2026". The year is the current year in America/Mexico_City, never the birth year.
+
+The text is never cut. The usable width is the maximum width times 0.97.
+
+1. Use the largest whole size, from the configured size down to 60% of it (rounded up), at which the text fits on one line.
+2. If none fits, use the 60% size on two lines, split at the space that makes the wider line as narrow as possible.
+3. If two lines do not fit, the greeting is refused: `name-too-long` for the name, `birthday-too-long` for the birthday text.
+
+| Text | Result |
+|---|---|
+| "María López", fits at the configured size | One line at the configured size |
+| Long name that fits only at a smaller size | One line at the smaller size |
+| Name that fits in two lines at 60% | Two lines at 60% |
+| Name that does not fit even in two lines | `name-too-long`, no image |
+| Birthday text in a box too narrow for two lines | `birthday-too-long`, no image |
