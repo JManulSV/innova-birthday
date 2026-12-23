@@ -4,7 +4,7 @@
 
 > Traducción de `specs/07-greeting-images.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Aprobada
+> **Status:** Implementada
 > **Depende de:** SPEC 04, SPEC 06
 > **Fecha:** 2026-12-23
 > **Objetivo:** Permitir a los usuarios con sesión definir cómo escribe cada plantilla el nombre y el cumpleaños del cliente, y ver y descargar la imagen de felicitación terminada de cualquier cliente activo.
@@ -311,27 +311,27 @@ src/
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan en local, y el flujo de CI pasa en el pull request.
 - [ ] `npm run db:reset` aplica la migración sin errores, y las plantillas que ya existían tienen `config` en null.
 - [ ] Una plantilla sin textos muestra "Sin textos" en la lista, en la tabla y en las tarjetas del teléfono. La etiqueta desaparece después de guardar.
-- [ ] Crear una plantilla abre su página Textos. Cambiar su fondo también, y conserva los valores guardados. Cambiar solo el nombre regresa a la lista.
-- [ ] La página Textos tiene los siete campos para cada uno de los dos textos, con los valores guardados, o los iniciales si no hay.
-- [ ] Cambiar un campo válido actualiza la vista previa sin guardar. Recargar sin guardar muestra los valores anteriores.
-- [ ] Un valor fuera de sus límites, un color no válido o una caja fuera de la imagen muestra su mensaje, y una petición falsificada con esos valores no guarda nada.
-- [ ] Con los valores de partida de los tres diseños reales, cada vista previa muestra el nombre y el cumpleaños en el mismo lugar, color y estilo de letra que su muestra de Canva (Square Peg reemplaza la letra manuscrita de TPVs).
-- [ ] "Mayúsculas" muestra "MARÍA LÓPEZ" y "30 DE SEPTIEMBRE DE 2026" (en 2026); sin ella, "María López" y "30 de septiembre de 2026".
-- [ ] Un nombre que no cabe al tamaño configurado se dibuja más chico, nunca por debajo del 60% de ese tamaño. Si aún no cabe, se dibuja en dos líneas. Ningún nombre se corta.
-- [ ] Un nombre que no cabe en dos líneas muestra el mensaje de `name-too-long` y no genera imagen.
-- [ ] Un texto de cumpleaños que no cabe en dos líneas muestra el mensaje de `birthday-too-long` y no genera imagen.
+- [x] Crear una plantilla abre su página Textos. Cambiar su fondo también, y conserva los valores guardados. Cambiar solo el nombre regresa a la lista.
+- [x] La página Textos tiene los siete campos para cada uno de los dos textos, con los valores guardados, o los iniciales si no hay.
+- [x] Cambiar un campo válido actualiza la vista previa sin guardar. Recargar sin guardar muestra los valores anteriores.
+- [x] Un valor fuera de sus límites, un color no válido o una caja fuera de la imagen muestra su mensaje, y una petición falsificada con esos valores no guarda nada.
+- [x] Con los valores de partida de los tres diseños reales, cada vista previa muestra el nombre y el cumpleaños en el mismo lugar, color y estilo de letra que su muestra de Canva (Square Peg reemplaza la letra manuscrita de TPVs).
+- [x] "Mayúsculas" muestra "MARÍA LÓPEZ" y "30 DE SEPTIEMBRE DE 2026" (en 2026); sin ella, "María López" y "30 de septiembre de 2026".
+- [x] Un nombre que no cabe al tamaño configurado se dibuja más chico, nunca por debajo del 60% de ese tamaño. Si aún no cabe, se dibuja en dos líneas. Ningún nombre se corta.
+- [x] Un nombre que no cabe en dos líneas muestra el mensaje de `name-too-long` y no genera imagen.
+- [x] Un texto de cumpleaños que no cabe en dos líneas muestra el mensaje de `birthday-too-long` y no genera imagen.
 - [ ] Un cliente cuyo nombre tiene un carácter que la fuente no incluye (por ejemplo "李") muestra el mensaje de `unsupported-characters`. El servidor no hace ninguna petición a `fonts.googleapis.com`.
-- [ ] Un cliente nacido el 02-29 muestra "29 de febrero de 2026" (en 2026), con el año de la felicitación y no el de nacimiento.
-- [ ] Las cinco filas de la tabla de BR-06 pasan como pruebas unitarias.
-- [ ] "Ver felicitación" aparece solo en clientes activos. La URL de un cliente inactivo muestra el mensaje de `client-inactive`.
-- [ ] La página de la felicitación muestra la plantilla usada y la imagen. "Descargar" guarda un JPG de 1700×1100 con un nombre como `felicitacion-jose-munoz.jpg`.
-- [ ] Un cliente sin plantilla, y uno cuya plantilla no tiene textos, muestran cada uno su mensaje y su enlace.
-- [ ] Una plantilla con un fondo JPG en CMYK genera una felicitación con colores normales.
-- [ ] Las dos rutas de imagen no devuelven ninguna imagen sin sesión, y devuelven 404 con un id desconocido o no válido.
+- [x] Un cliente nacido el 02-29 muestra "29 de febrero de 2026" (en 2026), con el año de la felicitación y no el de nacimiento.
+- [x] Las cinco filas de la tabla de BR-06 pasan como pruebas unitarias.
+- [x] "Ver felicitación" aparece solo en clientes activos. La URL de un cliente inactivo muestra el mensaje de `client-inactive`.
+- [x] La página de la felicitación muestra la plantilla usada y la imagen. "Descargar" guarda un JPG de 1700×1100 con un nombre como `felicitacion-jose-munoz.jpg`.
+- [x] Un cliente sin plantilla, y uno cuya plantilla no tiene textos, muestran cada uno su mensaje y su enlace.
+- [x] Una plantilla con un fondo JPG en CMYK genera una felicitación con colores normales.
+- [x] Las dos rutas de imagen no devuelven ninguna imagen sin sesión, y devuelven 404 con un id desconocido o no válido.
 - [ ] En el preview de Vercel se genera una felicitación con cada una de las cuatro fuentes.
-- [ ] En una pantalla del ancho de un teléfono, las páginas Textos y de la felicitación no tienen desplazamiento horizontal.
+- [x] En una pantalla del ancho de un teléfono, las páginas Textos y de la felicitación no tienen desplazamiento horizontal.
 - [ ] Cada módulo y símbolo exportado que se cree o cambie tiene su comentario TSDoc (excepto `src/components/ui/`, de terceros, y `database.types.ts`).
-- [ ] Los documentos del paso 9 y sus copias en `docs/es/` están actualizados.
+- [x] Los documentos del paso 9 y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 

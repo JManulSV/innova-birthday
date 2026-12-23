@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.12)
+# InnovaBirthday: Roadmap (v0.13)
 
-> Traducción de `roadmap.md` v0.12. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.13. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.10. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.13:** `07-greeting-images` está `Implemented`: sus criterios de aceptación están verificados, salvo el CI del pull request, `npm run db:reset`, la vista previa de Vercel con las cuatro fuentes, la revisión del TSDoC, el badge en las tarjetas del móvil y la comprobación de la petición al servicio de fuentes, que siguen abiertos.
 
 **Cambios v0.12:** la Etapa 2 queda `Definida`. La [spec 07](../../specs/es/07-greeting-images.md) decide las fuentes y la colocación del texto, así que la fuente ya no bloquea la etapa. `06-templates` está `Implemented`; `07-greeting-images` está `Approved` y en implementación: los pasos 1 a 9 están hechos en su rama y esperan revisión.
 
@@ -47,7 +49,7 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 |---|---|---|---|---|---|
 | 1 | 0. Base y acceso | Definida | [`01-base-and-auth`](../../specs/es/01-base-and-auth.md) | `Implemented` | — |
 | 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Etapa 0 |
-| 3 | 2. Plantillas e imágenes | Definida | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Approved`, en implementación | — |
+| 3 | 2. Plantillas e imágenes | Definida | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
 | 4 | 3. Envío manual | Parcialmente definida | `08-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
 | 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `09-summaries-history-settings` | Sin empezar | Formato de los correos |
 | 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `10-holidays`, `11-daily-greeting` | Sin empezar | Política de recuperación |

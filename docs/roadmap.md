@@ -1,8 +1,10 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.12)
+# InnovaBirthday: Roadmap (v0.13)
 
 Derived from [product-spec.md](product-spec.md) v0.10. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.13:** `07-greeting-images` is `Implemented`: its acceptance criteria are checked, except the CI on the pull request, `npm run db:reset`, the Vercel preview with the four fonts, the TSDoc check, the phone card badge and the font-service request check, which are still open.
 
 **Changes v0.12:** Stage 2 is `Defined`. [spec 07](../specs/07-greeting-images.md) decides the fonts and the text placement, so the font no longer blocks the stage. `06-templates` is `Implemented`; `07-greeting-images` is `Approved` and being implemented: steps 1 to 9 are done on its branch and wait for review.
 
@@ -45,7 +47,7 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 |---|---|---|---|---|---|
 | 1 | 0. Foundation and access | Defined | [`01-base-and-auth`](../specs/01-base-and-auth.md) | `Implemented` | — |
 | 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Stage 0 |
-| 3 | 2. Templates and images | Defined | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Approved`, being implemented | — |
+| 3 | 2. Templates and images | Defined | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
 | 4 | 3. Manual sending | Partially defined | `08-manual-send` | Not started | Resend account; resend policy |
 | 5 | 4. Summaries, history, settings | Partially defined | `09-summaries-history-settings` | Not started | Email format |
 | 6 | 6. Daily greeting and holidays | Partially defined | `10-holidays`, `11-daily-greeting` | Not started | Recovery policy |

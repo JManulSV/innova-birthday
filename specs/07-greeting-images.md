@@ -1,6 +1,6 @@
 # SPEC 07 — Greeting images
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 04, SPEC 06
 > **Date:** 2026-12-23
 > **Objective:** Let signed-in users set how each template writes the client's name and birthday, and view and download the finished greeting image of any active client.
@@ -307,27 +307,27 @@ src/
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
 - [ ] `npm run db:reset` applies the migration with no errors, and templates that existed before have `config` null.
 - [ ] A template without texts shows "Sin textos" in the list, in the table and in the phone cards. The badge disappears after saving.
-- [ ] Creating a template opens its Textos page. Changing its background does too, and keeps the saved values. Changing only the name returns to the list.
-- [ ] The Textos page has the seven fields for each of the two texts, with the saved values, or the initial ones if there are none.
-- [ ] Changing a valid field updates the preview without saving. Reloading without saving shows the previous values.
-- [ ] A value outside its limits, an invalid color or a box outside the image shows its message, and a forged request with those values saves nothing.
-- [ ] With the starting values for the three real designs, each preview shows the name and the birthday in the same place, color and letter style as its Canva sample (Square Peg replaces the handwriting of TPVs).
-- [ ] "Mayúsculas" shows "MARÍA LÓPEZ" and "30 DE SEPTIEMBRE DE 2026" (in 2026); without it, "María López" and "30 de septiembre de 2026".
-- [ ] A name that does not fit at the configured size is drawn smaller, never under 60% of that size. If it still does not fit, it is drawn on two lines. No name is cut.
-- [ ] A name that does not fit on two lines shows the `name-too-long` message and makes no image.
-- [ ] A birthday text that does not fit on two lines shows the `birthday-too-long` message and makes no image.
+- [x] Creating a template opens its Textos page. Changing its background does too, and keeps the saved values. Changing only the name returns to the list.
+- [x] The Textos page has the seven fields for each of the two texts, with the saved values, or the initial ones if there are none.
+- [x] Changing a valid field updates the preview without saving. Reloading without saving shows the previous values.
+- [x] A value outside its limits, an invalid color or a box outside the image shows its message, and a forged request with those values saves nothing.
+- [x] With the starting values for the three real designs, each preview shows the name and the birthday in the same place, color and letter style as its Canva sample (Square Peg replaces the handwriting of TPVs).
+- [x] "Mayúsculas" shows "MARÍA LÓPEZ" and "30 DE SEPTIEMBRE DE 2026" (in 2026); without it, "María López" and "30 de septiembre de 2026".
+- [x] A name that does not fit at the configured size is drawn smaller, never under 60% of that size. If it still does not fit, it is drawn on two lines. No name is cut.
+- [x] A name that does not fit on two lines shows the `name-too-long` message and makes no image.
+- [x] A birthday text that does not fit on two lines shows the `birthday-too-long` message and makes no image.
 - [ ] A client whose name has a character missing from the font (for example "李") shows the `unsupported-characters` message. The server makes no request to `fonts.googleapis.com`.
-- [ ] A client born on 02-29 shows "29 de febrero de 2026" (in 2026), with the year of the greeting and not the birth year.
-- [ ] The five rows of the BR-06 table pass as unit tests.
-- [ ] "Ver felicitación" appears on active clients only. The URL of an inactive client shows the `client-inactive` message.
-- [ ] The greeting page shows the template used and the image. "Descargar" saves a 1700×1100 JPG named like `felicitacion-jose-munoz.jpg`.
-- [ ] A client with no template, and one whose template has no texts, each show their message and link.
-- [ ] A template with a CMYK JPG background makes a greeting with normal colors.
-- [ ] The two image routes return no image without a session, and 404 for an unknown or invalid id.
+- [x] A client born on 02-29 shows "29 de febrero de 2026" (in 2026), with the year of the greeting and not the birth year.
+- [x] The five rows of the BR-06 table pass as unit tests.
+- [x] "Ver felicitación" appears on active clients only. The URL of an inactive client shows the `client-inactive` message.
+- [x] The greeting page shows the template used and the image. "Descargar" saves a 1700×1100 JPG named like `felicitacion-jose-munoz.jpg`.
+- [x] A client with no template, and one whose template has no texts, each show their message and link.
+- [x] A template with a CMYK JPG background makes a greeting with normal colors.
+- [x] The two image routes return no image without a session, and 404 for an unknown or invalid id.
 - [ ] In the Vercel preview, a greeting is generated with each of the four fonts.
-- [ ] On a phone-width screen, the Textos and greeting pages have no horizontal scroll.
+- [x] On a phone-width screen, the Textos and greeting pages have no horizontal scroll.
 - [ ] Every created or changed module and exported symbol has its TSDoc comment (vendored `src/components/ui/` and `database.types.ts` excluded).
-- [ ] The documents in step 9 and their `docs/es/` copies are updated.
+- [x] The documents in step 9 and their `docs/es/` copies are updated.
 
 ## Decisions
 

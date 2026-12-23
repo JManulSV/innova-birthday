@@ -184,3 +184,15 @@ describe("normalizeText", () => {
     expect(normalizeText("ángel", { uppercase: true })).toBe("ÁNGEL");
   });
 });
+
+describe("uppercase birthday text", () => {
+  it("uppercases the whole birthday text, as on the Textos page criterion", () => {
+    const birthday = formatBirthday("1990-09-30", 2026);
+    expect(normalizeText(birthday, { uppercase: true })).toBe(
+      "30 DE SEPTIEMBRE DE 2026",
+    );
+    expect(normalizeText(birthday, { uppercase: false })).toBe(
+      "30 de septiembre de 2026",
+    );
+  });
+});
