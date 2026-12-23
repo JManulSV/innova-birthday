@@ -20,6 +20,8 @@ import {
 import type { TemplateRow } from "@/lib/db/templates";
 import { audienceLabel } from "@/lib/domain/template-audience";
 
+import { TemplateRowActions } from "./template-row-actions";
+
 /** Default thumbnail size in pixels, keeping the 17:11 proportion of every background. */
 const THUMB_WIDTH = 85;
 const THUMB_HEIGHT = 55;
@@ -86,6 +88,9 @@ export function TemplateTable({ rows }: { rows: TemplateRow[] }) {
             <TableHead>Empresa interna</TableHead>
             <TableHead>Audiencia</TableHead>
             <TableHead>Estado</TableHead>
+            <TableHead>
+              <span className="sr-only">Acciones</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -102,6 +107,9 @@ export function TemplateTable({ rows }: { rows: TemplateRow[] }) {
               <TableCell>{audienceLabel(template.audience)}</TableCell>
               <TableCell>
                 <StatusBadge active={template.active} />
+              </TableCell>
+              <TableCell>
+                <TemplateRowActions template={template} />
               </TableCell>
             </TableRow>
           ))}
@@ -136,6 +144,7 @@ export function TemplateCards({ rows }: { rows: TemplateRow[] }) {
                 </span>
               </div>
               <StatusBadge active={template.active} />
+              <TemplateRowActions template={template} />
             </CardContent>
           </Card>
         </li>

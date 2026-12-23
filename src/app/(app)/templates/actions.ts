@@ -17,9 +17,12 @@ import {
   uploadBackground,
 } from "@/lib/db/template-backgrounds";
 import {
+  activateTemplate as activateTemplateRow,
+  deactivateTemplate as deactivateTemplateRow,
   findActiveTemplate,
   getTemplate,
   insertTemplate,
+  removeTemplate as removeTemplateRow,
   updateTemplate as updateTemplateRow,
 } from "@/lib/db/templates";
 import { checkBackground } from "@/lib/domain/template-background";
@@ -268,6 +271,121 @@ export async function updateTemplate(
   }
 
   await removeBackgrounds([current.background_path]);
+  revalidatePath("/templates");
+  return { ok: true };
+}
+
+/** Result of deactivate and delete: done, or the message to show. */
+export type TemplateActionResult = { ok: true } | { ok: false; error: string };
+
+/** Result of reactivate: done, a conflict to confirm, or the message to show. */
+export type ReactivateResult =
+  | { ok: true }
+  | { ok: false; conflict: TemplateConflict }
+  | { ok: false; error: string };
+
+/**
+ * Deactivates a template (soft delete). Its company and audience keep no
+ * active template until another one is activated (BR-14).
+ *
+ * @param id - UUID of the template, bound by the row menu.
+ * @returns `{ ok: true }`, or the not-found message.
+ * @throws The Supabase error when a query fails.
+ */
+export async function deactivateTemplate(
+  id: string,
+): Promise<TemplateActionResult> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+  const current = await getTemplate(validId.data);
+  if (!current) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  await deactivateTemplateRow(current.id);
+  revalidatePath("/templates");
+  return { ok: true };
+}
+
+/**
+ * Activates an inactive template. It is refused while its internal company is
+ * inactive. When another template of the same company and audience is active,
+ * the result is that conflict; a second call with `replaceId` confirms the
+ * replacement of that exact template (SPEC 06, "Conflict rule").
+ *
+ * @param id - UUID of the template, bound by the row menu.
+ * @param replaceId - The active template the user confirmed to replace, if any.
+ * @returns `{ ok: true }`, the conflict, or the message to show.
+ * @throws The Supabase error when a query fails.
+ */
+export async function reactivateTemplate(
+  id: string,
+  replaceId?: string,
+): Promise<ReactivateResult> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  const validReplaceId = replaceId ? z.uuid().safeParse(replaceId) : null;
+  if (!validId.success || (validReplaceId && !validReplaceId.success))
+    return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const current = await getTemplate(validId.data);
+  if (!current) return { ok: false, error: NOT_FOUND_MESSAGE };
+  if (current.active) return { ok: true };
+
+  const company = current.internal_company;
+  if (!company.active)
+    return {
+      ok: false,
+      error: `No se puede reactivar: la empresa interna «${company.name}» está inactiva. Reactívala primero.`,
+    };
+
+  // Same rule as createTemplate: check before writing, then confirm the exact one.
+  const replacedId = validReplaceId?.data;
+  const active = await findActiveTemplate(
+    current.internal_company_id,
+    current.audience,
+  );
+  if (active && active.id !== replacedId)
+    return { ok: false, conflict: active };
+
+  const result = await activateTemplateRow(current.id, replacedId);
+  if (result.ok) {
+    revalidatePath("/templates");
+    return { ok: true };
+  }
+  if (result.reason === "not-found")
+    return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  // Another template became active while the dialog was open.
+  const latest = await findActiveTemplate(
+    current.internal_company_id,
+    current.audience,
+  );
+  if (latest) return { ok: false, conflict: latest };
+  return { ok: false, error: SAVE_ERROR_MESSAGE };
+}
+
+/**
+ * Deletes a template: the row first, then its background file. A failed file
+ * removal only leaves an unreachable file, which is logged (SPEC 06, "Files in Storage").
+ *
+ * @param id - UUID of the template, bound by the row menu.
+ * @returns `{ ok: true }`, or the not-found message.
+ * @throws The Supabase error when the delete fails.
+ */
+export async function deleteTemplate(
+  id: string,
+): Promise<TemplateActionResult> {
+  await requireUser();
+
+  const validId = z.uuid().safeParse(id);
+  if (!validId.success) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  const backgroundPath = await removeTemplateRow(validId.data);
+  if (backgroundPath === null) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  await removeBackgrounds([backgroundPath]);
   revalidatePath("/templates");
   return { ok: true };
 }
