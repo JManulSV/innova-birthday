@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.10)
+# InnovaBirthday: Roadmap (v0.11)
 
 > Traducción de `roadmap.md` v0.10. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.8. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+Deriva de [product-spec.md](product-spec.md) v0.9. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.11:** la Etapa 2 se divide en `06-templates` y `07-greeting-images`, y las specs previstas después de ella suben una posición (`08-manual-send` a `12-import`). La spec `06-templates` está `Approved` y en implementación: los pasos 1 a 9 están hechos en su rama y esperan revisión. La spec `04-clients` se marca `Implemented`, porque sus criterios de aceptación se verificaron.
 
 **Cambios v0.10:** la spec `05-physical-deletion` está `Implemented`: sus criterios de aceptación se verificaron; el CI queda pendiente de un pull request.
 
@@ -42,12 +44,12 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 | Orden | Etapa | Estado de producto | Spec(s) previstas | Estado de la spec | Bloqueada por |
 |---|---|---|---|---|---|
 | 1 | 0. Base y acceso | Definida | [`01-base-and-auth`](../../specs/es/01-base-and-auth.md) | `Implemented` | — |
-| 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`: `Implemented`; `03`: `Implemented`; `04`: `Approved`, en implementación; `05`: `Implemented` | Etapa 0 |
-| 3 | 2. Plantillas e imágenes | Por detallar | `06-templates-and-images` | Sin empezar | Preguntas abiertas de la Etapa 2 (diseños, fuente) |
-| 4 | 3. Envío manual | Parcialmente definida | `07-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
-| 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `08-summaries-history-settings` | Sin empezar | Formato de los correos |
-| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `09-holidays`, `10-daily-greeting` | Sin empezar | Política de recuperación |
-| 7 | 5. Importación de hoja de cálculo | Por detallar | `11-import` | Sin empezar | Excel real |
+| 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Etapa 0 |
+| 3 | 2. Plantillas e imágenes | Parcialmente definida | `06-templates`, `07-greeting-images` | `06`: `Approved`, en implementación; `07`: Sin empezar | Fuente que usan en Canva (para `07`) |
+| 4 | 3. Envío manual | Parcialmente definida | `08-manual-send` | Sin empezar | Cuenta de Resend; política de reenvíos |
+| 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `09-summaries-history-settings` | Sin empezar | Formato de los correos |
+| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `10-holidays`, `11-daily-greeting` | Sin empezar | Política de recuperación |
+| 7 | 5. Importación de hoja de cálculo | Por detallar | `12-import` | Sin empezar | Excel real |
 
 **Nota sobre el orden:** la importación va al final porque necesita el Excel real. Si cargar los clientes existentes es urgente, puede pasar justo después de la Etapa 1; nada más depende de ella.
 
@@ -68,7 +70,7 @@ Una etapa está terminada cuando todos los criterios de aceptación de sus specs
 ## Antes de empezar
 - Responder la pregunta transversal sobre número de clientes y usuarios (afecta los planes de Vercel y Resend).
 - Crear la cuenta de Resend con el correo del destinatario (antes de la Etapa 3).
-- Conseguir los diseños de fondo y la fuente (antes de la Etapa 2) y una muestra del Excel real (antes de la Etapa 5).
+- Conseguir la fuente que usan en Canva (antes de `07-greeting-images`) y una muestra del Excel real (antes de la Etapa 5). El formato de los fondos ya está definido: Canva, 1700 × 1100 píxeles.
 
 ## Post-MVP
 - Envío directo al cliente (correo y WhatsApp).

@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.6)
+# InnovaBirthday: UI/UX (v0.7)
 
 > Traducción de `ui-ux.md` v0.6. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.8. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+Deriva de [product-spec.md](product-spec.md) v0.9. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.7:** §3 agrega la subida de archivos y las miniaturas: el formulario de plantillas revisa el fondo en el navegador (tipo y tamaño) antes de enviarlo, y el servidor lo revisa otra vez, incluidas las dimensiones; cada listado muestra una miniatura pequeña del archivo; un diálogo pide confirmación antes de que una plantilla nueva o reactivada reemplace a la activa ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)); el patrón de borrado también cuenta las plantillas ([spec 06](../../specs/es/06-templates.md)).
 
 **Cambios v0.6:** §3 el patrón «Eliminar / desactivar» agrega el borrado físico ([spec 05](../../specs/es/05-physical-deletion.md)): Eliminar va al final del menú de la fila, después de un separador; el diálogo nombra el elemento, avisa que no se puede deshacer y sugiere Desactivar en una fila activa; una empresa con clientes muestra cuántos se eliminarán y exige escribir su nombre exacto.
 
@@ -45,9 +47,11 @@ Inicio después del login (`/`): **Cumpleaños** cuando exista la Etapa 3; antes
 ## 3. Patrones comunes
 | Patrón | Regla |
 |---|---|
-| Listas | Tabla con buscador y filtros arriba: búsqueda por nombre en `?q=`; filtro de estado Activas / Inactivas / Todas en `?status=`, por defecto Activas; paginación en el servidor de 25 filas con Anterior / Siguiente y "Página N de M" (`?page=`); en el teléfono, una tarjeta apilada por fila en lugar de tabla; acciones de la fila en un menú al final; todos los listados usan los mismos controles compartidos (búsqueda, filtro, paginación); un listado puede agregar sus propios filtros (por ejemplo mes de nacimiento y empresas en clientes) en la misma URL |
+| Listas | Tabla con buscador y filtros arriba: búsqueda por nombre en `?q=`; filtro de estado Activas / Inactivas / Todas en `?status=`, por defecto Activas; paginación en el servidor de 25 filas con Anterior / Siguiente y "Página N de M" (`?page=`); en el teléfono, una tarjeta apilada por fila en lugar de tabla; acciones de la fila en un menú al final; una lista con imágenes muestra primero una miniatura pequeña; todos los listados usan los mismos controles compartidos (búsqueda, filtro, paginación); un listado puede agregar sus propios filtros (por ejemplo mes de nacimiento y empresas en clientes) en la misma URL |
 | Formularios | Una columna; campos obligatorios marcados; validación con Zod en el servidor, mostrada junto a cada campo; botones Guardar / Cancelar abajo; un campo opcional de texto se guarda vacío como nada (`null`), nunca como cadena vacía |
-| Eliminar / desactivar | Desactivar pide un diálogo de confirmación que nombra el elemento; se bloquea con una explicación cuando aplica [BR-12](business-rules.md#br-12-desactivación-de-empresas). Reactivar no pide confirmación. **Eliminar** (permanente) va al final del menú de la fila, después de un separador, con estilo destructivo. Su diálogo nombra el elemento y dice que no se puede deshacer; en una fila activa sugiere Desactivar. Una empresa con clientes muestra cuántos se eliminarán y exige escribir su nombre exacto |
+| Subida de archivos | Las reglas (formato, tamaño, dimensiones) se escriben debajo del campo. El navegador revisa tipo y tamaño antes de enviar; el servidor repite las revisiones y además lee las dimensiones. Tras un error se conservan los valores escritos y el archivo elegido. En un formulario de edición se muestra el archivo actual, y uno nuevo es opcional |
+| Reemplazo | Cuando una plantilla nueva o reactivada desactivaría la activa de la misma empresa y audiencia, un diálogo nombra esa plantilla y pide confirmar. Cancelar deja el formulario como está ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)) |
+| Eliminar / desactivar | Desactivar pide un diálogo de confirmación que nombra el elemento; se bloquea con una explicación cuando aplica [BR-12](business-rules.md#br-12-desactivación-de-empresas). Reactivar no pide confirmación. **Eliminar** (permanente) va al final del menú de la fila, después de un separador, con estilo destructivo. Su diálogo nombra el elemento y dice que no se puede deshacer; en una fila activa sugiere Desactivar. Una empresa con clientes o plantillas muestra cuántos de cada uno se eliminarán y exige escribir su nombre exacto |
 | Respuesta | Toast para éxito; mensaje en línea para errores que el usuario puede corregir |
 | Estado vacío | Texto corto más la acción principal (ej. "No hay clientes. Agregar cliente") |
 | Cargando | Skeletons en listas; botón deshabilitado con indicador al enviar |

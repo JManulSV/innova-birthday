@@ -263,22 +263,28 @@ export async function setInternalCompanyActive(
 }
 
 /**
- * Permanently deletes an internal company and all of its clients, in one
- * transaction, through the `delete_internal_company` function (SPEC 05).
+ * Permanently deletes an internal company with its clients and templates, in
+ * one transaction, through the `delete_internal_company` function (SPEC 05, SPEC 06).
  *
  * @param id - UUID of the company (validate it before calling).
- * @returns The number of clients deleted, or `null` when no company has that id.
+ * @returns The clients deleted and the background paths of the templates
+ *   deleted (the caller removes those files), or `null` when no company has that id.
  * @throws The Supabase error when the call fails.
  * @see BR-13
  */
 export async function removeInternalCompany(
   id: string,
-): Promise<number | null> {
+): Promise<{ deletedClients: number; backgroundPaths: string[] } | null> {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("delete_internal_company", {
     p_id: id,
   });
   if (error) throw error;
 
-  return data;
+  const row = data[0];
+  if (!row) return null;
+  return {
+    deletedClients: row.deleted_clients,
+    backgroundPaths: row.background_paths,
+  };
 }

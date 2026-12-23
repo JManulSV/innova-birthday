@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: {
     agentUpgrade: false,
+    // A background is up to 4 MB; the default Server Action limit is 1 MB.
+    // The form adds a little on top, so the whole request gets 4.2 MB (SPEC 06).
+    serverActions: {
+      bodySizeLimit: "4.2mb",
+    },
   },
   turbopack: {
     rules: {

@@ -1,8 +1,10 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.10)
+# InnovaBirthday: Roadmap (v0.11)
 
-Derived from [product-spec.md](product-spec.md) v0.8. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+Derived from [product-spec.md](product-spec.md) v0.9. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.11:** Stage 2 is split into `06-templates` and `07-greeting-images`, and the planned specs after it move up by one number (`08-manual-send` to `12-import`). Spec `06-templates` is `Approved` and being implemented: steps 1 to 9 are done on its branch and await review. Spec `04-clients` is marked `Implemented`, as its acceptance criteria were checked.
 
 **Changes v0.10:** spec `05-physical-deletion` is `Implemented`: its acceptance criteria were checked, with the CI run pending a pull request.
 
@@ -40,12 +42,12 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | Order | Stage | Product status | Planned spec(s) | Spec status | Blocked by |
 |---|---|---|---|---|---|
 | 1 | 0. Foundation and access | Defined | [`01-base-and-auth`](../specs/01-base-and-auth.md) | `Implemented` | — |
-| 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`: `Implemented`; `03`: `Implemented`; `04`: `Approved`, being implemented; `05`: `Implemented` | Stage 0 |
-| 3 | 2. Templates and images | To be detailed | `06-templates-and-images` | Not started | Stage 2 open questions (designs, font) |
-| 4 | 3. Manual sending | Partially defined | `07-manual-send` | Not started | Resend account; resend policy |
-| 5 | 4. Summaries, history, settings | Partially defined | `08-summaries-history-settings` | Not started | Email format |
-| 6 | 6. Daily greeting and holidays | Partially defined | `09-holidays`, `10-daily-greeting` | Not started | Recovery policy |
-| 7 | 5. Spreadsheet import | To be detailed | `11-import` | Not started | Real Excel file |
+| 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Stage 0 |
+| 3 | 2. Templates and images | Partially defined | `06-templates`, `07-greeting-images` | `06`: `Approved`, being implemented; `07`: Not started | Font used in Canva (for `07`) |
+| 4 | 3. Manual sending | Partially defined | `08-manual-send` | Not started | Resend account; resend policy |
+| 5 | 4. Summaries, history, settings | Partially defined | `09-summaries-history-settings` | Not started | Email format |
+| 6 | 6. Daily greeting and holidays | Partially defined | `10-holidays`, `11-daily-greeting` | Not started | Recovery policy |
+| 7 | 5. Spreadsheet import | To be detailed | `12-import` | Not started | Real Excel file |
 
 **Order note:** import goes last because it needs the real Excel file. If loading the existing clients is urgent, it can move right after Stage 1; nothing else depends on it.
 
@@ -66,7 +68,7 @@ A stage is done when every acceptance criterion of its specs has been checked in
 ## Before starting
 - Answer the cross-cutting question on number of clients and users (affects Vercel and Resend plans).
 - Create the Resend account with the recipient's email (before Stage 3).
-- Get the background designs and font (before Stage 2) and a sample of the real Excel file (before Stage 5).
+- Get the font used in Canva (before `07-greeting-images`) and a sample of the real Excel file (before Stage 5). The background format is settled: Canva, 1700 × 1100 pixels.
 
 ## Post-MVP
 - Direct sending to the client (email and WhatsApp).

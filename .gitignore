@@ -43,3 +43,6 @@ next-env.d.ts
 
 # Browser automation snapshots and logs (local only)
 .playwright-mcp/
+
+# Template images
+/templates

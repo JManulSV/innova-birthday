@@ -1,8 +1,10 @@
 **English** · [Español](es/product-spec.md)
 
-# InnovaBirthday: Product spec (v0.8)
+# InnovaBirthday: Product spec (v0.9)
 
 > Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.9:** Stage 2 is partly decided: backgrounds are 1700 × 1100 pixels from Canva, the greeting shows the full name and the birthday day and month, and each company has one active template per audience ([spec 06](../specs/06-templates.md), [BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)). The background question leaves §7; the font stays open for spec 07. Deleting a company also deletes its templates ([BR-13](business-rules.md#br-13-soft-delete)). The [roadmap](roadmap.md) splits Stage 2 into `06-templates` and `07-greeting-images` and renumbers the planned specs after them, one number higher.
 
 **Changes v0.8:** Stage 1 adds physical deletion next to deactivation ([spec 05](../specs/05-physical-deletion.md)). Deactivation stays the default; a company with active clients still cannot be deactivated until they are reassigned; a company can be deleted with its clients after a confirmation ([BR-12](business-rules.md#br-12-company-deactivation), [BR-13](business-rules.md#br-13-soft-delete)). The [roadmap](roadmap.md) adds spec `05-physical-deletion` and renumbers the planned specs after it, one number higher.
 
@@ -47,9 +49,11 @@ CRUD for internal companies, client companies and clients.
 - Deactivation is the default (soft delete); a company with active clients cannot be deactivated until they are reassigned ([BR-12](business-rules.md#br-12-company-deactivation)). Physical deletion is also available: deleting a company deletes its clients too, after a confirmation that shows how many ([BR-13](business-rules.md#br-13-soft-delete)).
 - Email and date validation.
 
-### Stage 2: Templates and greeting images (To be detailed)
+### Stage 2: Templates and greeting images (Partially defined)
 Templates per internal company with audience Female / Male / Universal (e.g. Internal company A: Female and Male; Internal company B: Universal). Image generated with the client's name over the selected template. Selection rule: [BR-06](business-rules.md#br-06-template-selection).
-*To detail:* background designs and size, fonts, how the text is configured, long names, preview.
+Decided in [spec 06](../specs/06-templates.md): backgrounds are designed in Canva at 1700 × 1100 pixels, exported without the client's name or the date, and uploaded as PNG or JPG files of 4 MB at most. Each internal company has at most one active template per audience ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)). The greeting shows the client's full name and birthday (day and month, no year).
+
+*Still to detail (spec 07):* the font (a Google Fonts typeface similar to the one used in Canva, whose sample looks like Montserrat), how the text is placed, long names and the preview.
 
 ### Stage 3: Manual sending (Partially defined)
 "Cumpleaños" screen (Today / Week / Month) with an image preview and a send button. The email goes to the recipient with the image attached; the send is logged and the user is warned if that birthday was already sent. Email: [emails.md](emails.md#e1-manual-greeting).
@@ -97,7 +101,7 @@ Direct sending to the client (email and WhatsApp), custom email domain, one emai
 - Excel columns and image details are defined in their stages.
 
 ## 7. Open questions (by stage)
-- **Stage 2:** Are background designs ready (without the name), and at what size? Which font is used today in Canva?
+- **Stage 2 (spec 07):** Which font is used today in Canva? Spec 07 proposes a Google Fonts typeface similar to it.
 - **Stage 3:** Does a manual send always go to the forwarding recipient, or sometimes directly to the client? (the recipient is assumed)
 - **Stage 3:** Can a birthday be resent manually after it was sent (manual or daily)? This decides whether the no-double-send index also covers `manual` sends ([database.md](database.md#idempotency)).
 - **Stage 5:** Which columns does the Excel file have today?

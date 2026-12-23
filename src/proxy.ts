@@ -3,6 +3,7 @@
  * Refreshes the Supabase session and redirects:
  * - requests without a session to `/login`;
  * - requests for `/login` with a session to `/`.
+ * Background images are the exception: their route answers 401 itself (SPEC 06).
  * Authorization is checked again in pages and actions (`requireUser()`).
  */
 import { NextResponse, type NextRequest } from "next/server";
@@ -10,6 +11,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/db/supabase-middleware";
 
 const LOGIN_PATH = "/login";
+
+/** Background images: their route checks the session and answers 401 itself. */
+const BACKGROUNDS_PREFIX = "/templates/backgrounds/";
 
 /**
  * Runs before every matched request.
@@ -19,7 +23,10 @@ const LOGIN_PATH = "/login";
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { response, user } = await updateSession(request);
-  const isLoginPage = request.nextUrl.pathname === LOGIN_PATH;
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith(BACKGROUNDS_PREFIX)) return response;
+
+  const isLoginPage = pathname === LOGIN_PATH;
 
   if (!user && !isLoginPage)
     return redirectWithCookies(request, response, LOGIN_PATH);
