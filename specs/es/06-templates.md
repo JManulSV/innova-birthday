@@ -4,7 +4,7 @@
 
 > Traducción de `specs/06-templates.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Aprobada
+> **Status:** Implmementada
 > **Depende de:** SPEC 02, SPEC 05
 > **Fecha:** 2026-12-22
 > **Objetivo:** Permitir a los usuarios con sesión administrar las plantillas de felicitación de cada empresa interna (subir un fondo, editar, desactivar, reactivar y eliminar), con máximo una plantilla activa por empresa y audiencia.
@@ -291,35 +291,35 @@ src/
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan en local, y el workflow de CI pasa en el pull request.
 - [ ] `npm run db:reset` aplica ambas migraciones sin errores.
-- [ ] Solo con la anon key, no se puede leer ni escribir `templates`, no se puede leer ni escribir el bucket, y no se pueden ejecutar `create_template`, `activate_template` ni `delete_internal_company`.
-- [ ] La base de datos rechaza una segunda plantilla activa para la misma empresa interna y audiencia, y acepta cualquier cantidad de inactivas.
-- [ ] El menú lateral (escritorio y móvil) tiene un enlace "Plantillas" que abre `/templates`.
-- [ ] La lista muestra por defecto solo las plantillas activas, ordenadas por nombre, con miniatura, nombre, empresa interna, audiencia y estado.
-- [ ] `q`, `status`, `internalCompany`, `audience` y `page` están en la URL, y cada uno se conserva al cambiar los demás, excepto `page`, que vuelve a 1.
-- [ ] Crear una plantilla con un PNG o JPG válido muestra "Plantilla guardada." y la plantilla aparece activa en la lista con su miniatura.
-- [ ] Una imagen de 1080×1350 se rechaza con "El fondo debe medir 1700 × 1100 píxeles; esta imagen mide 1080 × 1350."
-- [ ] Un archivo de texto renombrado a `.png` se rechaza con "El fondo debe ser una imagen PNG o JPG.", y un archivo de más de 4 MB con "El fondo no puede pesar más de 4 MB."
+- [x] Solo con la anon key, no se puede leer ni escribir `templates`, no se puede leer ni escribir el bucket, y no se pueden ejecutar `create_template`, `activate_template` ni `delete_internal_company`.
+- [x] La base de datos rechaza una segunda plantilla activa para la misma empresa interna y audiencia, y acepta cualquier cantidad de inactivas.
+- [x] El menú lateral (escritorio y móvil) tiene un enlace "Plantillas" que abre `/templates`.
+- [x] La lista muestra por defecto solo las plantillas activas, ordenadas por nombre, con miniatura, nombre, empresa interna, audiencia y estado.
+- [x] `q`, `status`, `internalCompany`, `audience` y `page` están en la URL, y cada uno se conserva al cambiar los demás, excepto `page`, que vuelve a 1.
+- [x] Crear una plantilla con un PNG o JPG válido muestra "Plantilla guardada." y la plantilla aparece activa en la lista con su miniatura.
+- [x] Una imagen de 1080×1350 se rechaza con "El fondo debe medir 1700 × 1100 píxeles; esta imagen mide 1080 × 1350."
+- [x] Un archivo de texto renombrado a `.png` se rechaza con "El fondo debe ser una imagen PNG o JPG.", y un archivo de más de 4 MB con "El fondo no puede pesar más de 4 MB."
 - [ ] Un fondo válido de 3.9 MB o más se acepta, en local y en la vista previa de Vercel.
-- [ ] Tras un error de validación se conservan los valores escritos y el archivo elegido.
-- [ ] El selector de empresa muestra solo empresas internas activas; un envío falsificado con una inactiva muestra "Elige una empresa interna activa." y no guarda nada.
-- [ ] Crear una plantilla cuando ya hay una activa para esa empresa y audiencia abre el diálogo de reemplazo con su nombre. "Cancelar" no guarda nada y conserva el formulario; "Reemplazar" deja activa la nueva e inactiva la otra.
-- [ ] Si la plantilla activa cambió mientras el diálogo estaba abierto, confirmar no la reemplaza: el diálogo muestra el nuevo nombre.
-- [ ] Editar cambia el nombre sin subir un archivo. La empresa y la audiencia no se pueden editar, y un envío falsificado no las cambia.
-- [ ] Cambiar el fondo muestra la imagen nueva en la lista y quita el objeto anterior del bucket.
-- [ ] `/templates/<uuid-desconocido>/edit` y `/templates/abc/edit` muestran la página de no encontrado.
-- [ ] "Desactivar" pide confirmación y muestra "Plantilla desactivada."
-- [ ] "Reactivar" sin otra plantilla activa para esa empresa y audiencia muestra "Plantilla reactivada." sin diálogo; si hay una, abre el diálogo de reemplazo.
-- [ ] Reactivar una plantilla cuya empresa interna está inactiva se rechaza con el mensaje de Texto de la interfaz.
-- [ ] "Eliminar" quita la fila y su objeto del bucket y muestra "Plantilla eliminada."; en una plantilla activa el diálogo sugiere Desactivar.
-- [ ] Eliminar una empresa interna con plantillas y sin clientes muestra el número de plantillas y exige el nombre exacto.
-- [ ] Eliminar una empresa interna con clientes y plantillas muestra ambos números, elimina todo junto con los objetos de los fondos, y el aviso muestra ambos números.
-- [ ] Eliminar una empresa interna sin clientes ni plantillas sigue usando el diálogo sencillo, y eliminar una empresa cliente se comporta como en la spec 05.
-- [ ] `GET /templates/backgrounds/<path>` devuelve 401 sin sesión, 404 con una ruta desconocida o inválida, y en otro caso la imagen con un encabezado de caché privado e inmutable.
-- [ ] En una pantalla del ancho de un teléfono la lista muestra tarjetas apiladas y el formulario no tiene desplazamiento horizontal.
-- [ ] Toda Server Action nueva comprueba la sesión y valida su entrada en el servidor.
-- [ ] `npm test` cubre `readImageInfo`, `checkBackground`, `audienceLabel`, `parseAudience`, el esquema de plantilla y las tres funciones modificadas de `company-deletion.ts`.
-- [ ] Todo módulo y símbolo exportado que se crea o cambia tiene su comentario TSDoc (excepto `src/components/ui/` y `database.types.ts`).
-- [ ] Los documentos del paso 9 y sus copias en `docs/es/` están actualizados.
+- [x] Tras un error de validación se conservan los valores escritos y el archivo elegido.
+- [x] El selector de empresa muestra solo empresas internas activas; un envío falsificado con una inactiva muestra "Elige una empresa interna activa." y no guarda nada.
+- [x] Crear una plantilla cuando ya hay una activa para esa empresa y audiencia abre el diálogo de reemplazo con su nombre. "Cancelar" no guarda nada y conserva el formulario; "Reemplazar" deja activa la nueva e inactiva la otra.
+- [x] Si la plantilla activa cambió mientras el diálogo estaba abierto, confirmar no la reemplaza: el diálogo muestra el nuevo nombre.
+- [x] Editar cambia el nombre sin subir un archivo. La empresa y la audiencia no se pueden editar, y un envío falsificado no las cambia.
+- [x] Cambiar el fondo muestra la imagen nueva en la lista y quita el objeto anterior del bucket.
+- [x] `/templates/<uuid-desconocido>/edit` y `/templates/abc/edit` muestran la página de no encontrado.
+- [x] "Desactivar" pide confirmación y muestra "Plantilla desactivada."
+- [x] "Reactivar" sin otra plantilla activa para esa empresa y audiencia muestra "Plantilla reactivada." sin diálogo; si hay una, abre el diálogo de reemplazo.
+- [x] Reactivar una plantilla cuya empresa interna está inactiva se rechaza con el mensaje de Texto de la interfaz.
+- [x] "Eliminar" quita la fila y su objeto del bucket y muestra "Plantilla eliminada."; en una plantilla activa el diálogo sugiere Desactivar.
+- [x] Eliminar una empresa interna con plantillas y sin clientes muestra el número de plantillas y exige el nombre exacto.
+- [x] Eliminar una empresa interna con clientes y plantillas muestra ambos números, elimina todo junto con los objetos de los fondos, y el aviso muestra ambos números.
+- [x] Eliminar una empresa interna sin clientes ni plantillas sigue usando el diálogo sencillo, y eliminar una empresa cliente se comporta como en la spec 05.
+- [x] `GET /templates/backgrounds/<path>` devuelve 401 sin sesión, 404 con una ruta desconocida o inválida, y en otro caso la imagen con un encabezado de caché privado e inmutable.
+- [x] En una pantalla del ancho de un teléfono la lista muestra tarjetas apiladas y el formulario no tiene desplazamiento horizontal.
+- [x] Toda Server Action nueva comprueba la sesión y valida su entrada en el servidor.
+- [x] `npm test` cubre `readImageInfo`, `checkBackground`, `audienceLabel`, `parseAudience`, el esquema de plantilla y las tres funciones modificadas de `company-deletion.ts`.
+- [x] Todo módulo y símbolo exportado que se crea o cambia tiene su comentario TSDoc (excepto `src/components/ui/` y `database.types.ts`).
+- [x] Los documentos del paso 9 y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 

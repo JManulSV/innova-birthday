@@ -1,6 +1,6 @@
 # SPEC 06 — Greeting templates
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 02, SPEC 05
 > **Date:** 2026-12-22
 > **Objective:** Let signed-in users manage the greeting templates of each internal company (upload a background, edit, deactivate, reactivate and delete), with at most one active template per company and audience.
@@ -287,35 +287,35 @@ src/
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
 - [ ] `npm run db:reset` applies both migrations with no errors.
-- [ ] With only the anon key, `templates` cannot be read or written, the bucket cannot be read or written, and `create_template`, `activate_template` and `delete_internal_company` cannot be executed.
-- [ ] The database rejects a second active template for the same internal company and audience, and accepts any number of inactive ones.
-- [ ] The side menu (desktop and mobile) has a "Plantillas" link that opens `/templates`.
-- [ ] The list shows only active templates by default, sorted by name, with the thumbnail, name, internal company, audience and status.
-- [ ] `q`, `status`, `internalCompany`, `audience` and `page` are in the URL, and each one survives changing the others, except `page`, which goes back to 1.
-- [ ] Creating a template with a valid PNG or JPG shows "Plantilla guardada." and the template appears active in the list with its thumbnail.
-- [ ] A 1080×1350 image is refused with "El fondo debe medir 1700 × 1100 píxeles; esta imagen mide 1080 × 1350."
-- [ ] A text file renamed to `.png` is refused with "El fondo debe ser una imagen PNG o JPG.", and a file over 4 MB with "El fondo no puede pesar más de 4 MB."
+- [x] With only the anon key, `templates` cannot be read or written, the bucket cannot be read or written, and `create_template`, `activate_template` and `delete_internal_company` cannot be executed.
+- [x] The database rejects a second active template for the same internal company and audience, and accepts any number of inactive ones.
+- [x] The side menu (desktop and mobile) has a "Plantillas" link that opens `/templates`.
+- [x] The list shows only active templates by default, sorted by name, with the thumbnail, name, internal company, audience and status.
+- [x] `q`, `status`, `internalCompany`, `audience` and `page` are in the URL, and each one survives changing the others, except `page`, which goes back to 1.
+- [x] Creating a template with a valid PNG or JPG shows "Plantilla guardada." and the template appears active in the list with its thumbnail.
+- [x] A 1080×1350 image is refused with "El fondo debe medir 1700 × 1100 píxeles; esta imagen mide 1080 × 1350."
+- [x] A text file renamed to `.png` is refused with "El fondo debe ser una imagen PNG o JPG.", and a file over 4 MB with "El fondo no puede pesar más de 4 MB."
 - [ ] A valid background of 3.9 MB or more is accepted, locally and in the Vercel preview.
-- [ ] After a validation error, the typed values and the chosen file are kept.
-- [ ] The company selector lists only active internal companies; a forged post with an inactive one shows "Elige una empresa interna activa." and saves nothing.
-- [ ] Creating a template when one is active for that company and audience opens the replace dialog with its name. "Cancelar" saves nothing and keeps the form; "Reemplazar" leaves the new one active and the other inactive.
-- [ ] If the active template changed while the dialog was open, confirming does not replace it: the dialog shows the new name.
-- [ ] Editing changes the name without uploading a file. The company and the audience are not editable, and a forged post does not change them.
-- [ ] Changing the background shows the new image in the list and removes the old object from the bucket.
-- [ ] `/templates/<unknown-uuid>/edit` and `/templates/abc/edit` show the not-found page.
-- [ ] "Desactivar" asks for confirmation and shows "Plantilla desactivada."
-- [ ] "Reactivar" with no active template for that company and audience shows "Plantilla reactivada." with no dialog; with one, it opens the replace dialog.
-- [ ] Reactivating a template whose internal company is inactive is refused with the message in Interface text.
-- [ ] "Eliminar" removes the row and its object from the bucket and shows "Plantilla eliminada."; on an active template the dialog suggests Desactivar.
-- [ ] Deleting an internal company with templates and no clients shows the number of templates and requires the exact name.
-- [ ] Deleting an internal company with clients and templates shows both numbers, removes all of them and the background objects, and the toast shows both numbers.
-- [ ] Deleting an internal company with no clients or templates still uses the simple dialog, and deleting a client company behaves as in spec 05.
-- [ ] `GET /templates/backgrounds/<path>` returns 401 without a session, 404 for an unknown or invalid path, and the image with a private, immutable cache header otherwise.
-- [ ] On a phone-width screen the list shows stacked cards and the form has no horizontal scroll.
-- [ ] Every new Server Action checks the session and validates its input on the server.
-- [ ] `npm test` covers `readImageInfo`, `checkBackground`, `audienceLabel`, `parseAudience`, the template schema and the three changed functions in `company-deletion.ts`.
-- [ ] Every created or changed module and exported symbol has its TSDoc comment (vendored `src/components/ui/` and `database.types.ts` excluded).
-- [ ] The documents in step 9 and their `docs/es/` copies are updated.
+- [x] After a validation error, the typed values and the chosen file are kept.
+- [x] The company selector lists only active internal companies; a forged post with an inactive one shows "Elige una empresa interna activa." and saves nothing.
+- [x] Creating a template when one is active for that company and audience opens the replace dialog with its name. "Cancelar" saves nothing and keeps the form; "Reemplazar" leaves the new one active and the other inactive.
+- [x] If the active template changed while the dialog was open, confirming does not replace it: the dialog shows the new name.
+- [x] Editing changes the name without uploading a file. The company and the audience are not editable, and a forged post does not change them.
+- [x] Changing the background shows the new image in the list and removes the old object from the bucket.
+- [x] `/templates/<unknown-uuid>/edit` and `/templates/abc/edit` show the not-found page.
+- [x] "Desactivar" asks for confirmation and shows "Plantilla desactivada."
+- [x] "Reactivar" with no active template for that company and audience shows "Plantilla reactivada." with no dialog; with one, it opens the replace dialog.
+- [x] Reactivating a template whose internal company is inactive is refused with the message in Interface text.
+- [x] "Eliminar" removes the row and its object from the bucket and shows "Plantilla eliminada."; on an active template the dialog suggests Desactivar.
+- [x] Deleting an internal company with templates and no clients shows the number of templates and requires the exact name.
+- [x] Deleting an internal company with clients and templates shows both numbers, removes all of them and the background objects, and the toast shows both numbers.
+- [x] Deleting an internal company with no clients or templates still uses the simple dialog, and deleting a client company behaves as in spec 05.
+- [x] `GET /templates/backgrounds/<path>` returns 401 without a session, 404 for an unknown or invalid path, and the image with a private, immutable cache header otherwise.
+- [x] On a phone-width screen the list shows stacked cards and the form has no horizontal scroll.
+- [x] Every new Server Action checks the session and validates its input on the server.
+- [x] `npm test` covers `readImageInfo`, `checkBackground`, `audienceLabel`, `parseAudience`, the template schema and the three changed functions in `company-deletion.ts`.
+- [x] Every created or changed module and exported symbol has its TSDoc comment (vendored `src/components/ui/` and `database.types.ts` excluded).
+- [x] The documents in step 9 and their `docs/es/` copies are updated.
 
 ## Decisions
 
