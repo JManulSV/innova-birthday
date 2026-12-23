@@ -12,6 +12,11 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: parseDevOrigins(env.DEV_ORIGIN),
   // Stop `next dev` / `next build` from writing AGENTS.md into the repo.
   agentRules: false,
+  // The font files read by src/lib/images/fonts.ts must reach the server
+  // functions on Vercel (SPEC 07), or the greeting images cannot be drawn.
+  outputFileTracingIncludes: {
+    "/**": ["./src/lib/images/fonts/**/*"],
+  },
   experimental: {
     agentUpgrade: false,
     // A background is up to 4 MB; the default Server Action limit is 1 MB.

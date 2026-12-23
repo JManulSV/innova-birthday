@@ -155,7 +155,7 @@ measureText(font: FontId, text: string, size: number): Promise<number>
 hasEveryCharacter(font: FontId, text: string): Promise<boolean>
 
 // greeting-image.tsx
-type GreetingData = { fullName: string; birthDate: string };
+type GreetingData = { fullName: string; birthDate: string; year: number };   // year: el año de la felicitación (ver "Texto del cumpleaños")
 layoutGreeting(config: TemplateConfig, data: GreetingData):
   Promise<{ ok: true; layout: GreetingLayout } | { ok: false; error: GreetingError }>
 renderGreeting(background: Uint8Array, layout: GreetingLayout): Promise<Buffer>   // JPG
