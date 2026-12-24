@@ -15,7 +15,7 @@ export const MIN_SIZE_RATIO = 0.6;
 export const FIT_MARGIN = 0.97;
 
 /** Spanish month names, from January (index 0). */
-const MONTHS = [
+export const MONTHS = [
   "enero",
   "febrero",
   "marzo",

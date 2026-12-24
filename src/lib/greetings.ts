@@ -17,7 +17,6 @@ import {
 } from "@/lib/db/template-backgrounds";
 import { listActiveTemplates } from "@/lib/db/templates";
 import type { GreetingError } from "@/lib/domain/greeting-error";
-import { greetingYear } from "@/lib/domain/mexico-date";
 import { parseTemplateConfig } from "@/lib/domain/template-config";
 import { selectTemplate } from "@/lib/domain/template-selection";
 import {
@@ -39,6 +38,7 @@ export type PreparedGreeting =
  * Chooses the template of a client and fits their texts, without drawing the image.
  *
  * @param client - The client, with the columns of `getClient`.
+ * @param year - The year of the birthday printed in the greeting.
  * @returns The template and the fitted layout, or the error and, when a
  *   template was chosen, its id (to link to its Textos page). `background-missing`
  *   when the background file of the template is gone.
@@ -47,6 +47,7 @@ export type PreparedGreeting =
  */
 export async function prepareGreeting(
   client: ClientRow,
+  year: number,
 ): Promise<PreparedGreeting> {
   if (!client.active) return { ok: false, error: "client-inactive" };
 
@@ -60,7 +61,7 @@ export async function prepareGreeting(
   const layout = await layoutGreeting(config, {
     fullName: client.full_name,
     birthDate: client.birth_date,
-    year: greetingYear(),
+    year,
   });
   if (!layout.ok) {
     return { ok: false, error: layout.error, templateId: template.id };
@@ -85,14 +86,16 @@ export async function prepareGreeting(
  * Makes the final greeting image of a client.
  *
  * @param client - The client, with the columns of `getClient`.
+ * @param year - The year of the birthday printed in the greeting.
  * @returns The JPG bytes, or the error to show.
  * @throws The Storage or Supabase error when a query fails for another reason.
  * @see SPEC 07, "Greeting of a client"
  */
 export async function generateGreeting(
   client: ClientRow,
+  year: number,
 ): Promise<{ ok: true; image: Buffer } | { ok: false; error: GreetingError }> {
-  const prepared = await prepareGreeting(client);
+  const prepared = await prepareGreeting(client, year);
   if (!prepared.ok) return { ok: false, error: prepared.error };
 
   const background = await downloadBackground(prepared.template.backgroundPath);

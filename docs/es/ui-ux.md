@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.8)
+# InnovaBirthday: UI/UX (v0.9)
 
-> Traducción de `ui-ux.md` v0.8. Si difieren, manda la versión en inglés.
+> Traducción de `ui-ux.md` v0.9. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.10. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+Deriva de [product-spec.md](product-spec.md) v0.11. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.9:** la [spec 08](../../specs/es/08-birthdays-screen.md) hace de Cumpleaños la página de inicio (§2), con las vistas Día, Semana y Mes. §3 agrega las listas por periodo: sin paginación, navegación por periodo que conserva el filtro de empresa, y un enlace directo cuando una fila tiene una sola acción.
 
 **Cambios v0.8:** §3 agrega la vista previa en vivo: un formulario que cambia una imagen la muestra junto a los campos, hecha por el mismo código que la imagen real ([spec 07](../../specs/es/07-greeting-images.md)).
 
@@ -34,7 +36,7 @@ Menú lateral después del login; en móvil se vuelve una barra superior plegabl
 | Menú | Pantalla | Etapa |
 |---|---|---|
 | — | Iniciar sesión (`/login`) | 0 |
-| Cumpleaños | Hoy / Semana / Mes, vista previa y envío | 3 |
+| Cumpleaños | Día / Semana / Mes: los cumpleaños de cada periodo, con enlace a la felicitación ([spec 08](../../specs/es/08-birthdays-screen.md)); envío en la spec 09 | 3 |
 | Clientes | Lista, alta y edición de clientes | 1 |
 | Empresas internas | Lista y formulario de empresas internas | 1 |
 | Empresas cliente | Lista y formulario de empresas cliente | 1 |
@@ -44,12 +46,13 @@ Menú lateral después del login; en móvil se vuelve una barra superior plegabl
 | Importar | Importación de hoja de cálculo | 5 |
 | Ajustes | Correo destinatario | 4 |
 
-Inicio después del login (`/`): **Cumpleaños** cuando exista la Etapa 3; antes, Clientes. Hasta que la Etapa 1 agregue su primera sección, `/` es una página provisional ("Bienvenido a InnovaBirthday. Las secciones aparecerán aquí conforme se construyan.").
+Inicio después del login (`/`) redirige a **Cumpleaños** (`/birthdays`), primer enlace del menú ([spec 08](../../specs/es/08-birthdays-screen.md)). Por defecto se abre la semana actual.
 
 ## 3. Patrones comunes
 | Patrón | Regla |
 |---|---|
 | Listas | Tabla con buscador y filtros arriba: búsqueda por nombre en `?q=`; filtro de estado Activas / Inactivas / Todas en `?status=`, por defecto Activas; paginación en el servidor de 25 filas con Anterior / Siguiente y "Página N de M" (`?page=`); en el teléfono, una tarjeta apilada por fila en lugar de tabla; acciones de la fila en un menú al final; una lista con imágenes muestra primero una miniatura pequeña; todos los listados usan los mismos controles compartidos (búsqueda, filtro, paginación); un listado puede agregar sus propios filtros (por ejemplo mes de nacimiento y empresas en clientes) en la misma URL |
+| Listas por periodo (Cumpleaños) | Toda la lista del periodo en una sola página, sin paginación: un corte de página podría ocultar un cumpleaños. Las vistas Día / Semana / Mes y los enlaces Anterior / Hoy / Siguiente conservan el filtro de empresa. Si una fila tiene una sola acción, se muestra como enlace directo ("Ver felicitación"), no en un menú |
 | Formularios | Una columna; campos obligatorios marcados; validación con Zod en el servidor, mostrada junto a cada campo; botones Guardar / Cancelar abajo; un campo opcional de texto se guarda vacío como nada (`null`), nunca como cadena vacía |
 | Subida de archivos | Las reglas (formato, tamaño, dimensiones) se escriben debajo del campo. El navegador revisa tipo y tamaño antes de enviar; el servidor repite las revisiones y además lee las dimensiones. Tras un error se conservan los valores escritos y el archivo elegido. En un formulario de edición se muestra el archivo actual, y uno nuevo es opcional |
 | Reemplazo | Cuando una plantilla nueva o reactivada desactivaría la activa de la misma empresa y audiencia, un diálogo nombra esa plantilla y pide confirmar. Cancelar deja el formulario como está ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)) |

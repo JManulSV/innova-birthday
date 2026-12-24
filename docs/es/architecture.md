@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.11)
+# InnovaBirthday: Arquitectura (v0.12)
 
-> Traducción de `architecture.md` v0.11. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.12. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.10. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+Deriva de [product-spec.md](product-spec.md) v0.11. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.12:** la [spec 08](../../specs/es/08-birthdays-screen.md) agrega la pantalla Cumpleaños a §3 (su página, sus tres componentes, sus funciones de periodo y de cumpleaños, y sus dos consultas de datos). §7 dice que la Etapa 3 se divide: la spec 08 es la pantalla y la spec 09 el envío.
 
 **Cambios v0.11:** la [spec 07](../../specs/es/07-greeting-images.md) decide las imágenes: `next/og` dibuja los textos y `sharp` escribe el JPG final (§1, §2, §7). §3 agrega los archivos de la felicitación, la página Textos y la página de felicitación. §4 agrega la regla de que los nombres de los clientes nunca se envían a un servicio de fuentes.
 
@@ -57,6 +59,8 @@ src/
   app/                    rutas (App Router)
     (auth)/login/         página de login, formulario, acción signIn, esquema del login
     (app)/                layout protegido (menú lateral, cerrar sesión) y páginas
+                              page.tsx redirige a /birthdays (spec 08)
+    (app)/birthdays/          página Cumpleaños, estado de carga y _components/: period-nav, birthday-filter, birthday-list (spec 08)
     (app)/internal-companies/  listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 02)
     (app)/client-companies/    listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 03)
     (app)/clients/            listado, páginas de nueva y editar, Server Actions, esquema, formulario y menú de fila (spec 04)
@@ -73,7 +77,8 @@ src/
   lib/
     auth.ts               verificaciones de sesión getUser() / requireUser()
     action-result.ts      tipo ActionResult para las Server Actions
-    list-params.ts        parámetros de la URL del listado (?q, ?status, ?page) y cálculo de páginas, con pruebas (spec 02)
+    list-params.ts        parámetros de la URL del listado (?q, ?status, ?page), cálculo de páginas y parseCompanyParam, con pruebas (specs 02 y 08)
+    birthday-params.ts    parámetros de la URL de Cumpleaños y sus enlaces, con pruebas (spec 08)
     env.ts                variables de entorno validadas con Zod (único que lee process.env)
     utils.ts              helper cn() de nombres de clase para shadcn/ui
     db/
@@ -82,15 +87,16 @@ src/
                               (cliente con clave de servicio: llega con su primer uso, Etapa 3/4/6)
       internal-companies.ts  acceso a datos de empresas internas, solo servidor (spec 02)
       client-companies.ts    acceso a datos de empresas cliente, solo servidor (spec 03)
-      clients.ts             acceso a datos de clientes, solo servidor (spec 04)
-      templates.ts           acceso a datos de plantillas, solo servidor (spec 06)
+      clients.ts             acceso a datos de clientes, solo servidor (spec 04); listBirthdayClients (spec 08)
+      templates.ts           acceso a datos de plantillas, solo servidor (spec 06); listAllActiveTemplates (spec 08)
       template-backgrounds.ts  subida, descarga y borrado de archivos de fondo, solo servidor (spec 06)
       database.types.ts      generado por npm run db:types; no editar
-    greetings.ts          felicitación de un cliente: elección de plantilla, textos e imagen, solo servidor (spec 07)
+    greetings.ts          felicitación de un cliente: elección de plantilla, textos e imagen, solo servidor (spec 07); el año es un parámetro (spec 08)
     domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (spec 04: fechas de nacimiento, hora de México, mensaje de BR-12)
                           (fechas, días hábiles, cobertura, selección de plantilla)
                           (spec 06: revisión de archivos de fondo, etiquetas de audiencia)
                           (spec 07: ajustes de texto, texto de cumpleaños y regla de ajuste, petición de vista previa, borrador del formulario)
+                          (spec 08: periodos de cumpleaños, cumpleaños en un periodo, etiquetas; templateWarning en template-selection)
     email/                envoltorio de Resend y armado de correos (Etapa 3)
     images/               imágenes de felicitación (spec 07): fonts.ts (lee y mide las fuentes), greeting-image.tsx (diseño, textos con next/og, JPG con sharp), fonts/ (cuatro archivos .ttf y sus licencias)
 supabase/
@@ -136,7 +142,7 @@ Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede en
 
 ## 7. Decisiones preliminares por etapa (se confirman en cada spec)
 - **Etapa 2 (decidida en la spec 07):** `next/og` dibuja los textos sobre una imagen transparente de 1700 × 1100; `sharp` los pone sobre el fondo y escribe el JPG final (calidad 90, 4:4:4), así que los fondos CMYK pasan a colores normales. Las fuentes son cuatro archivos .ttf estáticos; `opentype.js` las mide, porque `next/og` no soporta fuentes variables. La felicitación se genera bajo demanda y nunca se guarda.
-- **Etapa 3:** envío con el SDK de Resend, imagen adjunta; el aviso de "ya enviado" consulta `email_log` por `(client_id, target_date)`.
+- **Etapa 3:** la spec 08 es la pantalla, sin correo. La spec 09 envía con el SDK de Resend, imagen adjunta; el aviso de "ya enviado" consulta `email_log` por `(client_id, target_date)`.
 - **Etapa 4:** correos de resumen como tabla HTML sencilla con enlace al sistema.
 - **Etapa 5:** mapeo de columnas, validación fila por fila con Zod, vista previa antes de confirmar.
 - **Etapa 6:** un correo por ejecución con todas las imágenes adjuntas; verificar el límite de tamaño total de adjuntos de Resend y decidir qué hacer un día con muchos cumpleaños. Pantalla de feriados con alta y baja, precargada con los feriados oficiales de México del año.

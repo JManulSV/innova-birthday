@@ -1,8 +1,12 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.13)
+# InnovaBirthday: Roadmap (v0.15)
 
-Derived from [product-spec.md](product-spec.md) v0.10. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+Derived from [product-spec.md](product-spec.md) v0.11. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.15:** `08-birthdays-screen` is `Implemented`. Its acceptance criteria are checked, except three that stay open: the CI on the pull request, the "Hoy" badge with the Mexico date when it differs from the server's, and the empty month message without a company filter (every month has active clients in the test data).
+
+**Changes v0.14:** Stage 3 is split into [`08-birthdays-screen`](../specs/08-birthdays-screen.md) (the screen, with no email) and `09-manual-send` (the sending). `08-birthdays-screen` is `Approved`: its steps are done on its branch and await review. The planned specs after it move up by one number: `10-summaries-history-settings`, `11-holidays`, `12-daily-greeting` and `13-import`. The Resend account and the resend policy block only `09-manual-send`.
 
 **Changes v0.13:** `07-greeting-images` is `Implemented`: its acceptance criteria are checked, except the CI on the pull request, `npm run db:reset`, the Vercel preview with the four fonts, the TSDoc check, the phone card badge and the font-service request check, which are still open.
 
@@ -48,10 +52,10 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | 1 | 0. Foundation and access | Defined | [`01-base-and-auth`](../specs/01-base-and-auth.md) | `Implemented` | — |
 | 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Stage 0 |
 | 3 | 2. Templates and images | Defined | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
-| 4 | 3. Manual sending | Partially defined | `08-manual-send` | Not started | Resend account; resend policy |
-| 5 | 4. Summaries, history, settings | Partially defined | `09-summaries-history-settings` | Not started | Email format |
-| 6 | 6. Daily greeting and holidays | Partially defined | `10-holidays`, `11-daily-greeting` | Not started | Recovery policy |
-| 7 | 5. Spreadsheet import | To be detailed | `12-import` | Not started | Real Excel file |
+| 4 | 3. Manual sending | Partially defined | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: Not started | Resend account and resend policy (`09` only) |
+| 5 | 4. Summaries, history, settings | Partially defined | `10-summaries-history-settings` | Not started | Email format |
+| 6 | 6. Daily greeting and holidays | Partially defined | `11-holidays`, `12-daily-greeting` | Not started | Recovery policy |
+| 7 | 5. Spreadsheet import | To be detailed | `13-import` | Not started | Real Excel file |
 
 **Order note:** import goes last because it needs the real Excel file. If loading the existing clients is urgent, it can move right after Stage 1; nothing else depends on it.
 
@@ -71,7 +75,7 @@ A stage is done when every acceptance criterion of its specs has been checked in
 
 ## Before starting
 - Answer the cross-cutting question on number of clients and users (affects Vercel and Resend plans).
-- Create the Resend account with the recipient's email (before Stage 3).
+- Create the Resend account with the recipient's email (before spec `09-manual-send`).
 - Get a sample of the real Excel file (before Stage 5). The background format is settled: Canva, 1700 × 1100 pixels. The fonts are settled by spec 07.
 
 ## Post-MVP

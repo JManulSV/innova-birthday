@@ -1,13 +1,12 @@
 /**
- * Home page `/`. A placeholder until Stage 1 adds the first sections.
+ * Home page `/`: sends the user to Cumpleaños, the first section of the app
+ * and the page they land on after signing in.
+ *
+ * @see SPEC 08, "Scope"
  */
+import { redirect } from "next/navigation";
 
-/** Renders the welcome placeholder. */
+/** Redirects to the Cumpleaños screen with its default state (current week). */
 export default function HomePage() {
-  return (
-    <p className="text-muted-foreground">
-      Bienvenido a InnovaBirthday. Las secciones aparecerán aquí conforme se
-      construyan.
-    </p>
-  );
+  redirect("/birthdays");
 }

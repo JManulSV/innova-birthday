@@ -5,6 +5,7 @@
  * @see SPEC 02, "List parameters"
  */
 import { AUDIENCES, type Audience } from "@/lib/domain/template-audience";
+import { z } from "zod";
 
 /** Rows per page in every list of the app. */
 export const PAGE_SIZE = 25;
@@ -125,4 +126,19 @@ export function buildListHref(
 
   const query = search.toString();
   return query ? `${pathname}?${query}` : pathname;
+}
+
+/**
+ * Reads a company id from the URL. Only a valid UUID counts; anything else
+ * (missing, repeated, text) is ignored, as an unknown status is.
+ *
+ * @param raw - The URL parameter as Next.js gives it.
+ * @returns The company id, or `undefined` to ignore the filter.
+ * @see SPEC 08, "Birthday parameters"
+ */
+export function parseCompanyParam(
+  raw: string | string[] | undefined,
+): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  return z.uuid().safeParse(raw).success ? raw : undefined;
 }

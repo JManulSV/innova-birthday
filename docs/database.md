@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.12)
+# InnovaBirthday: Database (v0.13)
 
-Derived from [product-spec.md](product-spec.md) v0.10. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+Derived from [product-spec.md](product-spec.md) v0.11. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.13:** no schema change for [spec 08](../specs/08-birthdays-screen.md): the Cumpleaños screen reads the existing `birth_month` column of `clients` and the `templates` table. The open question on manual sends now names `09-manual-send`.
 
 **Changes v0.12:** the `templates` table gets its `config` column with [spec 07](../specs/07-greeting-images.md) (migration `20261223120000_template_config.sql`): a JSON object with the text settings of the name and of the birthday, null until the texts are saved ([BR-15](business-rules.md#br-15-greeting-texts)). The existing policies and table privileges already cover it.
 
@@ -217,6 +219,6 @@ create unique index email_log_daily_uniq
 - `supabase/seed.sql` holds fake data only, never real client data. Official holidays are loaded by a migration or seed per year.
 
 ## Open questions
-- **Stage 3 (manual send, `08-manual-send`):** what happens to `email_log` rows when a client is deleted: block the deletion, cascade, or keep the rows with the client reference cleared. The table does not exist yet, and spec 05 deletes clients without touching send history.
+- **Stage 3 (manual send, `09-manual-send`):** what happens to `email_log` rows when a client is deleted: block the deletion, cascade, or keep the rows with the client reference cleared. The table does not exist yet, and spec 05 deletes clients without touching send history.
 - **Stage 3:** manual resends (see Idempotency).
 - **Stage 5:** if the Excel file has rows without a birth year, either `birth_date` stores a placeholder year or the schema changes to `birth_month` + `birth_day` + optional `birth_year`.

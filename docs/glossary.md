@@ -16,7 +16,7 @@ Archivo único bilingüe. La documentación usa el término en inglés, la inter
 | Mujer / Hombre / No especificado | Female / Male / Unspecified | `female` / `male` / `unspecified` | Gender and audience values. |
 | Universal | Universal | `universal` | Template for any gender. |
 | Destinatario | Recipient | `settings.notify_email` | Internal person who receives the emails and forwards them to the client. |
-| Felicitación | Greeting | `greeting` | Generated image with the client's full name, the birthday day and month, and the year of the greeting. |
+| Felicitación | Greeting | `greeting` | Generated image with the client's full name, the birthday day and month, and the year of the greeting: the year of the birthday when it is opened from the Cumpleaños screen ([spec 08](../specs/08-birthdays-screen.md)), otherwise the current year. |
 | Felicitación diaria | Daily greeting | `email_type = 'daily'` | Automatic email with the greetings covered by one run. |
 | Envío manual | Manual send | `email_type = 'manual'` | Greeting sent from the "Cumpleaños" screen. |
 | Resumen mensual | Monthly summary | `email_type = 'monthly'` | Email on day 1 with the month's birthdays by week. |

@@ -7,7 +7,6 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
-import { z } from "zod";
 
 import { PaginationLinks } from "@/components/pagination-links";
 import { SearchBox } from "@/components/search-box";
@@ -23,6 +22,7 @@ import {
   parseMonth,
   parsePage,
   parseStatusFilter,
+  parseCompanyParam,
 } from "@/lib/list-params";
 
 import { ClientFilters } from "./_components/client-filters";
@@ -32,20 +32,6 @@ import { ClientCards, ClientTable } from "./_components/client-table";
 export const metadata: Metadata = {
   title: "Clientes · InnovaBirthday",
 };
-
-/**
- * Reads a company id from the URL. Only a valid UUID counts; anything else
- * (missing, repeated, text) is ignored, as an unknown status is.
- *
- * @param raw - The URL parameter as Next.js gives it.
- * @returns The company id, or `undefined` to ignore the filter.
- */
-function parseCompanyParam(
-  raw: string | string[] | undefined,
-): string | undefined {
-  if (typeof raw !== "string") return undefined;
-  return z.uuid().safeParse(raw).success ? raw : undefined;
-}
 
 /**
  * Renders the list. Reads `q`, `status`, `month`, `internalCompany`,
