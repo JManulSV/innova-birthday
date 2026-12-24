@@ -79,3 +79,23 @@ export function groupByBirthday<T extends { birth_date: string }>(
     .sort()
     .map((date) => ({ date, clients: groups.get(date) ?? [] }));
 }
+
+/**
+ * Returns the birthday of a person in a given year, when that year can greet
+ * them: the greeting date of a birthday (SPEC 09, BR-05). A date on or before
+ * the birth date is not a birthday, so the birth year itself returns `null`.
+ *
+ * @param birthDate - The birth date as `YYYY-MM-DD`.
+ * @param year - The year to greet in.
+ * @returns The birthday as `YYYY-MM-DD`, or `null` when the year is not after the birth.
+ * @example
+ * birthdayToGreet("1992-02-29", 2027) // "2027-02-28"
+ * birthdayToGreet("1992-02-29", 1992) // null
+ */
+export function birthdayToGreet(
+  birthDate: string,
+  year: number,
+): string | null {
+  const birthday = birthdayInYear(birthDate, year);
+  return birthday > birthDate ? birthday : null;
+}

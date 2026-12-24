@@ -16,6 +16,16 @@ const mexicoDateFormatter = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
+const mexicoDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: MEXICO_TIME_ZONE,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 /**
  * Returns the calendar date of an instant in Mexico City.
  *
@@ -37,4 +47,21 @@ export function todayInMexico(now: Date = new Date()): string {
  */
 export function greetingYear(now: Date = new Date()): number {
   return Number(todayInMexico(now).slice(0, 4));
+}
+
+/**
+ * Formats an instant as the date and time of the Mexico City clock, for the
+ * screens (for example, when a greeting was sent).
+ *
+ * @param instant - An ISO instant, such as `2026-12-24T15:15:00Z`.
+ * @returns The text `DD/MM/YYYY a las HH:MM`, such as `24/12/2026 a las 09:15`.
+ * @example
+ * formatMexicoDateTime("2026-12-24T15:15:00Z") // "24/12/2026 a las 09:15"
+ */
+export function formatMexicoDateTime(instant: string): string {
+  const parts = mexicoDateTimeFormatter.formatToParts(new Date(instant));
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((p) => p.type === type)?.value ?? "";
+
+  return `${part("day")}/${part("month")}/${part("year")} a las ${part("hour")}:${part("minute")}`;
 }
