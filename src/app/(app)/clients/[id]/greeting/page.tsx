@@ -12,12 +12,18 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { buttonVariants } from "@/components/ui/button";
-import { parseBirthdayYear } from "@/lib/birthday-params";
+import {
+  buildBirthdaysHref,
+  parseBirthdayYear,
+  parseDate,
+  parseView,
+} from "@/lib/birthday-params";
 import { getClient } from "@/lib/db/clients";
 import { greetingErrorMessage } from "@/lib/domain/greeting-error";
-import { greetingYear } from "@/lib/domain/mexico-date";
+import { greetingYear, todayInMexico } from "@/lib/domain/mexico-date";
 import { IMAGE_HEIGHT, IMAGE_WIDTH } from "@/lib/domain/template-config";
 import { prepareGreeting } from "@/lib/greetings";
+import { parseCompanyParam } from "@/lib/list-params";
 
 /** Page title shown in the browser tab. */
 export const metadata: Metadata = {
@@ -28,7 +34,7 @@ export const metadata: Metadata = {
  * Shows the greeting of one client, or why it cannot be made.
  *
  * @param props.params - The route params, as a promise (Next.js 16); `id` is the client UUID.
- * @param props.searchParams - `year`, the year of the birthday; the current year when missing or invalid.
+ * @param props.searchParams - `year`, the year of the birthday (the current year when missing or invalid). With a valid `view`, the link back to Cumpleaños keeps `view`, `date` and `internalCompany`.
  */
 export default async function ClientGreetingPage(
   props: PageProps<"/clients/[id]/greeting">,
@@ -40,8 +46,17 @@ export default async function ClientGreetingPage(
   const client = await getClient(validId.data);
   if (!client) notFound();
 
-  const { year: rawYear } = await props.searchParams;
-  const year = parseBirthdayYear(rawYear, greetingYear());
+  const params = await props.searchParams;
+  const year = parseBirthdayYear(params.year, greetingYear());
+  // The link back exists only when the page was opened from Cumpleaños (a valid view).
+  const view = parseView(params.view);
+  const backHref = view
+    ? buildBirthdaysHref({
+        view,
+        date: parseDate(params.date, todayInMexico()),
+        internalCompany: parseCompanyParam(params.internalCompany),
+      })
+    : undefined;
   const prepared = await prepareGreeting(client, year);
   const imageHref = `/clients/${client.id}/greeting/image?year=${year}`;
 
@@ -50,6 +65,15 @@ export default async function ClientGreetingPage(
       <h1 className="text-2xl font-semibold">
         Felicitación de {client.full_name}
       </h1>
+
+      {backHref && (
+        <Link
+          href={backHref}
+          className={buttonVariants({ variant: "outline", className: "w-fit" })}
+        >
+          Volver a Cumpleaños
+        </Link>
+      )}
 
       {prepared.ok ? (
         <>

@@ -99,6 +99,7 @@ export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
       <BirthdayList
         days={days}
         today={today}
+        back={{ view, date, internalCompany }}
         emptyMessage={
           internalCompany
             ? "No hay cumpleaños de esta empresa en este periodo."

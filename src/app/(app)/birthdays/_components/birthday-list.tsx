@@ -5,7 +5,14 @@
  *
  * @see SPEC 08, "Screen"
  */
+import Link from "next/link";
+
 import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  buildGreetingHref,
+  type BirthdayLinkParams,
+} from "@/lib/birthday-params";
 import { dayHeading } from "@/lib/domain/birthday-labels";
 
 /** One client as the list shows it. */
@@ -32,15 +39,18 @@ const WARNING_LABELS = {
  * @param props.days - The days with birthdays, in date order.
  * @param props.today - Today in Mexico, as `YYYY-MM-DD`; its block gets the "Hoy" badge.
  * @param props.emptyMessage - Text shown when `days` is empty.
+ * @param props.back - The screen state to return to from each greeting.
  */
 export function BirthdayList({
   days,
   today,
   emptyMessage,
+  back,
 }: {
   days: ListedDay[];
   today: string;
   emptyMessage: string;
+  back: BirthdayLinkParams;
 }) {
   const total = days.reduce((sum, day) => sum + day.clients.length, 0);
   if (total === 0) {
@@ -74,11 +84,26 @@ export function BirthdayList({
                       {client.clientCompany ? ` · ${client.clientCompany}` : ""}
                     </span>
                   </div>
-                  {client.warning && (
-                    <Badge variant="destructive">
-                      {WARNING_LABELS[client.warning]}
-                    </Badge>
-                  )}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {client.warning && (
+                      <Badge variant="destructive">
+                        {WARNING_LABELS[client.warning]}
+                      </Badge>
+                    )}
+                    <Link
+                      href={buildGreetingHref(
+                        client.id,
+                        Number(day.date.slice(0, 4)),
+                        back,
+                      )}
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                    >
+                      Ver felicitación
+                    </Link>
+                  </div>
                 </li>
               ))}
             </ul>
