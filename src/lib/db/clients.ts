@@ -328,3 +328,41 @@ export async function countClients(
 
   return count ?? 0;
 }
+
+/**
+ * Lists the active clients whose birth month is one of `months`, for the
+ * Cumpleaños screen. The page keeps the ones whose birthday falls inside its
+ * period (see `groupByBirthday`). Sorted by full name.
+ *
+ * @param params.months - Month numbers from 1 to 12.
+ * @param params.internalCompany - Only clients of this internal company, when given.
+ * @returns The matching clients.
+ * @throws The Supabase error when the query fails, or an Error when the query
+ *   returned fewer rows than exist, so no birthday is left out silently.
+ * @see SPEC 08, "Data access"
+ */
+export async function listBirthdayClients(params: {
+  months: number[];
+  internalCompany?: string;
+}): Promise<ClientRow[]> {
+  const supabase = await createSupabaseServerClient();
+  let query = supabase
+    .from("clients")
+    .select(CLIENT_COLUMNS, { count: "exact" })
+    .eq("active", true)
+    .in("birth_month", params.months);
+  if (params.internalCompany)
+    query = query.eq("internal_company_id", params.internalCompany);
+
+  const { data, count, error } = await query.order("full_name", {
+    ascending: true,
+  });
+  if (error) throw error;
+  if ((count ?? 0) > data.length) {
+    throw new Error(
+      `The birthday query returned ${data.length} of ${count} clients.`,
+    );
+  }
+
+  return data;
+}

@@ -1,0 +1,93 @@
+/**
+ * "Cumpleaños" at `/birthdays`: the active clients whose birthday falls in the
+ * period chosen by the URL, grouped by day. `view`, `date` and `internalCompany`
+ * are read from the URL; invalid values use their defaults (week, today, all companies).
+ *
+ * @see SPEC 08, "Screen"
+ */
+import type { Metadata } from "next";
+
+import { parseDate, parseView } from "@/lib/birthday-params";
+import { listBirthdayClients } from "@/lib/db/clients";
+import { listAllActiveTemplates } from "@/lib/db/templates";
+import type { Audience } from "@/lib/domain/template-audience";
+import {
+  getPeriod,
+  monthsInPeriod,
+  type BirthdayView,
+} from "@/lib/domain/birthday-period";
+import { groupByBirthday } from "@/lib/domain/birthdays";
+import { todayInMexico } from "@/lib/domain/mexico-date";
+import { templateWarning } from "@/lib/domain/template-selection";
+import { parseCompanyParam } from "@/lib/list-params";
+
+import { BirthdayList, type ListedDay } from "./_components/birthday-list";
+
+/** Page title shown in the browser tab. */
+export const metadata: Metadata = {
+  title: "Cumpleaños · InnovaBirthday",
+};
+
+/** Message for an empty period, by view, when no company filter is applied. */
+const EMPTY_MESSAGES: Record<BirthdayView, string> = {
+  day: "No hay cumpleaños este día.",
+  week: "No hay cumpleaños esta semana.",
+  month: "No hay cumpleaños este mes.",
+};
+
+/**
+ * Renders the Cumpleaños list for the period in the URL.
+ *
+ * @param props.searchParams - The URL parameters, as a promise (Next.js 16).
+ */
+export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
+  const params = await props.searchParams;
+  const today = todayInMexico();
+  const view = parseView(params.view) ?? "week";
+  const date = parseDate(params.date, today);
+  const internalCompany = parseCompanyParam(params.internalCompany);
+  const period = getPeriod(view, date);
+
+  const [clients, templates] = await Promise.all([
+    listBirthdayClients({ months: monthsInPeriod(period), internalCompany }),
+    listAllActiveTemplates(),
+  ]);
+
+  const templatesByCompany = new Map<
+    string,
+    { audience: Audience; config: unknown }[]
+  >();
+  for (const template of templates) {
+    const list = templatesByCompany.get(template.internal_company_id) ?? [];
+    templatesByCompany.set(template.internal_company_id, [...list, template]);
+  }
+
+  const days: ListedDay[] = groupByBirthday(clients, period).map((day) => ({
+    date: day.date,
+    clients: day.clients.map((client) => ({
+      id: client.id,
+      fullName: client.full_name,
+      internalCompany: client.internal_company.name,
+      clientCompany: client.client_company?.name ?? null,
+      warning: templateWarning(
+        client.gender,
+        templatesByCompany.get(client.internal_company_id) ?? [],
+      ),
+    })),
+  }));
+
+  return (
+    <div className="flex flex-col gap-6">
+      <h1 className="text-2xl font-semibold">Cumpleaños</h1>
+      <BirthdayList
+        days={days}
+        today={today}
+        emptyMessage={
+          internalCompany
+            ? "No hay cumpleaños de esta empresa en este periodo."
+            : EMPTY_MESSAGES[view]
+        }
+      />
+    </div>
+  );
+}

@@ -384,3 +384,24 @@ export async function countTemplates(
 
   return count ?? 0;
 }
+
+/**
+ * Lists the active templates of every internal company, with only the fields
+ * the Cumpleaños screen needs to decide its badges (BR-06).
+ *
+ * @returns The company, audience and stored settings of each active template.
+ * @throws The Supabase error when the query fails.
+ * @see SPEC 08, "Data access"
+ */
+export async function listAllActiveTemplates(): Promise<
+  Pick<Tables<"templates">, "internal_company_id" | "audience" | "config">[]
+> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("templates")
+    .select("internal_company_id, audience, config")
+    .eq("active", true);
+  if (error) throw error;
+
+  return data;
+}
