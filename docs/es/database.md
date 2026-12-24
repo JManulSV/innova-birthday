@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.12)
+# InnovaBirthday: Base de datos (v0.13)
 
-> Traducción de `database.md` v0.12. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.13. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.10. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+Deriva de [product-spec.md](product-spec.md) v0.11. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.13:** sin cambios de esquema por la [spec 08](../../specs/es/08-birthdays-screen.md): la pantalla Cumpleaños lee la columna `birth_month` existente de `clients` y la tabla `templates`. La pregunta abierta sobre los envíos manuales ahora nombra `09-manual-send`.
 
 **Cambios v0.12:** la tabla `templates` recibe su columna `config` con la [spec 07](../../specs/es/07-greeting-images.md) (migración `20261223120000_template_config.sql`): un objeto JSON con los ajustes de texto del nombre y del cumpleaños, nulo hasta que se guardan los textos ([BR-15](business-rules.md#br-15-textos-de-la-felicitación)). Las políticas y privilegios de la tabla ya la cubren.
 
@@ -219,6 +221,6 @@ create unique index email_log_daily_uniq
 - `supabase/seed.sql` solo contiene datos falsos, nunca datos reales de clientes. Los feriados oficiales se cargan por migración o seed cada año.
 
 ## Preguntas abiertas
-- **Etapa 3 (envío manual, `08-manual-send`):** qué pasa con las filas de `email_log` cuando se elimina un cliente: bloquear el borrado, borrar en cascada, o conservar las filas con la referencia al cliente en `null`. La tabla todavía no existe, y la spec 05 elimina clientes sin tocar el historial de envíos.
+- **Etapa 3 (envío manual, `09-manual-send`):** qué pasa con las filas de `email_log` cuando se elimina un cliente: bloquear el borrado, borrar en cascada, o conservar las filas con la referencia al cliente en `null`. La tabla todavía no existe, y la spec 05 elimina clientes sin tocar el historial de envíos.
 - **Etapa 3:** reenvíos manuales (ver Idempotencia).
 - **Etapa 5:** si el Excel trae filas sin año de nacimiento, o `birth_date` guarda un año de relleno, o el esquema cambia a `birth_month` + `birth_day` + `birth_year` opcional.

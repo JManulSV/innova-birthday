@@ -1,10 +1,12 @@
 [English](../business-rules.md) · **Español**
 
-# InnovaBirthday: Reglas de negocio (v0.4)
+# InnovaBirthday: Reglas de negocio (v0.5)
 
-> Traducción de `business-rules.md` v0.4. Si difieren, manda la versión en inglés.
+> Traducción de `business-rules.md` v0.5. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.10. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+Deriva de [product-spec.md](product-spec.md) v0.11. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+
+**Cambios v0.5:** la [spec 08](../../specs/es/08-birthdays-screen.md) agrega BR-16 (los periodos de la pantalla Cumpleaños). BR-15 da el año del cumpleaños cuando la felicitación se abre desde esa pantalla.
 
 **Cambios v0.4:** la [spec 07](../../specs/es/07-greeting-images.md) agrega BR-15 (los textos de la felicitación y la regla de ajuste), BR-06 da el resultado "sin textos", y BR-05 conserva el 29 de febrero en el texto de cumpleaños de la felicitación.
 
@@ -102,7 +104,7 @@ Una empresa tiene como máximo una plantilla activa por cada audiencia. Crear o 
 | Empresa B inactiva; reactivar su plantilla inactiva | Rechazado: primero hay que reactivar la empresa |
 
 ## BR-15: Textos de la felicitación
-Una plantilla genera felicitaciones solo cuando sus textos están guardados: para el nombre del cliente y para el texto de cumpleaños, la fuente, tamaño, color, mayúsculas, centro y ancho máximo ([spec 07](../../specs/es/07-greeting-images.md)). El texto de cumpleaños es el día y mes de la fecha de nacimiento, seguidos del año de la felicitación, en español: "9 de diciembre de 2026". El año es el actual en America/Mexico_City, nunca el año de nacimiento.
+Una plantilla genera felicitaciones solo cuando sus textos están guardados: para el nombre del cliente y para el texto de cumpleaños, la fuente, tamaño, color, mayúsculas, centro y ancho máximo ([spec 07](../../specs/es/07-greeting-images.md)). El texto de cumpleaños es el día y mes de la fecha de nacimiento, seguidos del año de la felicitación, en español: "9 de diciembre de 2026". El año es el actual en America/Mexico_City, nunca el año de nacimiento. Si la felicitación se abre desde la pantalla Cumpleaños, el año es el del cumpleaños ([BR-16](#br-16-periodos-de-cumpleaños)).
 
 El texto nunca se corta. El ancho utilizable es el ancho máximo por 0.97.
 
@@ -117,3 +119,25 @@ El texto nunca se corta. El ancho utilizable es el ancho máximo por 0.97.
 | Nombre que cabe en dos líneas al 60% | Dos líneas al 60% |
 | Nombre que ni en dos líneas cabe | `name-too-long`, sin imagen |
 | Texto de cumpleaños en una caja demasiado angosta para dos líneas | `birthday-too-long`, sin imagen |
+
+## BR-16: Periodos de Cumpleaños
+La pantalla "Cumpleaños" muestra los cumpleaños de un periodo: un día, una semana calendario o un mes calendario ([spec 08](../../specs/es/08-birthdays-screen.md)).
+
+| Elemento | Regla |
+|---|---|
+| Día | La fecha misma |
+| Semana | De lunes a domingo, incluidos los días que ya pasaron |
+| Mes | Del día 1 al último día, incluidos los días que ya pasaron |
+| Por defecto | La semana de hoy en México |
+| Anterior / Siguiente | Un día, siete días o un mes (al día 1 del mes) |
+
+Un cliente aparece en el día del periodo en que cae su cumpleaños ([BR-04](#br-04-fecha-objetivo-del-cumpleaños) y [BR-05](#br-05-29-de-febrero)). Solo aparecen los clientes activos ([BR-11](#br-11-solo-clientes-activos)). Un día sin cumpleaños no se muestra.
+
+Un cliente cuya felicitación no se puede hacer muestra la insignia "Sin plantilla" cuando no aplica ninguna plantilla ([BR-06](#br-06-selección-de-plantilla)), o "Sin textos" cuando la plantilla no tiene textos ([BR-15](#br-15-textos-de-la-felicitación)). Los demás clientes no muestran insignia.
+
+| Cliente | Periodo | Aparece el |
+|---|---|---|
+| Nacido 1990-01-02 | Semana 2026-12-28 a 2027-01-03 | 2027-01-02 |
+| Nacido 1992-02-29 | Febrero de 2027 | 2027-02-28 |
+| Nacido 1992-02-29 | Febrero de 2028 | 2028-02-29 |
+| Nacido 2026-12-23 | Semana 2026-12-21 a 2026-12-27 | No aparece: una fecha en o antes de la fecha de nacimiento no es cumpleaños |

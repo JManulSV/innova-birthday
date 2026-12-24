@@ -1,8 +1,10 @@
 **English** · [Español](es/business-rules.md)
 
-# InnovaBirthday: Business rules (v0.4)
+# InnovaBirthday: Business rules (v0.5)
 
-Derived from [product-spec.md](product-spec.md) v0.10. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+Derived from [product-spec.md](product-spec.md) v0.11. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+
+**Changes v0.5:** [spec 08](../specs/08-birthdays-screen.md) adds BR-16 (the periods of the Cumpleaños screen). BR-15 gives the year of the birthday when the greeting is opened from that screen.
 
 **Changes v0.4:** [spec 07](../specs/07-greeting-images.md) adds BR-15 (the greeting texts and the fit rule), BR-06 gives the "no texts" result, and BR-05 keeps the 29 of February in the birthday text of the greeting.
 
@@ -100,7 +102,7 @@ A company has at most one active template for each audience. Creating or reactiv
 | Company B inactive; reactivate its inactive template | Refused: the company must be reactivated first |
 
 ## BR-15: Greeting texts
-A template makes greetings only when its texts are saved: for the client's name and for the birthday text, the font, size, color, uppercase, center and maximum width ([spec 07](../specs/07-greeting-images.md)). The birthday text is the day and month of the birth date, then the year of the greeting, in Spanish: "9 de diciembre de 2026". The year is the current year in America/Mexico_City, never the birth year.
+A template makes greetings only when its texts are saved: for the client's name and for the birthday text, the font, size, color, uppercase, center and maximum width ([spec 07](../specs/07-greeting-images.md)). The birthday text is the day and month of the birth date, then the year of the greeting, in Spanish: "9 de diciembre de 2026". The year is the current year in America/Mexico_City, never the birth year. When the greeting is opened from the Cumpleaños screen, the year is the year of the birthday ([BR-16](#br-16-cumpleaños-periods)).
 
 The text is never cut. The usable width is the maximum width times 0.97.
 
@@ -115,3 +117,25 @@ The text is never cut. The usable width is the maximum width times 0.97.
 | Name that fits in two lines at 60% | Two lines at 60% |
 | Name that does not fit even in two lines | `name-too-long`, no image |
 | Birthday text in a box too narrow for two lines | `birthday-too-long`, no image |
+
+## BR-16: Cumpleaños periods
+The "Cumpleaños" screen shows the birthdays of one period: a day, a calendar week or a calendar month ([spec 08](../specs/08-birthdays-screen.md)).
+
+| Element | Rule |
+|---|---|
+| Day | The date itself |
+| Week | Monday to Sunday, including the days already past |
+| Month | Day 1 to the last day, including the days already past |
+| Default | The week of today in Mexico |
+| Previous / next | One day, seven days or one month (to day 1 of the month) |
+
+A client appears on the day of the period on which their birthday falls ([BR-04](#br-04-birthday-target-date) and [BR-05](#br-05-february-29)). Only active clients appear ([BR-11](#br-11-active-clients-only)). A day without birthdays is not listed.
+
+A client whose greeting cannot be made shows the badge "Sin plantilla" when no template applies ([BR-06](#br-06-template-selection)), or "Sin textos" when the template has no texts ([BR-15](#br-15-greeting-texts)). Other clients show no badge.
+
+| Client | Period | Shown on |
+|---|---|---|
+| Born 1990-01-02 | Week 2026-12-28 to 2027-01-03 | 2027-01-02 |
+| Born 1992-02-29 | February 2027 | 2027-02-28 |
+| Born 1992-02-29 | February 2028 | 2028-02-29 |
+| Born 2026-12-23 | Week 2026-12-21 to 2026-12-27 | Not shown: a date on or before the birth date is not a birthday |

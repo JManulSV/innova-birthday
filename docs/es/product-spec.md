@@ -1,10 +1,12 @@
 [English](../product-spec.md) · **Español**
 
-# InnovaBirthday: Spec del producto (v0.10)
+# InnovaBirthday: Spec del producto (v0.11)
 
-> Traducción de `product-spec.md` v0.10. Si difieren, manda la versión en inglés.
+> Traducción de `product-spec.md` v0.11. Si difieren, manda la versión en inglés.
 
 > Método: desarrollo guiado por specs (ver [process.md](process.md)). Este documento define el alcance global y las etapas. Cada etapa se construye con una o más specs numeradas en `specs/`. Todo cambio de alcance se refleja primero aquí.
+
+**Cambios v0.11:** la Etapa 3 se divide en dos specs. La [spec 08](../../specs/es/08-birthdays-screen.md) es la pantalla "Cumpleaños", con las vistas día, semana y mes y sin correo; el envío va en `09-manual-send`. Desde esa pantalla, la felicitación lleva el año del cumpleaños.
 
 **Cambios v0.10:** la Etapa 2 queda definida por la [spec 07](../../specs/es/07-greeting-images.md): cada plantilla fija sus propios textos en una página Textos con vista previa, la felicitación también muestra el año de la felicitación, y la pregunta de la fuente queda cerrada.
 
@@ -60,8 +62,8 @@ Decidido en la [spec 06](../../specs/es/06-templates.md): los fondos se diseñan
 Decidido en la [spec 07](../../specs/es/07-greeting-images.md): cada plantilla tiene sus propios ajustes de texto (fuente, tamaño, color, mayúsculas, centro y ancho máximo), que se fijan en una página Textos con vista previa. Las fuentes son Raleway negrita, Montserrat media y negrita, y Square Peg, que reemplaza el nombre manuscrito de un diseño. Una plantilla sin textos no genera felicitaciones. Un nombre largo primero baja de tamaño y luego pasa a dos líneas; un texto que aun así no cabe se rechaza, nunca se corta.
 
 ### Etapa 3: Envío manual (Parcialmente definida)
-Pantalla "Cumpleaños" (Hoy / Semana / Mes) con vista previa de la imagen y botón de envío. El correo va al destinatario con la imagen adjunta; el envío queda registrado y se avisa si ya se envió ese cumpleaños. Correo: [emails.md](emails.md#e1-felicitación-manual).
-*A detallar:* contenido del correo, pantalla exacta, manejo de reenvíos.
+Pantalla "Cumpleaños" (Día / Semana / Mes), decidida en la [spec 08](../../specs/es/08-birthdays-screen.md): los cumpleaños de cada periodo, agrupados por día, con un enlace a cada felicitación. El envío, con vista previa de la imagen y botón de envío, se decide en `09-manual-send`. El correo va al destinatario con la imagen adjunta; el envío queda registrado y se avisa si ya se envió ese cumpleaños. Correo: [emails.md](emails.md#e1-felicitación-manual).
+*A detallar:* contenido del correo y manejo de reenvíos (spec 09).
 
 ### Etapa 4: Resúmenes mensual y semanal, historial y ajustes (Parcialmente definida)
 Dos correos separados, ambos a las 8:00, hora de México ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-resumen-mensual)):
@@ -95,7 +97,7 @@ Envío directo al cliente (correo y WhatsApp), dominio propio de correo, un corr
 - Un cliente pertenece a una sola empresa interna (obligatoria); la empresa cliente es opcional.
 - La empresa interna del cliente determina la plantilla.
 - Cada plantilla tiene sus propios ajustes de texto; no hay una sola fuente para todas las felicitaciones.
-- El año de la felicitación es el año actual en Ciudad de México, nunca el año de nacimiento.
+- El año de la felicitación es el año actual en Ciudad de México, nunca el año de nacimiento. Desde la pantalla "Cumpleaños" es el año del cumpleaños ([spec 08](../../specs/es/08-birthdays-screen.md)).
 - Envío automático en tres niveles: resumen mensual (día 1), resumen semanal (lunes) y felicitación diaria el mismo día del cumpleaños.
 - El resumen mensual (con desglose por semana) y el semanal son correos separados.
 - La felicitación diaria se envía solo en días hábiles y cubre los fines de semana y feriados que le siguen.

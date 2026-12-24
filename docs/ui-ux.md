@@ -1,8 +1,10 @@
 **English** · [Español](es/ui-ux.md)
 
-# InnovaBirthday: UI/UX (v0.8)
+# InnovaBirthday: UI/UX (v0.9)
 
-Derived from [product-spec.md](product-spec.md) v0.10. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+Derived from [product-spec.md](product-spec.md) v0.11. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+**Changes v0.9:** [spec 08](../specs/08-birthdays-screen.md) makes Cumpleaños the home page (§2), with the Day, Week and Month views. §3 adds lists by period: no pages, period navigation that keeps the company filter, and a direct link when a row has one action.
 
 **Changes v0.8:** §3 adds the live preview: a form that changes an image shows it next to the fields, made by the same code as the real image ([spec 07](../specs/07-greeting-images.md)).
 
@@ -32,7 +34,7 @@ Side menu after login; on mobile it becomes a collapsible top bar. Spanish label
 | Menu item | Screen | Stage |
 |---|---|---|
 | — | Iniciar sesión (`/login`) | 0 |
-| Cumpleaños | Today / Week / Month, preview and send | 3 |
+| Cumpleaños | Day / Week / Month: the birthdays of each period, with the greeting link (spec 08); sending in spec 09 | 3 |
 | Clientes | Client list, create, edit | 1 |
 | Empresas internas | Internal company list and form | 1 |
 | Empresas cliente | Client company list and form | 1 |
@@ -42,12 +44,13 @@ Side menu after login; on mobile it becomes a collapsible top bar. Spanish label
 | Importar | Spreadsheet import | 5 |
 | Ajustes | Recipient email | 4 |
 
-Home after login (`/`): **Cumpleaños** once Stage 3 exists; before that, Clientes. Until Stage 1 adds its first section, `/` is a placeholder ("Bienvenido a InnovaBirthday. Las secciones aparecerán aquí conforme se construyan.").
+Home after login (`/`) redirects to **Cumpleaños** (`/birthdays`), the first link of the menu ([spec 08](../specs/08-birthdays-screen.md)). The current week opens by default.
 
 ## 3. Common patterns
 | Pattern | Rule |
 |---|---|
 | Lists | Table with search box and filters above it: search by name in `?q=`; status filter Activas / Inactivas / Todas in `?status=`, default Activas; server-side pagination of 25 rows with Anterior / Siguiente and "Página N de M" (`?page=`); on phones, one stacked card per row instead of a table; row actions in a menu at the end of the row; a list with images shows a small thumbnail first; every list uses the same shared controls (search, filter, pagination); a list can add its own filters (for example birth month and companies on clients) in the same URL |
+| Lists by period (Cumpleaños) | The whole period in one list, with no pages: a page break could hide a birthday. The Day, Week and Month views and the Anterior / Hoy / Siguiente links keep the company filter. A row with one action shows it as a direct link ("Ver felicitación"), not in a menu |
 | Forms | One column; required fields marked; validation with Zod on the server and shown next to each field; Save / Cancel buttons at the bottom; an empty optional text field is stored as nothing (`null`), never as an empty string |
 | File upload | The rules (format, size, dimensions) are written under the field. The browser checks type and size before sending; the server repeats the checks and also reads the dimensions. After an error the typed values and the chosen file are kept. On an edit form the current file is shown, and a new one is optional |
 | Replace | When a new or reactivated template would deactivate the active one of the same company and audience, a dialog names that template and asks to confirm. Cancelar keeps the form as it is ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)) |

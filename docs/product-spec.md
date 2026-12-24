@@ -1,8 +1,10 @@
 **English** · [Español](es/product-spec.md)
 
-# InnovaBirthday: Product spec (v0.10)
+# InnovaBirthday: Product spec (v0.11)
 
 > Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.11:** Stage 3 is split in two specs. [Spec 08](../specs/08-birthdays-screen.md) is the "Cumpleaños" screen, with the day, week and month views and no email; the sending goes in `09-manual-send`. From that screen the greeting carries the year of the birthday.
 
 **Changes v0.10:** Stage 2 is defined by [spec 07](../specs/07-greeting-images.md): each template sets its own texts on a Textos page with a live preview, the greeting also shows the year of the greeting, and the font question is closed.
 
@@ -58,8 +60,8 @@ Decided in [spec 06](../specs/06-templates.md): backgrounds are designed in Canv
 Decided in [spec 07](../specs/07-greeting-images.md): each template has its own text settings (font, size, color, uppercase, center and maximum width), set on a Textos page with a live preview. The fonts are Raleway Bold, Montserrat Medium and Bold, and Square Peg, which replaces the handwritten name of one design. A template without texts makes no greetings. A long name first gets a smaller size, then two lines; a text that still does not fit is refused, never cut.
 
 ### Stage 3: Manual sending (Partially defined)
-"Cumpleaños" screen (Today / Week / Month) with an image preview and a send button. The email goes to the recipient with the image attached; the send is logged and the user is warned if that birthday was already sent. Email: [emails.md](emails.md#e1-manual-greeting).
-*To detail:* email content, exact screen, resend handling.
+"Cumpleaños" screen (Day / Week / Month), decided in [spec 08](../specs/08-birthdays-screen.md): the birthdays of each period, grouped by day, with a link to each greeting. The sending, with an image preview and a send button, is decided in `09-manual-send`. The email goes to the recipient with the image attached; the send is logged and the user is warned if that birthday was already sent. Email: [emails.md](emails.md#e1-manual-greeting).
+*To detail:* email content and resend handling (spec 09).
 
 ### Stage 4: Monthly and weekly summaries, history and settings (Partially defined)
 Two separate emails, both at 8:00 Mexico time ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-monthly-summary)):
@@ -93,7 +95,7 @@ Direct sending to the client (email and WhatsApp), custom email domain, one emai
 - A client belongs to exactly one internal company (required); the client company is optional.
 - The client's internal company determines the template.
 - Each template has its own text settings; there is no single font for all greetings.
-- The greeting year is the current year in Mexico City, never the birth year.
+- The greeting year is the current year in Mexico City, never the birth year. From the "Cumpleaños" screen it is the year of the birthday ([spec 08](../specs/08-birthdays-screen.md)).
 - Three levels of automatic sending: monthly summary (day 1), weekly summary (Monday) and daily greeting on the birthday itself.
 - The monthly summary (with weekly breakdown) and the weekly summary are separate emails.
 - The daily greeting is sent only on business days and covers the weekends and holidays that follow.
