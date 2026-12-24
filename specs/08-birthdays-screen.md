@@ -1,6 +1,6 @@
 # SPEC 08 — Birthdays screen
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 04, SPEC 06, SPEC 07
 > **Date:** 2026-12-23
 > **Objective:** Let signed-in users see which active clients have a birthday on a day, in a week or in a month, and open the greeting of each one with the year of that birthday.
@@ -213,28 +213,28 @@ src/
 ## Acceptance criteria
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
-- [ ] After login, and when opening `/`, the user lands on `/birthdays` with the current week.
-- [ ] "Cumpleaños" is the first link of the side menu, on desktop and on mobile.
-- [ ] "Semana" covers Monday to Sunday and "Mes" covers day 1 to the last day, including the days that already passed.
-- [ ] "Anterior" and "Siguiente" move one day, week or month according to the view. "Hoy" returns to the period with today and keeps the view.
-- [ ] From December 2026, "Siguiente" in the month view shows "Enero de 2027".
-- [ ] The week of 2026-12-28 shows the title "Del 28 de diciembre de 2026 al 3 de enero de 2027" and includes a client born on 1990-01-02, under "Sábado 2 de enero".
-- [ ] "Ver felicitación" for that client shows an image with "2 de enero de 2027", and "Descargar" saves the same image.
-- [ ] Opening the greeting of that client from Clientes shows the current year and no "Volver a Cumpleaños" link.
-- [ ] "Volver a Cumpleaños" returns to the same view, date and company filter.
-- [ ] With the seed, February 2027 lists "Cliente de prueba 14" (born 1992-02-29) on February 28, and February 2028 lists it on February 29.
-- [ ] Inactive clients do not appear.
+- [x] After login, and when opening `/`, the user lands on `/birthdays` with the current week.
+- [x] "Cumpleaños" is the first link of the side menu, on desktop and on mobile.
+- [x] "Semana" covers Monday to Sunday and "Mes" covers day 1 to the last day, including the days that already passed.
+- [x] "Anterior" and "Siguiente" move one day, week or month according to the view. "Hoy" returns to the period with today and keeps the view.
+- [x] From December 2026, "Siguiente" in the month view shows "Enero de 2027".
+- [x] The week of 2026-12-28 shows the title "Del 28 de diciembre de 2026 al 3 de enero de 2027" and includes a client born on 1990-01-02, under "Sábado 2 de enero".
+- [x] "Ver felicitación" for that client shows an image with "2 de enero de 2027", and "Descargar" saves the same image.
+- [x] Opening the greeting of that client from Clientes shows the current year and no "Volver a Cumpleaños" link.
+- [x] "Volver a Cumpleaños" returns to the same view, date and company filter.
+- [x] With the seed, February 2027 lists "Cliente de prueba 14" (born 1992-02-29) on February 28, and February 2028 lists it on February 29.
+- [x] Inactive clients do not appear.
 - [ ] Today's block has the "Hoy" badge, using the date in Mexico and not the server's.
-- [ ] The company filter shows only clients of that company and survives changing the view and the period.
-- [ ] A client whose company has no template for them shows "Sin plantilla". One whose selected template has no texts shows "Sin textos". The others show no badge.
+- [x] The company filter shows only clients of that company and survives changing the view and the period.
+- [x] A client whose company has no template for them shows "Sin plantilla". One whose selected template has no texts shows "Sin textos". The others show no badge.
 - [ ] Each view shows its own empty message, and a different one when the filter is applied.
-- [ ] An invalid `view`, `date`, `internalCompany` or `year` uses its default, with no error page.
-- [ ] No age or birth year appears on the screen.
-- [ ] `/birthdays` without a session redirects to `/login`.
-- [ ] On a phone-width screen the list shows stacked cards and nothing scrolls sideways.
-- [ ] `npm test` covers every function in Domain functions and Birthday parameters, plus `parseCompanyParam`.
-- [ ] Every created or changed module and exported symbol has its TSDoc comment (vendored `src/components/ui/` excluded).
-- [ ] The documents in step 8 and their `docs/es/` copies are updated.
+- [x] An invalid `view`, `date`, `internalCompany` or `year` uses its default, with no error page.
+- [x] No age or birth year appears on the screen.
+- [x] `/birthdays` without a session redirects to `/login`.
+- [x] On a phone-width screen the list shows stacked cards and nothing scrolls sideways.
+- [x] `npm test` covers every function in Domain functions and Birthday parameters, plus `parseCompanyParam`.
+- [x] Every created or changed module and exported symbol has its TSDoc comment (vendored `src/components/ui/` excluded).
+- [x] The documents in step 8 and their `docs/es/` copies are updated.
 
 ## Decisions
 

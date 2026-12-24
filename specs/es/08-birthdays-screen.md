@@ -4,7 +4,7 @@
 
 > Traducción de `specs/08-birthdays-screen.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Aprobada
+> **Status:** Implementada
 > **Depende de:** SPEC 04, SPEC 06, SPEC 07
 > **Fecha:** 2026-12-23
 > **Objetivo:** Permitir a los usuarios con sesión ver qué clientes activos cumplen años en un día, una semana o un mes, y abrir la felicitación de cada uno con el año de ese cumpleaños.
@@ -217,28 +217,28 @@ src/
 ## Criterios de aceptación
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan en local, y el workflow de CI pasa en el pull request.
-- [ ] Después de entrar, y al abrir `/`, el usuario llega a `/birthdays` con la semana actual.
-- [ ] "Cumpleaños" es el primer enlace del menú lateral, en escritorio y en móvil.
-- [ ] "Semana" abarca de lunes a domingo y "Mes" del día 1 al último, incluidos los días que ya pasaron.
-- [ ] "Anterior" y "Siguiente" se mueven un día, una semana o un mes según la vista. "Hoy" vuelve al periodo que contiene el día de hoy y conserva la vista.
-- [ ] Desde diciembre de 2026, "Siguiente" en la vista de mes muestra "Enero de 2027".
-- [ ] La semana del 2026-12-28 muestra el título "Del 28 de diciembre de 2026 al 3 de enero de 2027" e incluye a un cliente nacido el 1990-01-02, en "Sábado 2 de enero".
-- [ ] "Ver felicitación" de ese cliente muestra una imagen con "2 de enero de 2027", y "Descargar" guarda la misma imagen.
-- [ ] Al abrir la felicitación de ese cliente desde Clientes aparece el año en curso y no aparece "Volver a Cumpleaños".
-- [ ] "Volver a Cumpleaños" regresa a la misma vista, fecha y filtro de empresa.
-- [ ] Con los datos de prueba, febrero de 2027 muestra a "Cliente de prueba 14" (nacido el 1992-02-29) el 28 de febrero, y febrero de 2028 lo muestra el 29.
-- [ ] Los clientes inactivos no aparecen.
+- [x] Después de entrar, y al abrir `/`, el usuario llega a `/birthdays` con la semana actual.
+- [x] "Cumpleaños" es el primer enlace del menú lateral, en escritorio y en móvil.
+- [x] "Semana" abarca de lunes a domingo y "Mes" del día 1 al último, incluidos los días que ya pasaron.
+- [x] "Anterior" y "Siguiente" se mueven un día, una semana o un mes según la vista. "Hoy" vuelve al periodo que contiene el día de hoy y conserva la vista.
+- [x] Desde diciembre de 2026, "Siguiente" en la vista de mes muestra "Enero de 2027".
+- [x] La semana del 2026-12-28 muestra el título "Del 28 de diciembre de 2026 al 3 de enero de 2027" e incluye a un cliente nacido el 1990-01-02, en "Sábado 2 de enero".
+- [x] "Ver felicitación" de ese cliente muestra una imagen con "2 de enero de 2027", y "Descargar" guarda la misma imagen.
+- [x] Al abrir la felicitación de ese cliente desde Clientes aparece el año en curso y no aparece "Volver a Cumpleaños".
+- [x] "Volver a Cumpleaños" regresa a la misma vista, fecha y filtro de empresa.
+- [x] Con los datos de prueba, febrero de 2027 muestra a "Cliente de prueba 14" (nacido el 1992-02-29) el 28 de febrero, y febrero de 2028 lo muestra el 29.
+- [x] Los clientes inactivos no aparecen.
 - [ ] El bloque de hoy tiene la etiqueta "Hoy", según la fecha en México y no la del servidor.
-- [ ] El filtro de empresa muestra solo clientes de esa empresa y se conserva al cambiar de vista y de periodo.
-- [ ] Un cliente cuya empresa no tiene plantilla para él muestra "Sin plantilla". Uno cuya plantilla elegida no tiene textos muestra "Sin textos". Los demás no muestran etiqueta.
+- [x] El filtro de empresa muestra solo clientes de esa empresa y se conserva al cambiar de vista y de periodo.
+- [x] Un cliente cuya empresa no tiene plantilla para él muestra "Sin plantilla". Uno cuya plantilla elegida no tiene textos muestra "Sin textos". Los demás no muestran etiqueta.
 - [ ] Cada vista muestra su propio mensaje de vacío, y uno distinto cuando hay filtro.
-- [ ] Un `view`, `date`, `internalCompany` o `year` no válido usa su valor predeterminado, sin página de error.
-- [ ] No aparece ninguna edad ni año de nacimiento en la pantalla.
-- [ ] `/birthdays` sin sesión redirige a `/login`.
-- [ ] En una pantalla de ancho de teléfono la lista muestra tarjetas apiladas y nada se desplaza de lado.
-- [ ] `npm test` cubre todas las funciones de Funciones de dominio y Parámetros de cumpleaños, además de `parseCompanyParam`.
-- [ ] Cada módulo creado o cambiado y cada símbolo exportado tiene su comentario TSDoc (sin contar `src/components/ui/`).
-- [ ] Los documentos del paso 8 y sus copias en `docs/es/` están actualizados.
+- [x] Un `view`, `date`, `internalCompany` o `year` no válido usa su valor predeterminado, sin página de error.
+- [x] No aparece ninguna edad ni año de nacimiento en la pantalla.
+- [x] `/birthdays` sin sesión redirige a `/login`.
+- [x] En una pantalla de ancho de teléfono la lista muestra tarjetas apiladas y nada se desplaza de lado.
+- [x] `npm test` cubre todas las funciones de Funciones de dominio y Parámetros de cumpleaños, además de `parseCompanyParam`.
+- [x] Cada módulo creado o cambiado y cada símbolo exportado tiene su comentario TSDoc (sin contar `src/components/ui/`).
+- [x] Los documentos del paso 8 y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 

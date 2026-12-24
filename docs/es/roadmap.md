@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.14)
+# InnovaBirthday: Roadmap (v0.15)
 
-> Traducción de `roadmap.md` v0.14. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.15. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.11. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.15:** `08-birthdays-screen` está `Implemented`. Sus criterios de aceptación están verificados, salvo tres que quedan abiertos: el CI del pull request, la insignia "Hoy" con la fecha de México cuando difiere de la del servidor, y el mensaje de mes vacío sin filtro de empresa (en los datos de prueba todos los meses tienen clientes activos).
 
 **Cambios v0.14:** la Etapa 3 se divide en [`08-birthdays-screen`](../../specs/es/08-birthdays-screen.md) (la pantalla, sin correo) y `09-manual-send` (el envío). `08-birthdays-screen` está `Approved`: sus pasos están hechos en su rama y esperan revisión. Las specs planeadas después suben un número: `10-summaries-history-settings`, `11-holidays`, `12-daily-greeting` y `13-import`. La cuenta de Resend y la política de reenvíos bloquean solo `09-manual-send`.
 
@@ -52,7 +54,7 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 | 1 | 0. Base y acceso | Definida | [`01-base-and-auth`](../../specs/es/01-base-and-auth.md) | `Implemented` | — |
 | 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Etapa 0 |
 | 3 | 2. Plantillas e imágenes | Definida | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
-| 4 | 3. Envío manual | Parcialmente definida | `08-birthdays-screen`, `09-manual-send` | `08`: `Approved`; `09`: Sin empezar | Cuenta de Resend y política de reenvíos (solo `09`) |
+| 4 | 3. Envío manual | Parcialmente definida | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: Sin empezar | Cuenta de Resend y política de reenvíos (solo `09`) |
 | 5 | 4. Resúmenes, historial, ajustes | Parcialmente definida | `10-summaries-history-settings` | Sin empezar | Formato de los correos |
 | 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `11-holidays`, `12-daily-greeting` | Sin empezar | Política de recuperación |
 | 7 | 5. Importación de hoja de cálculo | Por detallar | `13-import` | Sin empezar | Excel real |
