@@ -24,8 +24,8 @@ insert into auth.users (
   '11111111-1111-1111-1111-111111111111',
   'authenticated',
   'authenticated',
-  'admin@example.com',
-  extensions.crypt('password123', extensions.gen_salt('bf')),
+  'admin@test.com',
+  extensions.crypt('12345678', extensions.gen_salt('bf')),
   now(),
   '{"provider": "email", "providers": ["email"]}',
   '{}',
@@ -110,3 +110,6 @@ select
   case when n % 5 = 0 then 'Nota de prueba.' else null end,
   n <= 38
 from generate_series(1, 40) as n;
+
+-- Recipient of the greeting emails (SPEC 09). Fake address: change it in Ajustes.
+insert into settings (notify_email) values ('destinatario@example.com');

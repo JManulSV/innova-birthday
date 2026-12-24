@@ -63,6 +63,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"email_log": {
+                  Row: {
+                    "client_id": string | null,"error": string | null,"id": string,"provider_id": string | null,"recipient": string,"sent_at": string,"status": Database["public"]['Enums']["send_status"],"target_date": string | null,"type": Database["public"]['Enums']["email_type"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "client_id"?: string | null,"error"?: string | null,"id"?: string,"provider_id"?: string | null,"recipient": string,"sent_at"?: string,"status": Database["public"]['Enums']["send_status"],"target_date"?: string | null,"type": Database["public"]['Enums']["email_type"]
+                  }
+                  Update: {
+                    "client_id"?: string | null,"error"?: string | null,"id"?: string,"provider_id"?: string | null,"recipient"?: string,"sent_at"?: string,"status"?: Database["public"]['Enums']["send_status"],"target_date"?: string | null,"type"?: Database["public"]['Enums']["email_type"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_log_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "clients"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"internal_companies": {
                   Row: {
                     "active": boolean,"created_at": string,"id": string,"name": string
@@ -73,6 +93,20 @@ isOneToOne: false
                   }
                   Update: {
                     "active"?: boolean,"created_at"?: string,"id"?: string,"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"settings": {
+                  Row: {
+                    "id": number,"notify_email": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"notify_email": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: number,"notify_email"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -119,7 +153,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "audience": "female"|"male"|"universal","gender": "female"|"male"|"unspecified"
+            "audience": "female"|"male"|"universal","email_type": "manual"|"daily"|"weekly"|"monthly","gender": "female"|"male"|"unspecified","send_status": "sent"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -239,7 +273,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "audience": ["female", "male", "universal"],"gender": ["female", "male", "unspecified"]
+            "audience": ["female", "male", "universal"],"email_type": ["manual", "daily", "weekly", "monthly"],"gender": ["female", "male", "unspecified"],"send_status": ["sent", "failed"]
           }
         }
 } as const
