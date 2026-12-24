@@ -1,6 +1,6 @@
 /**
  * "Cumpleaños" at `/birthdays`: the active clients whose birthday falls in the
- * period chosen by the URL, grouped by day. `view`, `date` and `internalCompany`
+ * period chosen by the URL, grouped by day, with the period navigation and the company filter. `view`, `date` and `internalCompany`
  * are read from the URL; invalid values use their defaults (week, today, all companies).
  *
  * @see SPEC 08, "Screen"
@@ -8,7 +8,7 @@
 import type { Metadata } from "next";
 
 import { parseDate, parseView } from "@/lib/birthday-params";
-import { listBirthdayClients } from "@/lib/db/clients";
+import { listBirthdayClients, listSelectableCompanies } from "@/lib/db/clients";
 import { listAllActiveTemplates } from "@/lib/db/templates";
 import type { Audience } from "@/lib/domain/template-audience";
 import {
@@ -16,12 +16,15 @@ import {
   monthsInPeriod,
   type BirthdayView,
 } from "@/lib/domain/birthday-period";
+import { periodTitle } from "@/lib/domain/birthday-labels";
 import { groupByBirthday } from "@/lib/domain/birthdays";
 import { todayInMexico } from "@/lib/domain/mexico-date";
 import { templateWarning } from "@/lib/domain/template-selection";
 import { parseCompanyParam } from "@/lib/list-params";
 
+import { BirthdayFilter } from "./_components/birthday-filter";
 import { BirthdayList, type ListedDay } from "./_components/birthday-list";
+import { PeriodNav } from "./_components/period-nav";
 
 /** Page title shown in the browser tab. */
 export const metadata: Metadata = {
@@ -48,9 +51,10 @@ export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
   const internalCompany = parseCompanyParam(params.internalCompany);
   const period = getPeriod(view, date);
 
-  const [clients, templates] = await Promise.all([
+  const [clients, templates, companies] = await Promise.all([
     listBirthdayClients({ months: monthsInPeriod(period), internalCompany }),
     listAllActiveTemplates(),
+    listSelectableCompanies(),
   ]);
 
   const templatesByCompany = new Map<
@@ -79,6 +83,19 @@ export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">Cumpleaños</h1>
+      <PeriodNav
+        view={view}
+        date={date}
+        internalCompany={internalCompany}
+        today={today}
+        title={periodTitle(view, period)}
+      />
+      <BirthdayFilter
+        view={view}
+        date={date}
+        internalCompany={internalCompany}
+        companies={companies.internal}
+      />
       <BirthdayList
         days={days}
         today={today}
