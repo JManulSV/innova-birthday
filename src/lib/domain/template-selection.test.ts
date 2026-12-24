@@ -2,7 +2,12 @@
  * Tests for the template selection of a client (BR-06, SPEC 07, step 2).
  */
 import { describe, expect, it } from "vitest";
-import { selectTemplate, type Gender } from "./template-selection";
+import {
+  selectTemplate,
+  templateWarning,
+  type Gender,
+} from "./template-selection";
+import { DEFAULT_TEMPLATE_CONFIG } from "./template-config";
 import type { Audience } from "./template-audience";
 
 type FakeTemplate = { audience: Audience; id: string };
@@ -63,5 +68,42 @@ describe("selectTemplate", () => {
 
   it("returns null when the list is empty for an unspecified client", () => {
     expect(selectTemplate("unspecified", [])).toBeNull();
+  });
+});
+
+describe("templateWarning (BR-06 table, SPEC 08)", () => {
+  const valid = DEFAULT_TEMPLATE_CONFIG;
+  const tpl = (audience: Audience, config: unknown = valid) => ({
+    audience,
+    config,
+  });
+
+  it("has no warning when a template with texts applies", () => {
+    expect(templateWarning("female", [tpl("female"), tpl("male")])).toBeNull();
+    expect(templateWarning("male", [tpl("universal")])).toBeNull();
+    expect(
+      templateWarning("unspecified", [
+        tpl("female"),
+        tpl("male"),
+        tpl("universal"),
+      ]),
+    ).toBeNull();
+  });
+
+  it("returns no-template when no template applies", () => {
+    expect(templateWarning("unspecified", [tpl("female"), tpl("male")])).toBe(
+      "no-template",
+    );
+    expect(templateWarning("female", [])).toBe("no-template");
+  });
+
+  it("returns no-texts when the chosen template has no valid texts", () => {
+    expect(templateWarning("female", [tpl("female", null)])).toBe("no-texts");
+  });
+
+  it("does not use the Universal template in place of a template without texts", () => {
+    expect(
+      templateWarning("male", [tpl("male", null), tpl("universal", valid)]),
+    ).toBe("no-texts");
   });
 });

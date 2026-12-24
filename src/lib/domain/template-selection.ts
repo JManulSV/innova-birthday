@@ -7,6 +7,7 @@
  */
 import { Constants } from "@/lib/db/database.types";
 import type { Audience } from "./template-audience";
+import { parseTemplateConfig } from "./template-config";
 
 /** Every gender a client can have, as stored. */
 export const GENDERS = Constants.public.Enums.gender;
@@ -38,4 +39,27 @@ export function selectTemplate<T extends { audience: Audience }>(
   if (matching) return matching;
 
   return activeTemplates.find((t) => t.audience === "universal") ?? null;
+}
+
+/**
+ * Says whether a client's greeting can be made, for the badges of the
+ * Cumpleaños screen. It uses the same rules as the greeting itself (BR-06):
+ * the template is chosen with `selectTemplate`, and its texts must be valid.
+ *
+ * @param gender - The gender of the client.
+ * @param activeTemplates - The active templates of the client's internal company.
+ * @returns "no-template" when no template applies, "no-texts" when the chosen
+ *   template has no valid texts, or `null` when the greeting can be made.
+ * @example
+ * templateWarning("female", []) // "no-template"
+ * @see BR-06
+ * @see SPEC 08, "Domain functions"
+ */
+export function templateWarning(
+  gender: Gender,
+  activeTemplates: { audience: Audience; config: unknown }[],
+): "no-template" | "no-texts" | null {
+  const template = selectTemplate(gender, activeTemplates);
+  if (!template) return "no-template";
+  return parseTemplateConfig(template.config) ? null : "no-texts";
 }

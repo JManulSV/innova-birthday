@@ -8,6 +8,7 @@ import {
   getPageRange,
   getTotalPages,
   parseAudience,
+  parseCompanyParam,
   parseMonth,
   parsePage,
   parseStatusFilter,
@@ -142,5 +143,21 @@ describe("parseAudience", () => {
     expect(parseAudience("")).toBeUndefined();
     expect(parseAudience(undefined)).toBeUndefined();
     expect(parseAudience(["female", "male"])).toBeUndefined();
+  });
+});
+
+describe("parseCompanyParam", () => {
+  it("keeps a valid UUID", () => {
+    const id = "3f0c9a2e-7b1d-4c3a-9e5f-2a6b8c1d0e4f";
+    expect(parseCompanyParam(id)).toBe(id);
+  });
+
+  it("ignores missing, repeated, text and invalid values", () => {
+    expect(parseCompanyParam(undefined)).toBeUndefined();
+    expect(
+      parseCompanyParam(["3f0c9a2e-7b1d-4c3a-9e5f-2a6b8c1d0e4f"]),
+    ).toBeUndefined();
+    expect(parseCompanyParam("abc")).toBeUndefined();
+    expect(parseCompanyParam("")).toBeUndefined();
   });
 });
