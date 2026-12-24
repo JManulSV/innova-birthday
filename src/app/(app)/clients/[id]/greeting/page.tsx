@@ -12,8 +12,10 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 
 import { buttonVariants } from "@/components/ui/button";
+import { parseBirthdayYear } from "@/lib/birthday-params";
 import { getClient } from "@/lib/db/clients";
 import { greetingErrorMessage } from "@/lib/domain/greeting-error";
+import { greetingYear } from "@/lib/domain/mexico-date";
 import { IMAGE_HEIGHT, IMAGE_WIDTH } from "@/lib/domain/template-config";
 import { prepareGreeting } from "@/lib/greetings";
 
@@ -26,6 +28,7 @@ export const metadata: Metadata = {
  * Shows the greeting of one client, or why it cannot be made.
  *
  * @param props.params - The route params, as a promise (Next.js 16); `id` is the client UUID.
+ * @param props.searchParams - `year`, the year of the birthday; the current year when missing or invalid.
  */
 export default async function ClientGreetingPage(
   props: PageProps<"/clients/[id]/greeting">,
@@ -37,7 +40,10 @@ export default async function ClientGreetingPage(
   const client = await getClient(validId.data);
   if (!client) notFound();
 
-  const prepared = await prepareGreeting(client);
+  const { year: rawYear } = await props.searchParams;
+  const year = parseBirthdayYear(rawYear, greetingYear());
+  const prepared = await prepareGreeting(client, year);
+  const imageHref = `/clients/${client.id}/greeting/image?year=${year}`;
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,7 +57,7 @@ export default async function ClientGreetingPage(
             Plantilla: {prepared.template.name}
           </p>
           <Image
-            src={`/clients/${client.id}/greeting/image`}
+            src={imageHref}
             alt={`Felicitación de ${client.full_name}`}
             width={IMAGE_WIDTH}
             height={IMAGE_HEIGHT}
@@ -59,7 +65,7 @@ export default async function ClientGreetingPage(
             className="h-auto w-full max-w-3xl rounded-lg border"
           />
           <a
-            href={`/clients/${client.id}/greeting/image?download=1`}
+            href={`${imageHref}&download=1`}
             className={buttonVariants({ className: "w-fit" })}
           >
             Descargar

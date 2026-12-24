@@ -85,9 +85,25 @@ beforeEach(() => {
   vi.mocked(downloadBackground).mockImplementation(async () => background());
 });
 
+/** A year that is not the current one, so the tests show the year is passed in. */
+const YEAR = 2027;
+
 describe("prepareGreeting", () => {
+  it("prints the year it receives in the birthday text (BR-15)", async () => {
+    vi.mocked(listActiveTemplates).mockResolvedValue([template("female")]);
+
+    const result = await prepareGreeting(
+      client({ birth_date: "1990-01-02" }),
+      YEAR,
+    );
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.layout.birthday.lines.join(" ")).toContain("2027");
+  });
+
   it("refuses an inactive client before looking at templates", async () => {
-    const result = await prepareGreeting(client({ active: false }));
+    const result = await prepareGreeting(client({ active: false }), YEAR);
 
     expect(result).toEqual({ ok: false, error: "client-inactive" });
     expect(listActiveTemplates).not.toHaveBeenCalled();
@@ -96,7 +112,7 @@ describe("prepareGreeting", () => {
   it("reports no-template when the company has no template for the client", async () => {
     vi.mocked(listActiveTemplates).mockResolvedValue([template("male")]);
 
-    expect(await prepareGreeting(client())).toEqual({
+    expect(await prepareGreeting(client(), YEAR)).toEqual({
       ok: false,
       error: "no-template",
     });
@@ -108,7 +124,7 @@ describe("prepareGreeting", () => {
       template("universal"),
     ]);
 
-    expect(await prepareGreeting(client())).toEqual({
+    expect(await prepareGreeting(client(), YEAR)).toEqual({
       ok: false,
       error: "no-texts",
       templateId: "template-female",
@@ -119,7 +135,7 @@ describe("prepareGreeting", () => {
     vi.mocked(listActiveTemplates).mockResolvedValue([template("female")]);
     vi.mocked(backgroundExists).mockResolvedValueOnce(false);
 
-    expect(await prepareGreeting(client())).toEqual({
+    expect(await prepareGreeting(client(), YEAR)).toEqual({
       ok: false,
       error: "background-missing",
       templateId: "template-female",
@@ -132,7 +148,7 @@ describe("prepareGreeting", () => {
       template("female"),
     ]);
 
-    const result = await prepareGreeting(client());
+    const result = await prepareGreeting(client(), YEAR);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -145,7 +161,7 @@ describe("generateGreeting", () => {
   it("returns a 1700 × 1100 JPG for a configured template", async () => {
     vi.mocked(listActiveTemplates).mockResolvedValue([template("female")]);
 
-    const result = await generateGreeting(client());
+    const result = await generateGreeting(client(), YEAR);
 
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -159,7 +175,7 @@ describe("generateGreeting", () => {
     vi.mocked(listActiveTemplates).mockResolvedValue([template("female")]);
     vi.mocked(downloadBackground).mockResolvedValueOnce(null);
 
-    expect(await generateGreeting(client())).toEqual({
+    expect(await generateGreeting(client(), YEAR)).toEqual({
       ok: false,
       error: "background-missing",
     });

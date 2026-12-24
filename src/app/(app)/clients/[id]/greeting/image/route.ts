@@ -7,11 +7,13 @@
 import { z } from "zod";
 
 import { getUser } from "@/lib/auth";
+import { parseBirthdayYear } from "@/lib/birthday-params";
 import { getClient } from "@/lib/db/clients";
 import {
   greetingErrorMessage,
   greetingFileName,
 } from "@/lib/domain/greeting-error";
+import { greetingYear } from "@/lib/domain/mexico-date";
 import { generateGreeting } from "@/lib/greetings";
 
 /** The greeting is never kept by the browser or a cache. */
@@ -34,7 +36,8 @@ function text(status: number, message: string): Response {
 /**
  * Returns the greeting image of a client.
  *
- * @param request - The request; `download=1` asks for an attachment.
+ * @param request - The request; `year` is the year of the birthday (current year when
+ *   missing or invalid) and `download=1` asks for an attachment.
  * @param context.params - The client id, as a promise (Next.js 16).
  * @returns The JPG; 401 without a session; 404 for an unknown client; 422 with
  *   the message of a `GreetingError`.
@@ -55,7 +58,11 @@ export async function GET(
   const client = await getClient(id);
   if (!client) return text(404, "No se encontró el cliente.");
 
-  const greeting = await generateGreeting(client);
+  const year = parseBirthdayYear(
+    new URL(request.url).searchParams.get("year") ?? undefined,
+    greetingYear(),
+  );
+  const greeting = await generateGreeting(client, year);
   if (!greeting.ok) {
     return text(422, greetingErrorMessage(greeting.error));
   }
