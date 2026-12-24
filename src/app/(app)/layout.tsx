@@ -13,6 +13,7 @@ import { signOut } from "./actions";
 
 /** Section links of the side menu, in display order. */
 const SECTIONS = [
+  { href: "/birthdays", label: "Cumpleaños" },
   { href: "/internal-companies", label: "Empresas internas" },
   { href: "/client-companies", label: "Empresas cliente" },
   { href: "/clients", label: "Clientes" },
