@@ -27,7 +27,7 @@ Requisitos: Node.js 24, npm y Docker.
 
 1. Instala las dependencias: `npm install`.
 2. Inicia Supabase local: `npm run db:start`. La primera vez descarga las imágenes de Docker; al terminar muestra las URLs y claves locales.
-3. Crea `.env.local` a partir de `.env.example` (`cp .env.example .env.local`) y pon en `NEXT_PUBLIC_SUPABASE_ANON_KEY` el `ANON_KEY` que muestra `npm run db:start` (también lo muestra `npx supabase status`).
+3. Crea `.env.local` a partir de `.env.example` (`cp .env.example .env.local`). Pon en `NEXT_PUBLIC_SUPABASE_ANON_KEY` el `ANON_KEY` que muestra `npm run db:start` (también lo muestra `npx supabase status`), y en `SUPABASE_SERVICE_ROLE_KEY` el `SERVICE_ROLE_KEY` de `npx supabase status`. `APP_URL` es `http://localhost:3000`. La app no arranca sin estas tres variables. `RESEND_API_KEY` es opcional: sin ella, los correos de felicitación todavía no se envían.
 4. Ejecuta la app: `npm run dev` y abre http://localhost:3000.
 5. Inicia sesión con el usuario de prueba local: `admin@example.com` / `password123` (ficticio, lo crea `supabase/seed.sql`).
 

@@ -8,6 +8,15 @@ import { z } from "zod";
 const envSchema = z.object({
   NEXT_PUBLIC_SUPABASE_URL: z.url(),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1),
+  /** Server only: writes the email log. Never prefix it with NEXT_PUBLIC_. */
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  /** Base of the links in the emails, for example http://localhost:3000. */
+  APP_URL: z.url(),
+  /** Optional: without it, or when empty, sending is not configured (SPEC 09). */
+  RESEND_API_KEY: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined),
   /** Optional, development only: hosts that may open the dev server, comma-separated. */
   DEV_ORIGIN: z.string().optional(),
 });
@@ -27,6 +36,9 @@ function parseEnv(): Env {
   const result = envSchema.safeParse({
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
+    APP_URL: process.env.APP_URL,
+    RESEND_API_KEY: process.env.RESEND_API_KEY,
     DEV_ORIGIN: process.env.DEV_ORIGIN,
   });
   if (result.success) return result.data;
