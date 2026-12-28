@@ -45,14 +45,19 @@ export function isConfirmationMatch(typed: string, name: string): boolean {
  * @param contents - Clients and templates that will be deleted.
  * @returns The Spanish warning text, with the singular form for one item.
  * @example
- * deletionWarning({ clients: 1, templates: 0 }) // "Se eliminarán permanentemente la empresa y su único cliente. …"
+ * deletionWarning({ clients: 1, templates: 0 }) // "Se eliminarán permanentemente la empresa y su único cliente. También se eliminará el historial de envíos de sus clientes. …"
  * deletionWarning({ clients: 0, templates: 1 }) // "Se eliminarán permanentemente la empresa y su única plantilla. …"
  * @see SPEC 05, "Interface text"
  * @see SPEC 06, "Interface text"
  */
 export function deletionWarning(contents: CompanyContents): string {
   const { clients, templates } = contents;
-  const end = "Esta acción no se puede deshacer.";
+  // The send history of the clients is deleted with them (SPEC 09, BR-13).
+  const history =
+    clients > 0
+      ? "También se eliminará el historial de envíos de sus clientes. "
+      : "";
+  const end = `${history}Esta acción no se puede deshacer.`;
 
   if (clients > 0 && templates > 0) {
     const clientText = clients === 1 ? "1 cliente" : `${clients} clientes`;

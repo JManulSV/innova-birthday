@@ -127,7 +127,8 @@ export function ClientRowActions({ id, name, active }: Props) {
           <AlertDialogHeader>
             <AlertDialogTitle>¿Eliminar «{name}»?</AlertDialogTitle>
             <AlertDialogDescription>
-              Se eliminará permanentemente. Esta acción no se puede deshacer.
+              Se eliminará permanentemente. También se eliminará su historial de
+              envíos. Esta acción no se puede deshacer.
             </AlertDialogDescription>
             {active && (
               <p className="text-sm text-muted-foreground">
