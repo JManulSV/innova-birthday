@@ -140,6 +140,7 @@ export default async function ClientGreetingPage(
             width={IMAGE_WIDTH}
             height={IMAGE_HEIGHT}
             unoptimized
+            priority
             className="h-auto w-full max-w-3xl rounded-lg border"
           />
           <a

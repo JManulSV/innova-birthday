@@ -1,10 +1,12 @@
 [English](../product-spec.md) · **Español**
 
-# InnovaBirthday: Spec del producto (v0.11)
+# InnovaBirthday: Spec del producto (v0.12)
 
-> Traducción de `product-spec.md` v0.11. Si difieren, manda la versión en inglés.
+> Traducción de `product-spec.md` v0.12. Si difieren, manda la versión en inglés.
 
 > Método: desarrollo guiado por specs (ver [process.md](process.md)). Este documento define el alcance global y las etapas. Cada etapa se construye con una o más specs numeradas en `specs/`. Todo cambio de alcance se refleja primero aquí.
+
+**Cambios v0.12:** la Etapa 3 queda definida por la [spec 09](../../specs/es/09-manual-send.md): el envío manual desde la página de la felicitación, el historial de envíos y la pantalla de Ajustes (el correo destinatario), que pasa aquí desde la Etapa 4. Un reenvío pide confirmación. Se cierran las dos preguntas abiertas de la Etapa 3.
 
 **Cambios v0.11:** la Etapa 3 se divide en dos specs. La [spec 08](../../specs/es/08-birthdays-screen.md) es la pantalla "Cumpleaños", con las vistas día, semana y mes y sin correo; el envío va en `09-manual-send`. Desde esa pantalla, la felicitación lleva el año del cumpleaños.
 
@@ -61,16 +63,15 @@ Decidido en la [spec 06](../../specs/es/06-templates.md): los fondos se diseñan
 
 Decidido en la [spec 07](../../specs/es/07-greeting-images.md): cada plantilla tiene sus propios ajustes de texto (fuente, tamaño, color, mayúsculas, centro y ancho máximo), que se fijan en una página Textos con vista previa. Las fuentes son Raleway negrita, Montserrat media y negrita, y Square Peg, que reemplaza el nombre manuscrito de un diseño. Una plantilla sin textos no genera felicitaciones. Un nombre largo primero baja de tamaño y luego pasa a dos líneas; un texto que aun así no cabe se rechaza, nunca se corta.
 
-### Etapa 3: Envío manual (Parcialmente definida)
-Pantalla "Cumpleaños" (Día / Semana / Mes), decidida en la [spec 08](../../specs/es/08-birthdays-screen.md): los cumpleaños de cada periodo, agrupados por día, con un enlace a cada felicitación. El envío, con vista previa de la imagen y botón de envío, se decide en `09-manual-send`. El correo va al destinatario con la imagen adjunta; el envío queda registrado y se avisa si ya se envió ese cumpleaños. Correo: [emails.md](emails.md#e1-felicitación-manual).
-*A detallar:* contenido del correo y manejo de reenvíos (spec 09).
+### Etapa 3: Envío manual y ajustes (Definida)
+Pantalla "Cumpleaños" (Día / Semana / Mes), decidida en la [spec 08](../../specs/es/08-birthdays-screen.md): los cumpleaños de cada periodo, agrupados por día, con un enlace a cada felicitación. El envío se decide en la [spec 09](../../specs/es/09-manual-send.md): un botón de envío en la página de la felicitación, junto a la imagen. El correo va al destinatario configurado en Ajustes, con la imagen adjunta; cada intento queda registrado, y un reenvío pide confirmación. Ajustes es una pantalla con un solo campo, el correo destinatario. Correo: [emails.md](emails.md#e1-felicitación-manual).
 
-### Etapa 4: Resúmenes mensual y semanal, historial y ajustes (Parcialmente definida)
+### Etapa 4: Resúmenes mensual y semanal e historial (Parcialmente definida)
 Dos correos separados, ambos a las 8:00, hora de México ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-resumen-mensual)):
 - **Resumen mensual:** el día 1 de cada mes, con cuántos clientes cumplen años en el mes, desglosado por semana.
 - **Resumen semanal:** cada lunes, con los cumpleaños de esa semana (lunes a domingo).
 - No se duplican y no se envían si no hay cumpleaños. Se envían aunque el día sea feriado o fin de semana, porque son informativos.
-- Historial de envíos (solo lectura) y pantalla de ajustes (correo destinatario).
+- Historial de envíos (solo lectura).
 *A detallar:* contenido y formato de cada correo (por ejemplo, si el desglose incluye también empresa interna).
 
 ### Etapa 5: Importación de hoja de cálculo (Por detallar)
@@ -109,8 +110,6 @@ Envío directo al cliente (correo y WhatsApp), dominio propio de correo, un corr
 - Las columnas del Excel y el detalle de imágenes se definen en sus etapas.
 
 ## 7. Preguntas abiertas (por etapa)
-- **Etapa 3:** ¿El envío manual va siempre al destinatario que reenvía, o a veces directo al cliente? (se asume el destinatario)
-- **Etapa 3:** ¿Se puede reenviar manualmente un cumpleaños que ya se envió (manual o diario)? Esto decide si el índice contra duplicados también cubre los envíos `manual` ([database.md](database.md#idempotencia)).
 - **Etapa 5:** ¿Qué columnas trae hoy el Excel?
 - **Etapa 5:** ¿Qué pasa con las filas cuya fecha de nacimiento no tiene año? Hoy `birth_date` es obligatorio ([database.md](database.md)).
 - **Etapa 6:** ¿Qué hacer si falla el proceso un día completo? (hoy: historial y envío manual)

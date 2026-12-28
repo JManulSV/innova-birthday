@@ -1,8 +1,10 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.15)
+# InnovaBirthday: Roadmap (v0.16)
 
-Derived from [product-spec.md](product-spec.md) v0.11. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+Derived from [product-spec.md](product-spec.md) v0.12. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.16:** Stage 3 is defined: [`09-manual-send`](../specs/09-manual-send.md) covers the send from the greeting page and the Ajustes screen, which moves here from Stage 4. Spec 09 is `Approved`, its ten steps are built on its branch, and its acceptance criteria wait for the Resend account. Stage 4 keeps the summaries and history; its spec is `10-summaries-history`. The default recipient is `sol.qfg@innovacorp.mx`, and the Resend account is to be created with that address.
 
 **Changes v0.15:** `08-birthdays-screen` is `Implemented`. Its acceptance criteria are checked, except three that stay open: the CI on the pull request, the "Hoy" badge with the Mexico date when it differs from the server's, and the empty month message without a company filter (every month has active clients in the test data).
 
@@ -37,8 +39,8 @@ Derived from [product-spec.md](product-spec.md) v0.11. Each stage is built throu
 flowchart LR
   S0[0 Foundation and access] --> S1[1 Catalogs and clients]
   S1 --> S2[2 Templates and images]
-  S2 --> S3[3 Manual sending]
-  S1 --> S4[4 Summaries, history, settings]
+  S2 --> S3[3 Manual sending and settings]
+  S1 --> S4[4 Summaries and history]
   S3 --> S4
   S3 --> S6[6 Daily greeting and holidays]
   S2 --> S6
@@ -52,8 +54,8 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | 1 | 0. Foundation and access | Defined | [`01-base-and-auth`](../specs/01-base-and-auth.md) | `Implemented` | — |
 | 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Stage 0 |
 | 3 | 2. Templates and images | Defined | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
-| 4 | 3. Manual sending | Partially defined | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: Not started | Resend account and resend policy (`09` only) |
-| 5 | 4. Summaries, history, settings | Partially defined | `10-summaries-history-settings` | Not started | Email format |
+| 4 | 3. Manual sending and settings | Defined | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Approved`, steps done, criteria pending | Resend account (`09` only) |
+| 5 | 4. Summaries and history | Partially defined | `10-summaries-history` | Not started | Email format |
 | 6 | 6. Daily greeting and holidays | Partially defined | `11-holidays`, `12-daily-greeting` | Not started | Recovery policy |
 | 7 | 5. Spreadsheet import | To be detailed | `13-import` | Not started | Real Excel file |
 
@@ -75,7 +77,7 @@ A stage is done when every acceptance criterion of its specs has been checked in
 
 ## Before starting
 - Answer the cross-cutting question on number of clients and users (affects Vercel and Resend plans).
-- Create the Resend account with the recipient's email (before spec `09-manual-send`).
+- Create the Resend account with `sol.qfg@innovacorp.mx`, the default recipient (before the spec 09 checks in production).
 - Get a sample of the real Excel file (before Stage 5). The background format is settled: Canva, 1700 × 1100 pixels. The fonts are settled by spec 07.
 
 ## Post-MVP

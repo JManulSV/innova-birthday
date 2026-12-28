@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.13)
+# InnovaBirthday: Database (v0.14)
 
-Derived from [product-spec.md](product-spec.md) v0.11. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+Derived from [product-spec.md](product-spec.md) v0.12. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.14:** [spec 09](../specs/09-manual-send.md) creates `email_log` and `settings` (migration `20261224120000_email_log_settings.sql`). Both have RLS and explicit privileges: `authenticated` cannot write the send log, and `anon` has no access. Deleting a client deletes its send history. The two open questions of Stage 3 are closed.
 
 **Changes v0.13:** no schema change for [spec 08](../specs/08-birthdays-screen.md): the Cumpleaños screen reads the existing `birth_month` column of `clients` and the `templates` table. The open question on manual sends now names `09-manual-send`.
 
@@ -154,19 +156,20 @@ create table holidays (                    -- editable holiday calendar
 create table email_log (
   id uuid primary key default gen_random_uuid(),
   type email_type not null,
-  client_id uuid references clients(id),   -- manual and daily
+  client_id uuid references clients(id) on delete cascade,  -- manual and daily; deleting a client deletes its history
   target_date date,                        -- manual and daily: the covered birthday date, in its own year (BR-04)
-  period_start date,                       -- weekly (Monday) and monthly (day 1)
+  period_start date,                       -- weekly (Monday) and monthly (day 1); added by spec 10
   recipient text not null,
   status send_status not null,
   provider_id text,                        -- Resend message id
   error text,
-  sent_at timestamptz not null default now()
+  sent_at timestamptz not null default now(),
+  check (type not in ('manual','daily') or (client_id is not null and target_date is not null))
 );
 
-create table settings (                    -- single row
+create table settings (                    -- single row; no row means "no recipient yet"
   id int primary key default 1 check (id = 1),
-  notify_email text not null,
+  notify_email text not null check (char_length(notify_email) between 3 and 254),
   updated_at timestamptz not null default now()
 );
 ```
@@ -179,7 +182,7 @@ create unique index email_log_daily_uniq
   on email_log (client_id, target_date) where type = 'daily' and status = 'sent';
 ```
 - The daily run also checks for an earlier successful `manual` send before sending ([BR-07](business-rules.md#br-07-no-double-send)).
-- **Open (Stage 3):** if manual resends are not allowed, the second index becomes `where type in ('manual','daily') and status = 'sent'`.
+- Manual sends have no unique index: a resend after a successful send is allowed when the user confirms it ([BR-07](business-rules.md#br-07-no-double-send), [spec 09](../specs/09-manual-send.md)). The idempotency of a manual send is Resend's key, not the database's ([emails.md](emails.md#e1-manual-greeting)).
 - Although the daily email is one per run, `email_log` has one row per covered client, to prevent duplicates and to show history per client.
 
 ## Rules
@@ -196,6 +199,14 @@ create unique index email_log_daily_uniq
 - Both are `security invoker` with `search_path = ''`. Execute is revoked from `public` and `anon` and granted to `authenticated` only. A second active template without `p_replace_id` fails with error `23505`, and nothing changes.
 - The background bucket is private, allows only PNG and JPG, and has a 4 MB limit (`file_size_limit 4194304`).
 
+## Send log and settings (spec 09)
+- `email_log` has one row per send attempt, successful or failed. `type` is `email_type` (`manual`, `daily`, `weekly`, `monthly`) and `status` is `send_status` (`sent`, `failed`). `provider_id` is the Resend message id, and `error` is Resend's `name: message`. Only `insertEmailLog` writes it, with the service role key.
+- `settings` is a single row (`id = 1`). Without a row there is no recipient yet, and the greeting page asks to set one in Ajustes.
+- Privileges: `authenticated` reads `email_log`, and reads, inserts and updates `settings`; it has no delete on `settings` and cannot write the log. `service_role` reads and inserts into `email_log` and reads `settings`. `anon` has nothing. The migration first revokes all privileges from the three roles, because the Supabase defaults include `TRUNCATE`, which skips RLS and could empty the log.
+- Policies: `email_log_select` for `authenticated`, and `settings_select`, `settings_insert` and `settings_update` for `authenticated`. `email_log` has no insert, update or delete policy.
+- Deleting a client, with a plain `delete` or through the functions of [Company deletion](#company-deletion-spec-05), deletes its `email_log` rows by cascade.
+- The idempotency key of a manual send is not stored in the database: the app sends it to Resend (`manual/<clientId>/<targetDate>/<sentCount>/<sha256>`), which keeps it for 24 hours.
+
 ## Company deletion (spec 05)
 - `delete_client_company(p_id uuid)` deletes a client company and every client that points to it, active and inactive, in one transaction. It returns the number of clients deleted, or `null` when the company does not exist.
 - `delete_internal_company(p_id uuid)` also deletes the company's templates, active and inactive. It returns one row with `deleted_clients` and `background_paths` (the `background_path` of each deleted template), or no rows when the company does not exist. The app removes those files after the transaction (spec 06, [Files in Storage](architecture.md#4-cross-cutting-rules)). The function was re-created in migration `20261222120100_company_deletion_templates.sql`, which also reapplies its grants.
@@ -204,7 +215,7 @@ create unique index email_log_daily_uniq
 
 ## Row Level Security
 - RLS enabled on every table.
-- Authenticated users can read and write every table (no roles in the MVP); `email_log` is read-only for them.
+- Authenticated users can read and write the tables of the MVP (no roles); `email_log` is read-only for them, and `settings` has no delete ([spec 09](../specs/09-manual-send.md)).
 - `internal_companies` has `select`, `insert`, `update` and `delete` policies for `authenticated` (spec 02). The app deactivates rows by default. Physical deletion (spec 05) removes a client with a plain `delete` on its row, and a company through the functions in [Company deletion](#company-deletion-spec-05) ([BR-13](business-rules.md#br-13-soft-delete)).
 - `client_companies` has the same four policies for `authenticated` (spec 03).
 - `templates` has the same four policies for `authenticated` (spec 06). Its background files are in the private bucket `template-backgrounds`: `storage.objects` gives `authenticated` `select`, `insert` and `delete` on that bucket only, with no `update`, and nothing for `anon`.
@@ -219,6 +230,4 @@ create unique index email_log_daily_uniq
 - `supabase/seed.sql` holds fake data only, never real client data. Official holidays are loaded by a migration or seed per year.
 
 ## Open questions
-- **Stage 3 (manual send, `09-manual-send`):** what happens to `email_log` rows when a client is deleted: block the deletion, cascade, or keep the rows with the client reference cleared. The table does not exist yet, and spec 05 deletes clients without touching send history.
-- **Stage 3:** manual resends (see Idempotency).
 - **Stage 5:** if the Excel file has rows without a birth year, either `birth_date` stores a placeholder year or the schema changes to `birth_month` + `birth_day` + optional `birth_year`.

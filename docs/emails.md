@@ -1,8 +1,10 @@
 **English** · [Español](es/emails.md)
 
-# InnovaBirthday: Email catalog (v0.1)
+# InnovaBirthday: Email catalog (v0.2)
 
-Derived from [product-spec.md](product-spec.md) v0.7. Single place for every email the system sends. Each email's subject and body are closed in the spec of its stage; this document is updated in the same change.
+Derived from [product-spec.md](product-spec.md) v0.12. Single place for every email the system sends. Each email's subject and body are closed in the spec of its stage; this document is updated in the same change.
+
+**Changes v0.2:** E1 is defined by [spec 09](../specs/09-manual-send.md): its subject, body, attachment, log rows, the Resend rule and its idempotency key.
 
 ## Common to all emails
 | Item | Value |
@@ -18,17 +20,33 @@ Derived from [product-spec.md](product-spec.md) v0.7. Single place for every ema
 ## Summary
 | ID | Email | Trigger | Stage | Idempotency key |
 |---|---|---|---|---|
-| E1 | Manual greeting | Button on the "Cumpleaños" screen | 3 | `(client_id, target_date)`, see open question |
+| E1 | Manual greeting | "Enviar" button on the greeting page | 3 | Resend key `manual/<clientId>/<targetDate>/<sentCount>/<sha256>` |
 | E2 | Daily greeting | Daily cron, business days only | 6 | `(client_id, target_date)` per covered client |
 | E3 | Weekly summary | Daily cron, Mondays | 4 | `(type, period_start)` = Monday |
 | E4 | Monthly summary | Daily cron, day 1 | 4 | `(type, period_start)` = day 1 |
 
 ## E1: Manual greeting
-- **When:** the user presses send for a client on the "Cumpleaños" screen.
-- **Content:** one client's greeting image attached. Subject and body: to be defined in Stage 3.
-- **Before sending:** warn if that birthday already has a successful send ([BR-07](business-rules.md#br-07-no-double-send)).
-- **Log:** one row, `type = 'manual'`, with `client_id` and `target_date`.
-- **Open:** whether a resend after a successful send is allowed.
+- **When:** the user presses "Enviar" (or "Volver a enviar") on the greeting page, opened from "Cumpleaños" or from "Clientes" ([spec 09](../specs/09-manual-send.md)).
+- **Recipient:** the address saved in Ajustes (`settings.notify_email`).
+- **Subject:** `Felicitación de <full name> · <birthday date>`, for example `Felicitación de María López · Miércoles 9 de diciembre de 2026`.
+- **Body (text):**
+```
+Felicitación de cumpleaños lista para reenviar. La imagen va adjunta.
+
+Cliente: María López
+Cumpleaños: Miércoles 9 de diciembre de 2026
+Empresa interna: Empresa interna 01
+Empresa cliente: Empresa cliente 03
+Correo: maria@example.com
+Teléfono: 33 1234 5678
+
+Ver en InnovaBirthday: <link>
+```
+- **Content:** the greeting image attached as JPG (`felicitacion-<name>.jpg`). The company, email and phone lines are left out when the client has no value. The link opens the greeting of that client for the same year, in the day view, and it is `APP_URL` plus the path. The HTML version escapes every value.
+- **Before sending:** if that birthday already has a successful send, the user confirms the resend ([BR-07](business-rules.md#br-07-no-double-send)).
+- **Log:** one row per attempt that reaches Resend, `type = 'manual'`, with `client_id`, `target_date`, `recipient`, and `status` `sent` (with `provider_id`) or `failed` (with `error`, Resend's `name: message`).
+- **Resend rule:** the sender `onboarding@resend.dev` delivers only to the address of the Resend account. Any other recipient returns a validation error, which is logged as `failed` and shown as "No se pudo enviar la felicitación. Vuelve a intentarlo." ([architecture.md](architecture.md#6-known-constraint-resend-without-a-custom-domain)).
+- **Idempotency key:** `manual/<clientId>/<targetDate>/<sentCount>/<sha256>`. `sentCount` is the number of successful sends of that birthday, and the hash covers the whole message, the attachment included. Two simultaneous clicks send one email; a confirmed resend has a new `sentCount`, so it is sent; a corrected name changes the hash, so it is sent too.
 
 ## E2: Daily greeting
 - **When:** every business day at 8:00; covers the dates of [BR-03](business-rules.md#br-03-daily-coverage).

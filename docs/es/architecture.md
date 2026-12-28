@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.12)
+# InnovaBirthday: Arquitectura (v0.13)
 
-> Traducción de `architecture.md` v0.12. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.13. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.11. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+Deriva de [product-spec.md](product-spec.md) v0.12. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.13:** la [spec 09](../../specs/es/09-manual-send.md) agrega el envío desde la página de la felicitación a §3 (la página de Ajustes, el acceso a datos del historial de envíos y de ajustes, el armado del correo y el envoltorio de Resend), el cliente con clave de servicio solo para el historial de envíos, las tres variables de entorno nuevas, y la restricción de Resend verificada en §6. §7 da las decisiones de la Etapa 3 tal como se construyeron.
 
 **Cambios v0.12:** la [spec 08](../../specs/es/08-birthdays-screen.md) agrega la pantalla Cumpleaños a §3 (su página, sus tres componentes, sus funciones de periodo y de cumpleaños, y sus dos consultas de datos). §7 dice que la Etapa 3 se divide: la spec 08 es la pantalla y la spec 09 el envío.
 
@@ -60,14 +62,15 @@ src/
     (auth)/login/         página de login, formulario, acción signIn, esquema del login
     (app)/                layout protegido (menú lateral, cerrar sesión) y páginas
                               page.tsx redirige a /birthdays (spec 08)
-    (app)/birthdays/          página Cumpleaños, estado de carga y _components/: period-nav, birthday-filter, birthday-list (spec 08)
+    (app)/birthdays/          página Cumpleaños, estado de carga y _components/: period-nav, birthday-filter, birthday-list (spec 08), con las etiquetas de envío (spec 09)
     (app)/internal-companies/  listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 02)
     (app)/client-companies/    listado, páginas de nueva y editar, Server Actions, formulario y menú de fila (spec 03)
     (app)/clients/            listado, páginas de nueva y editar, Server Actions, esquema, formulario y menú de fila (spec 04)
-                              [id]/greeting/ es la página de felicitación; [id]/greeting/image/ sirve el JPG (spec 07)
+                              [id]/greeting/ es la página de felicitación, con su sección Envío y la acción sendGreeting (spec 09); [id]/greeting/image/ sirve el JPG (spec 07)
     (app)/templates/          listado, páginas de nueva y editar, Server Actions, esquema, formulario, menú de fila y
                               diálogo de reemplazo (spec 06); backgrounds/[path]/ sirve los archivos privados
                               [id]/texts/ es la página Textos con su vista previa; [id]/preview/ sirve la vista previa (spec 07)
+    (app)/settings/          página de Ajustes, Server Action, formulario y esquema: el correo destinatario (spec 09)
     api/cron/daily/       despachador del cron (Etapa 6)
     error.tsx, not-found.tsx
   components/
@@ -84,12 +87,14 @@ src/
     db/
       supabase-server.ts      cliente del servidor (cookies, clave anon, server-only)
       supabase-middleware.ts  refresco de sesión que usa proxy.ts
-                              (cliente con clave de servicio: llega con su primer uso, Etapa 3/4/6)
+                          supabase-admin.ts       cliente con clave de servicio, solo servidor, usado solo para escribir email_log (spec 09)
       internal-companies.ts  acceso a datos de empresas internas, solo servidor (spec 02)
       client-companies.ts    acceso a datos de empresas cliente, solo servidor (spec 03)
       clients.ts             acceso a datos de clientes, solo servidor (spec 04); listBirthdayClients (spec 08)
       templates.ts           acceso a datos de plantillas, solo servidor (spec 06); listAllActiveTemplates (spec 08)
       template-backgrounds.ts  subida, descarga y borrado de archivos de fondo, solo servidor (spec 06)
+      settings.ts            la única fila de ajustes: correo destinatario, solo servidor (spec 09)
+      email-log.ts           historial de envíos (lee con la sesión, inserta con la clave de servicio), solo servidor (spec 09)
       database.types.ts      generado por npm run db:types; no editar
     greetings.ts          felicitación de un cliente: elección de plantilla, textos e imagen, solo servidor (spec 07); el año es un parámetro (spec 08)
     domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (spec 04: fechas de nacimiento, hora de México, mensaje de BR-12)
@@ -97,11 +102,13 @@ src/
                           (spec 06: revisión de archivos de fondo, etiquetas de audiencia)
                           (spec 07: ajustes de texto, texto de cumpleaños y regla de ajuste, petición de vista previa, borrador del formulario)
                           (spec 08: periodos de cumpleaños, cumpleaños en un periodo, etiquetas; templateWarning en template-selection)
-    email/                envoltorio de Resend y armado de correos (Etapa 3)
+                          (spec 09: resumen de envíos de la felicitación, birthdayToGreet, formato de fecha y hora de México)
+    email/                greeting-email.ts (asunto, texto y HTML de E1) y resend.ts, el envoltorio de Resend, solo servidor (spec 09)
     images/               imágenes de felicitación (spec 07): fonts.ts (lee y mide las fuentes), greeting-image.tsx (diseño, textos con next/og, JPG con sharp), fonts/ (cuatro archivos .ttf y sus licencias)
 supabase/
   config.jsonc            configuración local de Supabase (formato de la CLI; registro desactivado)
   migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03, clients de la spec 04, plantillas y eliminación de empresas con plantillas de la spec 06, configuración de plantillas de la spec 07)
+                          email_log y settings de la spec 09 (20261224120000_email_log_settings.sql)
   seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas, 30 empresas cliente y 40 clientes)
 ```
 
@@ -109,7 +116,7 @@ supabase/
 - **Zona horaria:** America/Mexico_City (UTC-6 fijo, sin horario de verano). Los crons de Vercel corren en UTC: 8:00 México = 14:00 UTC. Las fechas de negocio son cadenas `YYYY-MM-DD` en hora de México para evitar errores de desfase.
 - **Hora de envío:** fija en 8:00, definida en `vercel.json`; no se configura desde la pantalla de ajustes en el MVP.
 - **Lógica del dominio:** días hábiles, cobertura, 29 de febrero y selección de plantilla siguen [business-rules.md](business-rules.md) y viven en `src/lib/domain/` con pruebas unitarias.
-- **Seguridad:** variables de entorno validadas al arranque; clave de servicio solo en archivos de servidor; sin registro público en Supabase Auth; middleware que protege todas las rutas salvo `/login` y `/templates/backgrounds/`, que responde 401 por sí misma (spec 06); RLS en todas las tablas ([database.md](database.md#seguridad-a-nivel-de-fila-rls)).
+- **Seguridad:** variables de entorno validadas al arranque; clave de servicio solo en archivos de servidor (spec 09: el historial de envíos lo escribe solo la acción de envío, con supabase-admin.ts); sin registro público en Supabase Auth; middleware que protege todas las rutas salvo `/login` y `/templates/backgrounds/`, que responde 401 por sí misma (spec 06); RLS en todas las tablas ([database.md](database.md#seguridad-a-nivel-de-fila-rls)).
 - **Archivos en Storage (spec 06):** el bucket privado `template-backgrounds` guarda los fondos. El nombre del objeto es un UUID nuevo sin extensión, que se guarda en `background_path`, con el tipo de contenido guardado en el objeto. Un objeto nunca se sobrescribe: un fondo nuevo es un objeto nuevo y su URL puede cachearse. La subida va primero y después se escribe la fila; si la fila falla, el objeto nuevo se elimina. Los borrados van después de la fila: cuando cambia un fondo, se elimina una plantilla o se elimina una empresa, primero se escribe la fila y el objeto anterior se elimina al final. Si un borrado falla, el error se registra y el usuario sigue viendo éxito, porque el archivo sobrante no es accesible desde la aplicación. La única forma de leer un fondo es `GET /templates/backgrounds/[path]`, que revisa la sesión.
 - **Nombres de clientes y servicios de fuentes (spec 07):** las fuentes son los cuatro archivos .ttf del repositorio, que se leen del disco. El nombre de un cliente nunca se envía a un servicio de fuentes: `layoutGreeting` revisa cada carácter antes de dibujar, así que `next/og` nunca pide un glifo que falte.
 - **Pruebas:** unitarias con Vitest en fechas, días hábiles, cobertura, selección de plantilla y, en su etapa, validación de la importación.
@@ -138,11 +145,11 @@ generar cada imagen, enviar UN correo con todas, registrar una fila por cliente 
 - Si falla un día completo, no hay recuperación automática en el MVP: queda en el historial y se envía manualmente (por confirmar en la Etapa 6).
 
 ## 6. Restricción conocida: Resend sin dominio propio
-Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede enviar al correo con el que se registró la cuenta. Funciona en el MVP si la cuenta se crea con el correo del destinatario. Verificar este comportamiento y los límites del plan gratuito en la documentación vigente antes de la Etapa 3.
+Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede enviar al correo con el que se registró la cuenta. La spec 09 lo usa para el MVP: la cuenta se crea con la dirección del destinatario, y el destinatario por defecto es `sol.qfg@innovacorp.mx`. Resend rechaza otras direcciones y el intento queda como `failed`, así que la página de la felicitación muestra el fallo. Verificado en la spec 09 con la dirección de la propia cuenta (aceptado y entregado). Enviar a cualquier otra dirección necesita un dominio verificado, que queda fuera del MVP. Revisar los límites del plan gratuito en la documentación vigente de Resend.
 
 ## 7. Decisiones preliminares por etapa (se confirman en cada spec)
 - **Etapa 2 (decidida en la spec 07):** `next/og` dibuja los textos sobre una imagen transparente de 1700 × 1100; `sharp` los pone sobre el fondo y escribe el JPG final (calidad 90, 4:4:4), así que los fondos CMYK pasan a colores normales. Las fuentes son cuatro archivos .ttf estáticos; `opentype.js` las mide, porque `next/og` no soporta fuentes variables. La felicitación se genera bajo demanda y nunca se guarda.
-- **Etapa 3:** la spec 08 es la pantalla, sin correo. La spec 09 envía con el SDK de Resend, imagen adjunta; el aviso de "ya enviado" consulta `email_log` por `(client_id, target_date)`.
+- **Etapa 3 (decidida y construida en la spec 09):** la spec 08 es la pantalla, sin correo. La spec 09 envía desde la página de la felicitación con el SDK de Resend (fijado en 6.51.2), imagen adjunta como Buffer. La sección Envío lee el último envío del cumpleaños desde `email_log` (`summarizeSends`), y un reenvío necesita la confirmación del usuario. La clave de idempotencia es la de Resend, armada con el cliente, la fecha objetivo, el número de envíos exitosos y un hash del mensaje ([emails.md](emails.md#e1-felicitación-manual)). El destinatario es la única fila de `settings`.
 - **Etapa 4:** correos de resumen como tabla HTML sencilla con enlace al sistema.
 - **Etapa 5:** mapeo de columnas, validación fila por fila con Zod, vista previa antes de confirmar.
 - **Etapa 6:** un correo por ejecución con todas las imágenes adjuntas; verificar el límite de tamaño total de adjuntos de Resend y decidir qué hacer un día con muchos cumpleaños. Pantalla de feriados con alta y baja, precargada con los feriados oficiales de México del año.

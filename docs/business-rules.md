@@ -1,8 +1,10 @@
 **English** · [Español](es/business-rules.md)
 
-# InnovaBirthday: Business rules (v0.5)
+# InnovaBirthday: Business rules (v0.6)
 
-Derived from [product-spec.md](product-spec.md) v0.11. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+Derived from [product-spec.md](product-spec.md) v0.12. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+
+**Changes v0.6:** [spec 09](../specs/09-manual-send.md) makes the manual resend of BR-07 a rule with a confirmation, and BR-13 says that deleting a client deletes its send history.
 
 **Changes v0.5:** [spec 08](../specs/08-birthdays-screen.md) adds BR-16 (the periods of the Cumpleaños screen). BR-15 gives the year of the birthday when the greeting is opened from that screen.
 
@@ -70,7 +72,7 @@ For a client, use the active template of their internal company whose audience m
 When the selected template has no texts saved, the result is "no texts"; the Universal template is not used in its place ([BR-15](#br-15-greeting-texts)).
 
 ## BR-07: No double send
-A client's birthday (client, target date) is greeted at most once with a successful send. The daily run skips birthdays that already have a successful send, manual or daily. A failed send does not count. Whether a manual resend is allowed after a successful send is an open question for Stage 3.
+A client's birthday (client, target date) is greeted at most once with a successful send. The daily run skips birthdays that already have a successful send, manual or daily. A failed send does not count. After a successful send, the daily run never sends again, and a manual resend is allowed only after the user confirms it in a dialog ([spec 09](../specs/09-manual-send.md)). A resend creates another row in the send log, and the Cumpleaños list keeps showing "Enviada".
 
 ## BR-08: Partial failures in the daily email
 If an image cannot be generated (e.g. "no template"), the email is still sent with the other images and lists the failures. Each failure is logged.
@@ -88,7 +90,7 @@ Only active, non-deleted clients are covered by summaries and greetings.
 An internal or client company with active clients cannot be deactivated until those clients are reassigned. Deleting such a company is not blocked by this rule: it deletes its clients too, after a confirmation (see BR-13).
 
 ## BR-13: Soft delete
-Deactivating (`active = false`) is the default, and keeps the history and its references. Physical deletion is the exception, for records that should not exist (test data, mistakes, companies that no longer exist): it removes the row for good, with no undo. Deleting a company also deletes all of its clients and all of its templates (active and inactive) in the same transaction, and their background files after it. The confirmation shows how many of each will be deleted, and a company with clients or templates requires its exact name to be typed. Deleting a client asks for a simple confirmation. What happens to the send history of a deleted client is an open question for Stage 3 ([database.md](database.md#open-questions)).
+Deactivating (`active = false`) is the default, and keeps the history and its references. Physical deletion is the exception, for records that should not exist (test data, mistakes, companies that no longer exist): it removes the row for good, with no undo. Deleting a company also deletes all of its clients and all of its templates (active and inactive) in the same transaction, and their background files after it. The confirmation shows how many of each will be deleted, and a company with clients or templates requires its exact name to be typed. Deleting a client asks for a simple confirmation, and deletes its send history too: its rows in the send log are removed with it ([database.md](database.md#send-log-and-settings-spec-09)). The same happens to the clients of a deleted company. The dialogs say so.
 
 ## BR-14: One active template per company and audience
 A company has at most one active template for each audience. Creating or reactivating a template when another one of the same company and audience is active asks for a confirmation that names the active template. Confirming deactivates that template, which keeps its row and its background file, and activates the new one. Inactive templates have no limit. A template whose internal company is inactive cannot be reactivated. Deactivating a template leaves its company and audience without an active template, so [BR-06](#br-06-template-selection) gives "no template" for those clients.

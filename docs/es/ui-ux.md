@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.9)
+# InnovaBirthday: UI/UX (v0.10)
 
-> Traducción de `ui-ux.md` v0.9. Si difieren, manda la versión en inglés.
+> Traducción de `ui-ux.md` v0.10. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.11. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+Deriva de [product-spec.md](product-spec.md) v0.12. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.10:** la [spec 09](../../specs/es/09-manual-send.md) pasa Ajustes a la Etapa 3 (§2) y agrega a §3 la confirmación de un reenvío y las etiquetas de envío de la lista de Cumpleaños. El botón de envío está en la página de la felicitación, no en la pantalla Cumpleaños.
 
 **Cambios v0.9:** la [spec 08](../../specs/es/08-birthdays-screen.md) hace de Cumpleaños la página de inicio (§2), con las vistas Día, Semana y Mes. §3 agrega las listas por periodo: sin paginación, navegación por periodo que conserva el filtro de empresa, y un enlace directo cuando una fila tiene una sola acción.
 
@@ -36,7 +38,7 @@ Menú lateral después del login; en móvil se vuelve una barra superior plegabl
 | Menú | Pantalla | Etapa |
 |---|---|---|
 | — | Iniciar sesión (`/login`) | 0 |
-| Cumpleaños | Día / Semana / Mes: los cumpleaños de cada periodo, con enlace a la felicitación ([spec 08](../../specs/es/08-birthdays-screen.md)); envío en la spec 09 | 3 |
+| Cumpleaños | Día / Semana / Mes: los cumpleaños de cada periodo, con enlace a la felicitación ([spec 08](../../specs/es/08-birthdays-screen.md)); el botón de envío está en la página de la felicitación (spec 09) | 3 |
 | Clientes | Lista, alta y edición de clientes | 1 |
 | Empresas internas | Lista y formulario de empresas internas | 1 |
 | Empresas cliente | Lista y formulario de empresas cliente | 1 |
@@ -44,7 +46,7 @@ Menú lateral después del login; en móvil se vuelve una barra superior plegabl
 | Feriados | Calendario de feriados | 6 |
 | Historial | Historial de envíos (solo lectura) | 4 |
 | Importar | Importación de hoja de cálculo | 5 |
-| Ajustes | Correo destinatario | 4 |
+| Ajustes | Correo destinatario, un solo campo (spec 09) | 3 |
 
 Inicio después del login (`/`) redirige a **Cumpleaños** (`/birthdays`), primer enlace del menú ([spec 08](../../specs/es/08-birthdays-screen.md)). Por defecto se abre la semana actual.
 
@@ -57,12 +59,13 @@ Inicio después del login (`/`) redirige a **Cumpleaños** (`/birthdays`), prime
 | Subida de archivos | Las reglas (formato, tamaño, dimensiones) se escriben debajo del campo. El navegador revisa tipo y tamaño antes de enviar; el servidor repite las revisiones y además lee las dimensiones. Tras un error se conservan los valores escritos y el archivo elegido. En un formulario de edición se muestra el archivo actual, y uno nuevo es opcional |
 | Reemplazo | Cuando una plantilla nueva o reactivada desactivaría la activa de la misma empresa y audiencia, un diálogo nombra esa plantilla y pide confirmar. Cancelar deja el formulario como está ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)) |
 | Eliminar / desactivar | Desactivar pide un diálogo de confirmación que nombra el elemento; se bloquea con una explicación cuando aplica [BR-12](business-rules.md#br-12-desactivación-de-empresas). Reactivar no pide confirmación. **Eliminar** (permanente) va al final del menú de la fila, después de un separador, con estilo destructivo. Su diálogo nombra el elemento y dice que no se puede deshacer; en una fila activa sugiere Desactivar. Una empresa con clientes o plantillas muestra cuántos de cada uno se eliminarán y exige escribir su nombre exacto |
+| Reenvío | Un cumpleaños que ya se envió pide confirmación antes del siguiente envío: el diálogo indica la fecha y hora del último envío y su destinatario. Cancelar no envía nada, y la página de la felicitación conserva su estado. El texto del botón cambia a "Volver a enviar" ([spec 09](../../specs/es/09-manual-send.md)). |
 | Respuesta | Toast para éxito; mensaje en línea para errores que el usuario puede corregir |
 | Estado vacío | Texto corto más la acción principal (ej. "No hay clientes. Agregar cliente") |
 | Cargando | Skeletons en listas; botón deshabilitado con indicador al enviar |
 | Vista previa en vivo | Un formulario que cambia una imagen muestra la vista previa junto a sus campos (la página Textos, [spec 07](../../specs/es/07-greeting-images.md)). La vista previa sale del mismo código del servidor que la imagen real, se pide 400 ms después del último cambio, y una respuesta vieja nunca reemplaza a una nueva. Los valores que no pasan la validación muestran su error y no hacen ninguna petición. |
 | Errores | Mensaje amable en español, sin detalle técnico; el detalle va a los logs del servidor |
-| Etiquetas de estado | Activo / Inactivo; Enviado / Fallido; Oficial / Empresa |
+| Etiquetas de estado | Activo / Inactivo; Enviado / Fallido; Oficial / Empresa; en la lista de Cumpleaños, Enviada / Envío fallido junto a las etiquetas de aviso ([spec 09](../../specs/es/09-manual-send.md)) |
 
 ## 4. Formatos
 | Elemento | Formato | Ejemplo |

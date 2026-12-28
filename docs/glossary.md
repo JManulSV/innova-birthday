@@ -18,7 +18,8 @@ Archivo único bilingüe. La documentación usa el término en inglés, la inter
 | Destinatario | Recipient | `settings.notify_email` | Internal person who receives the emails and forwards them to the client. |
 | Felicitación | Greeting | `greeting` | Generated image with the client's full name, the birthday day and month, and the year of the greeting: the year of the birthday when it is opened from the Cumpleaños screen ([spec 08](../specs/08-birthdays-screen.md)), otherwise the current year. |
 | Felicitación diaria | Daily greeting | `email_type = 'daily'` | Automatic email with the greetings covered by one run. |
-| Envío manual | Manual send | `email_type = 'manual'` | Greeting sent from the "Cumpleaños" screen. |
+| Envío manual | Manual send | `email_type = 'manual'` | Greeting sent from its page with the "Enviar" button, to the recipient in Ajustes ([spec 09](../specs/09-manual-send.md)). |
+| Reenvío | Repeated send | `email_log` | A send of a birthday that already has a successful send. It needs the user's confirmation ([BR-07](business-rules.md#br-07-no-double-send)). |
 | Resumen mensual | Monthly summary | `email_type = 'monthly'` | Email on day 1 with the month's birthdays by week. |
 | Resumen semanal | Weekly summary | `email_type = 'weekly'` | Email every Monday with the week's birthdays. |
 | Día hábil | Business day | `isBusinessDay` | Monday to Friday that is not a holiday. |
@@ -28,7 +29,7 @@ Archivo único bilingüe. La documentación usa el término en inglés, la inter
 | Cobertura | Coverage | `coveredDates` | Dates covered by one daily run ([BR-03](business-rules.md#br-03-daily-coverage)). |
 | Fecha objetivo | Target date | `target_date` | Date a birthday falls on, in that date's own year ([BR-04](business-rules.md#br-04-birthday-target-date)). |
 | Historial de envíos | Send history | `email_log` | Log of every send, successful or failed. |
-| Ajustes | Settings | `settings` | System settings (recipient email). |
+| Ajustes | Settings | `settings` | Settings screen, with the recipient email (one row). |
 | Importación | Import | `import` | Loading clients from .xlsx/.csv. |
 | Borrado lógico | Soft delete | `active = false` | Deactivate instead of deleting. |
 | Etapa | Stage | — | Block of the roadmap; built through one or more specs. |
