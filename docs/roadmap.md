@@ -4,7 +4,7 @@
 
 Derived from [product-spec.md](product-spec.md) v0.12. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
 
-**Changes v0.16:** Stage 3 is defined: [`09-manual-send`](../specs/09-manual-send.md) covers the send from the greeting page and the Ajustes screen, which moves here from Stage 4. Spec 09 is `Approved`, its ten steps are built on its branch, and its acceptance criteria wait for the Resend account. Stage 4 keeps the summaries and history; its spec is `10-summaries-history`. The default recipient is `sol.qfg@innovacorp.mx`, and the Resend account is to be created with that address.
+**Changes v0.16:** Stage 3 is defined: [`09-manual-send`](../specs/09-manual-send.md) covers the send from the greeting page and the Ajustes screen, which moves here from Stage 4. Spec 09 is `Implemented`: its ten steps are built on its branch, and its acceptance criteria are checked except the CI on the pull request. Stage 4 keeps the summaries and history; its spec is `10-summaries-history`. The default recipient is `sol.qfg@innovacorp.mx`, and the Resend account is to be created with that address.
 
 **Changes v0.15:** `08-birthdays-screen` is `Implemented`. Its acceptance criteria are checked, except three that stay open: the CI on the pull request, the "Hoy" badge with the Mexico date when it differs from the server's, and the empty month message without a company filter (every month has active clients in the test data).
 
@@ -54,7 +54,7 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | 1 | 0. Foundation and access | Defined | [`01-base-and-auth`](../specs/01-base-and-auth.md) | `Implemented` | — |
 | 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Stage 0 |
 | 3 | 2. Templates and images | Defined | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
-| 4 | 3. Manual sending and settings | Defined | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Approved`, steps done, criteria pending | Resend account (`09` only) |
+| 4 | 3. Manual sending and settings | Defined | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Implemented` | Resend account (`09` only) |
 | 5 | 4. Summaries and history | Partially defined | `10-summaries-history` | Not started | Email format |
 | 6 | 6. Daily greeting and holidays | Partially defined | `11-holidays`, `12-daily-greeting` | Not started | Recovery policy |
 | 7 | 5. Spreadsheet import | To be detailed | `13-import` | Not started | Real Excel file |

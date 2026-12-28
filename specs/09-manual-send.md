@@ -1,6 +1,6 @@
 # SPEC 09 — Manual send
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 04, SPEC 05, SPEC 07, SPEC 08
 > **Date:** 2026-12-24
 > **Objective:** Let signed-in users email a client's greeting image to the internal recipient from the greeting page, with every attempt logged and a warning before sending the same birthday again.
@@ -324,31 +324,31 @@ src/
 ## Acceptance criteria
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
-- [ ] `npm run db:reset` applies the migration with no errors.
-- [ ] A signed-in user can read `email_log` but cannot insert, update or delete its rows through the Supabase API. An anonymous user can read neither table.
-- [ ] The app starts without `RESEND_API_KEY`. In that case "Enviar" shows "El envío de correos todavía no está configurado." and writes no row.
-- [ ] "Ajustes" is the last item of the menu. Saving a valid email keeps it after a reload, and an invalid one shows its message and saves nothing.
-- [ ] Without a recipient, the greeting page shows "Falta el correo del destinatario." with the link to Ajustes, and no send button.
-- [ ] **(Resend)** "Enviar" delivers one email to the recipient, with the same image that "Descargar" saves.
-- [ ] **(Resend)** The email has the subject and lines of the "Email" section. A client without client company, email or phone has no empty lines.
-- [ ] **(Resend)** The link in the email opens the greeting of that client with the same year when there is a session.
-- [ ] Each attempt that reaches Resend writes one row, `sent` with its `provider_id` or `failed` with its `error`.
-- [ ] A failed send shows "No se pudo enviar la felicitación. Vuelve a intentarlo.", with no technical detail.
-- [ ] After a successful send, the page shows the date, time in Mexico and recipient without reloading, and the button says "Volver a enviar".
-- [ ] "Volver a enviar" opens the dialog. "Cancelar" sends nothing, and confirming sends another email and writes another row.
-- [ ] If the greeting was sent from another tab, "Enviar" opens the dialog instead of sending.
-- [ ] Two simultaneous sends of the same greeting use the same idempotency key (unit test).
-- [ ] A greeting opened from Cumpleaños for January 2027 is logged with a `target_date` in 2027. Opened from Clientes, it uses the current year, and the page shows that date before sending.
-- [ ] A client born on 02-29 is logged with `target_date` 2027-02-28 for 2027.
-- [ ] A year in which the client had not been born, or the birth year itself, shows "Esa fecha no es un cumpleaños de este cliente." and a forged request sends nothing.
-- [ ] Cumpleaños shows "Enviada" after a success, even if a later resend failed, and "Envío fallido" when every attempt failed. A birthday of another year shows no badge.
-- [ ] A client whose greeting cannot be made shows its message, as before, and no "Envío" section.
-- [ ] Deleting a client, or a company with clients, deletes their rows of `email_log`, and both dialogs say so.
-- [ ] `sendGreeting` and `saveSettings` do nothing without a session.
-- [ ] The service role key does not appear in the files of `.next/static`.
-- [ ] On a phone-width screen, the greeting page and Ajustes have no horizontal scroll.
-- [ ] Every created or changed module and exported symbol has its TSDoc comment (vendored `src/components/ui/` and `database.types.ts` excluded).
-- [ ] The documents in step 10 and their `docs/es/` copies are updated.
+- [x] `npm run db:reset` applies the migration with no errors.
+- [x] A signed-in user can read `email_log` but cannot insert, update or delete its rows through the Supabase API. An anonymous user can read neither table.
+- [x] The app starts without `RESEND_API_KEY`. In that case "Enviar" shows "El envío de correos todavía no está configurado." and writes no row.
+- [x] "Ajustes" is the last item of the menu. Saving a valid email keeps it after a reload, and an invalid one shows its message and saves nothing.
+- [x] Without a recipient, the greeting page shows "Falta el correo del destinatario." with the link to Ajustes, and no send button.
+- [x] **(Resend)** "Enviar" delivers one email to the recipient, with the same image that "Descargar" saves.
+- [x] **(Resend)** The email has the subject and lines of the "Email" section. A client without client company, email or phone has no empty lines.
+- [x] **(Resend)** The link in the email opens the greeting of that client with the same year when there is a session.
+- [x] Each attempt that reaches Resend writes one row, `sent` with its `provider_id` or `failed` with its `error`.
+- [x] A failed send shows "No se pudo enviar la felicitación. Vuelve a intentarlo.", with no technical detail.
+- [x] After a successful send, the page shows the date, time in Mexico and recipient without reloading, and the button says "Volver a enviar".
+- [x] "Volver a enviar" opens the dialog. "Cancelar" sends nothing, and confirming sends another email and writes another row.
+- [x] If the greeting was sent from another tab, "Enviar" opens the dialog instead of sending.
+- [x] Two simultaneous sends of the same greeting use the same idempotency key (unit test).
+- [x] A greeting opened from Cumpleaños for January 2027 is logged with a `target_date` in 2027. Opened from Clientes, it uses the current year, and the page shows that date before sending.
+- [x] A client born on 02-29 is logged with `target_date` 2027-02-28 for 2027.
+- [x] A year in which the client had not been born, or the birth year itself, shows "Esa fecha no es un cumpleaños de este cliente." and a forged request sends nothing.
+- [x] Cumpleaños shows "Enviada" after a success, even if a later resend failed, and "Envío fallido" when every attempt failed. A birthday of another year shows no badge.
+- [x] A client whose greeting cannot be made shows its message, as before, and no "Envío" section.
+- [x] Deleting a client, or a company with clients, deletes their rows of `email_log`, and both dialogs say so.
+- [x] `sendGreeting` and `saveSettings` do nothing without a session.
+- [x] The service role key does not appear in the files of `.next/static`.
+- [x] On a phone-width screen, the greeting page and Ajustes have no horizontal scroll.
+- [x] Every created or changed module and exported symbol has its TSDoc comment (vendored `src/components/ui/` and `database.types.ts` excluded).
+- [x] The documents in step 10 and their `docs/es/` copies are updated.
 
 ## Decisions
 

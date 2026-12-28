@@ -4,7 +4,7 @@
 
 > Traducción de `specs/09-manual-send.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depende de:** SPEC 04, SPEC 05, SPEC 07, SPEC 08
 > **Fecha:** 2026-12-24
 > **Objetivo:** Permitir a los usuarios con sesión enviar por correo la imagen de felicitación de un cliente al destinatario interno desde la página de felicitación, con cada intento registrado y un aviso antes de enviar otra vez el mismo cumpleaños.
@@ -328,31 +328,31 @@ src/
 ## Criterios de aceptación
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan en local, y el flujo de CI pasa en el pull request.
-- [ ] `npm run db:reset` aplica la migración sin errores.
-- [ ] Un usuario con sesión puede leer `email_log`, pero no insertar, cambiar ni borrar sus filas por la API de Supabase. Un usuario anónimo no puede leer ninguna de las dos tablas.
-- [ ] La app arranca sin `RESEND_API_KEY`. En ese caso "Enviar" muestra "El envío de correos todavía no está configurado." y no escribe ninguna fila.
-- [ ] "Ajustes" es el último elemento del menú. Un correo válido se conserva después de recargar, y uno inválido muestra su mensaje y no guarda nada.
-- [ ] Sin destinatario, la página de felicitación muestra "Falta el correo del destinatario." con el enlace a Ajustes, y sin botón de envío.
-- [ ] **(Resend)** "Enviar" entrega un correo al destinatario, con la misma imagen que guarda "Descargar".
-- [ ] **(Resend)** El correo tiene el asunto y las líneas de la sección "Correo". Un cliente sin empresa cliente, correo o teléfono no deja líneas vacías.
-- [ ] **(Resend)** El enlace del correo abre la felicitación de ese cliente con el mismo año cuando hay sesión.
-- [ ] Cada intento que llega a Resend escribe una fila, `sent` con su `provider_id` o `failed` con su `error`.
-- [ ] Un envío fallido muestra "No se pudo enviar la felicitación. Vuelve a intentarlo.", sin detalle técnico.
-- [ ] Después de un envío exitoso, la página muestra la fecha, la hora de México y el destinatario sin recargar, y el botón dice "Volver a enviar".
-- [ ] "Volver a enviar" abre el diálogo. "Cancelar" no envía nada, y confirmar envía otro correo y escribe otra fila.
-- [ ] Si la felicitación se envió desde otra pestaña, "Enviar" abre el diálogo en lugar de enviar.
-- [ ] Dos envíos simultáneos de la misma felicitación usan la misma clave de idempotencia (prueba unitaria).
-- [ ] Una felicitación abierta desde Cumpleaños para enero de 2027 se registra con un `target_date` de 2027. Abierta desde Clientes usa el año actual, y la página muestra esa fecha antes de enviar.
-- [ ] Un cliente nacido el 29-02 se registra con `target_date` 2027-02-28 para 2027.
-- [ ] Un año en que el cliente no había nacido, o el mismo año de nacimiento, muestra "Esa fecha no es un cumpleaños de este cliente." y una petición falsificada no envía nada.
-- [ ] Cumpleaños muestra "Enviada" después de un éxito, aunque un reenvío posterior haya fallado, y "Envío fallido" cuando todos los intentos fallaron. El cumpleaños de otro año no muestra insignia.
-- [ ] Un cliente cuya felicitación no se puede generar muestra su mensaje, como antes, y no tiene sección "Envío".
-- [ ] Eliminar un cliente, o una empresa con clientes, elimina sus filas de `email_log`, y los dos diálogos lo dicen.
-- [ ] `sendGreeting` y `saveSettings` no hacen nada sin sesión.
-- [ ] La clave de service role no aparece en los archivos de `.next/static`.
-- [ ] En una pantalla de ancho de teléfono, la página de felicitación y Ajustes no tienen desplazamiento horizontal.
-- [ ] Cada módulo y símbolo exportado que se crea o cambia tiene su comentario TSDoc (sin contar `src/components/ui/` ni `database.types.ts`).
-- [ ] Los documentos del paso 10 y sus copias en `docs/es/` están actualizados.
+- [x] `npm run db:reset` aplica la migración sin errores.
+- [x] Un usuario con sesión puede leer `email_log`, pero no insertar, cambiar ni borrar sus filas por la API de Supabase. Un usuario anónimo no puede leer ninguna de las dos tablas.
+- [x] La app arranca sin `RESEND_API_KEY`. En ese caso "Enviar" muestra "El envío de correos todavía no está configurado." y no escribe ninguna fila.
+- [x] "Ajustes" es el último elemento del menú. Un correo válido se conserva después de recargar, y uno inválido muestra su mensaje y no guarda nada.
+- [x] Sin destinatario, la página de felicitación muestra "Falta el correo del destinatario." con el enlace a Ajustes, y sin botón de envío.
+- [x] **(Resend)** "Enviar" entrega un correo al destinatario, con la misma imagen que guarda "Descargar".
+- [x] **(Resend)** El correo tiene el asunto y las líneas de la sección "Correo". Un cliente sin empresa cliente, correo o teléfono no deja líneas vacías.
+- [x] **(Resend)** El enlace del correo abre la felicitación de ese cliente con el mismo año cuando hay sesión.
+- [x] Cada intento que llega a Resend escribe una fila, `sent` con su `provider_id` o `failed` con su `error`.
+- [x] Un envío fallido muestra "No se pudo enviar la felicitación. Vuelve a intentarlo.", sin detalle técnico.
+- [x] Después de un envío exitoso, la página muestra la fecha, la hora de México y el destinatario sin recargar, y el botón dice "Volver a enviar".
+- [x] "Volver a enviar" abre el diálogo. "Cancelar" no envía nada, y confirmar envía otro correo y escribe otra fila.
+- [x] Si la felicitación se envió desde otra pestaña, "Enviar" abre el diálogo en lugar de enviar.
+- [x] Dos envíos simultáneos de la misma felicitación usan la misma clave de idempotencia (prueba unitaria).
+- [x] Una felicitación abierta desde Cumpleaños para enero de 2027 se registra con un `target_date` de 2027. Abierta desde Clientes usa el año actual, y la página muestra esa fecha antes de enviar.
+- [x] Un cliente nacido el 29-02 se registra con `target_date` 2027-02-28 para 2027.
+- [x] Un año en que el cliente no había nacido, o el mismo año de nacimiento, muestra "Esa fecha no es un cumpleaños de este cliente." y una petición falsificada no envía nada.
+- [x] Cumpleaños muestra "Enviada" después de un éxito, aunque un reenvío posterior haya fallado, y "Envío fallido" cuando todos los intentos fallaron. El cumpleaños de otro año no muestra insignia.
+- [x] Un cliente cuya felicitación no se puede generar muestra su mensaje, como antes, y no tiene sección "Envío".
+- [x] Eliminar un cliente, o una empresa con clientes, elimina sus filas de `email_log`, y los dos diálogos lo dicen.
+- [x] `sendGreeting` y `saveSettings` no hacen nada sin sesión.
+- [x] La clave de service role no aparece en los archivos de `.next/static`.
+- [x] En una pantalla de ancho de teléfono, la página de felicitación y Ajustes no tienen desplazamiento horizontal.
+- [x] Cada módulo y símbolo exportado que se crea o cambia tiene su comentario TSDoc (sin contar `src/components/ui/` ni `database.types.ts`).
+- [x] Los documentos del paso 10 y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 
