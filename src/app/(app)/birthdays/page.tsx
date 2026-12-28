@@ -9,6 +9,7 @@ import type { Metadata } from "next";
 
 import { parseDate, parseView } from "@/lib/birthday-params";
 import { listBirthdayClients, listSelectableCompanies } from "@/lib/db/clients";
+import { listGreetingSends } from "@/lib/db/email-log";
 import { listAllActiveTemplates } from "@/lib/db/templates";
 import type { Audience } from "@/lib/domain/template-audience";
 import {
@@ -18,6 +19,7 @@ import {
 } from "@/lib/domain/birthday-period";
 import { periodTitle } from "@/lib/domain/birthday-labels";
 import { groupByBirthday } from "@/lib/domain/birthdays";
+import { birthdayKey, summarizeByBirthday } from "@/lib/domain/greeting-sends";
 import { todayInMexico } from "@/lib/domain/mexico-date";
 import { templateWarning } from "@/lib/domain/template-selection";
 import { parseCompanyParam } from "@/lib/list-params";
@@ -51,11 +53,13 @@ export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
   const internalCompany = parseCompanyParam(params.internalCompany);
   const period = getPeriod(view, date);
 
-  const [clients, templates, companies] = await Promise.all([
+  const [clients, templates, companies, sends] = await Promise.all([
     listBirthdayClients({ months: monthsInPeriod(period), internalCompany }),
     listAllActiveTemplates(),
     listSelectableCompanies(),
+    listGreetingSends({ from: period.from, to: period.to }),
   ]);
+  const summaries = summarizeByBirthday(sends);
 
   const templatesByCompany = new Map<
     string,
@@ -73,6 +77,7 @@ export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
       fullName: client.full_name,
       internalCompany: client.internal_company.name,
       clientCompany: client.client_company?.name ?? null,
+      send: summaries.get(birthdayKey(client.id, day.date))?.status ?? null,
       warning: templateWarning(
         client.gender,
         templatesByCompany.get(client.internal_company_id) ?? [],

@@ -1,9 +1,11 @@
 /**
  * The day blocks of the Cumpleaños screen: one block per day with birthdays,
- * each client with its companies and, when the greeting cannot be made, a
- * badge saying why. Server component; the page passes the rows ready to show.
+ * each client with its companies, its send badge ("Enviada" or "Envío fallido",
+ * SPEC 09) and, when the greeting cannot be made, a badge saying why. Server
+ * component; the page passes the rows ready to show.
  *
  * @see SPEC 08, "Screen"
+ * @see SPEC 09, "Screens"
  */
 import Link from "next/link";
 
@@ -21,11 +23,19 @@ export type ListedClient = {
   fullName: string;
   internalCompany: string;
   clientCompany: string | null;
+  /** Status of the latest send of this birthday, or `null` when never sent. */
+  send: "sent" | "failed" | null;
   warning: "no-template" | "no-texts" | null;
 };
 
 /** One day of the list, with the clients whose birthday is that day. */
 export type ListedDay = { date: string; clients: ListedClient[] };
+
+/** Spanish labels of the badges that show the send status (SPEC 09). */
+const SEND_LABELS = {
+  sent: "Enviada",
+  failed: "Envío fallido",
+} as const;
 
 /** Spanish labels of the badges that explain why a greeting cannot be made. */
 const WARNING_LABELS = {
@@ -85,6 +95,12 @@ export function BirthdayList({
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    {client.send === "sent" && (
+                      <Badge variant="secondary">{SEND_LABELS.sent}</Badge>
+                    )}
+                    {client.send === "failed" && (
+                      <Badge variant="destructive">{SEND_LABELS.failed}</Badge>
+                    )}
                     {client.warning && (
                       <Badge variant="destructive">
                         {WARNING_LABELS[client.warning]}
