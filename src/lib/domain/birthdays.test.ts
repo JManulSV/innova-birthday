@@ -2,7 +2,12 @@
  * Tests for birthdays inside a period (SPEC 08, step 1). Covers BR-04 and BR-05.
  */
 import { describe, expect, it } from "vitest";
-import { birthdayInPeriod, birthdayInYear, groupByBirthday } from "./birthdays";
+import {
+  birthdayInPeriod,
+  birthdayInYear,
+  birthdayToGreet,
+  groupByBirthday,
+} from "./birthdays";
 
 describe("birthdayInYear (BR-05)", () => {
   it("moves February 29 to February 28 in a non-leap year", () => {
@@ -91,5 +96,28 @@ describe("groupByBirthday", () => {
     expect(
       groupByBirthday(clients, { from: "2027-04-01", to: "2027-04-30" }),
     ).toEqual([]);
+  });
+});
+
+describe("birthdayToGreet (SPEC 09, BR-05)", () => {
+  it("gives the birthday of a later year", () => {
+    expect(birthdayToGreet("1990-01-02", 2027)).toBe("2027-01-02");
+  });
+
+  it("moves February 29 to February 28 in a non-leap year", () => {
+    expect(birthdayToGreet("1992-02-29", 2027)).toBe("2027-02-28");
+  });
+
+  it("keeps February 29 in a leap year", () => {
+    expect(birthdayToGreet("1992-02-29", 2028)).toBe("2028-02-29");
+  });
+
+  it("returns null for the birth year itself, even when it is the birth date", () => {
+    expect(birthdayToGreet("1992-02-29", 1992)).toBeNull();
+    expect(birthdayToGreet("1990-01-02", 1990)).toBeNull();
+  });
+
+  it("returns null for a year before the birth", () => {
+    expect(birthdayToGreet("1990-01-02", 1989)).toBeNull();
   });
 });

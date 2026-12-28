@@ -18,17 +18,70 @@ import {
   parseDate,
   parseView,
 } from "@/lib/birthday-params";
-import { getClient } from "@/lib/db/clients";
+import { getClient, type ClientRow } from "@/lib/db/clients";
+import { listGreetingSends } from "@/lib/db/email-log";
+import { getNotifyEmail } from "@/lib/db/settings";
+import { birthdayToGreet } from "@/lib/domain/birthdays";
+import { periodTitle } from "@/lib/domain/birthday-labels";
 import { greetingErrorMessage } from "@/lib/domain/greeting-error";
-import { greetingYear, todayInMexico } from "@/lib/domain/mexico-date";
+import {
+  formatMexicoDateTime,
+  greetingYear,
+  todayInMexico,
+} from "@/lib/domain/mexico-date";
+import { summarizeSends, type SendSummary } from "@/lib/domain/greeting-sends";
 import { IMAGE_HEIGHT, IMAGE_WIDTH } from "@/lib/domain/template-config";
 import { prepareGreeting } from "@/lib/greetings";
 import { parseCompanyParam } from "@/lib/list-params";
+
+import { SendGreeting } from "./_components/send-greeting";
 
 /** Page title shown in the browser tab. */
 export const metadata: Metadata = {
   title: "Felicitación · InnovaBirthday",
 };
+
+/**
+ * What the "Envío" section shows for one birthday (SPEC 09, "Screens").
+ * `not-birthday` and `no-recipient` show a message and no send button.
+ */
+type SendSection =
+  | { kind: "not-birthday" }
+  | { kind: "no-recipient"; dateTitle: string }
+  | {
+      kind: "ready";
+      dateTitle: string;
+      recipient: string;
+      last: SendSummary | null;
+    };
+
+/**
+ * Loads the data of the "Envío" section: the birthday, the recipient of
+ * Ajustes and the latest send of that birthday.
+ *
+ * @param client - The client, with the columns of `getClient`.
+ * @param year - The year of the birthday shown on the page.
+ * @returns The state of the section.
+ * @throws The Supabase error when a query fails.
+ */
+async function loadSendSection(
+  client: ClientRow,
+  year: number,
+): Promise<SendSection> {
+  const targetDate = birthdayToGreet(client.birth_date, year);
+  if (!targetDate) return { kind: "not-birthday" };
+
+  const dateTitle = periodTitle("day", { from: targetDate, to: targetDate });
+  const recipient = await getNotifyEmail();
+  if (!recipient) return { kind: "no-recipient", dateTitle };
+
+  const sends = await listGreetingSends({
+    from: targetDate,
+    to: targetDate,
+    clientId: client.id,
+  });
+  return { kind: "ready", dateTitle, recipient, last: summarizeSends(sends) };
+}
 
 /**
  * Shows the greeting of one client, or why it cannot be made.
@@ -59,6 +112,7 @@ export default async function ClientGreetingPage(
     : undefined;
   const prepared = await prepareGreeting(client, year);
   const imageHref = `/clients/${client.id}/greeting/image?year=${year}`;
+  const section = prepared.ok ? await loadSendSection(client, year) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,6 +140,7 @@ export default async function ClientGreetingPage(
             width={IMAGE_WIDTH}
             height={IMAGE_HEIGHT}
             unoptimized
+            priority
             className="h-auto w-full max-w-3xl rounded-lg border"
           />
           <a
@@ -94,6 +149,13 @@ export default async function ClientGreetingPage(
           >
             Descargar
           </a>
+          {section && (
+            <SendSectionView
+              clientId={client.id}
+              year={year}
+              section={section}
+            />
+          )}
         </>
       ) : (
         <div className="flex flex-col gap-3">
@@ -121,5 +183,73 @@ export default async function ClientGreetingPage(
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * The "Envío" section below the image: the birthday, the recipient, the last
+ * send and the send button when the greeting can be sent.
+ *
+ * @param props.clientId - Id of the client.
+ * @param props.year - Year of the birthday shown on the page.
+ * @param props.section - The state of the section, from `loadSendSection`.
+ */
+function SendSectionView({
+  clientId,
+  year,
+  section,
+}: {
+  clientId: string;
+  year: number;
+  section: SendSection;
+}) {
+  return (
+    <section className="flex flex-col gap-3 border-t pt-6">
+      <h2 className="text-lg font-semibold">Envío</h2>
+
+      {section.kind === "not-birthday" && (
+        <p role="alert" className="text-destructive">
+          Esa fecha no es un cumpleaños de este cliente.
+        </p>
+      )}
+
+      {section.kind === "no-recipient" && (
+        <>
+          <p>Cumpleaños: {section.dateTitle}</p>
+          <p role="alert" className="text-destructive">
+            Falta el correo del destinatario.
+          </p>
+          <Link
+            href="/settings"
+            className={buttonVariants({
+              variant: "outline",
+              className: "w-fit",
+            })}
+          >
+            Ir a Ajustes
+          </Link>
+        </>
+      )}
+
+      {section.kind === "ready" && (
+        <>
+          <p>Cumpleaños: {section.dateTitle}</p>
+          <p>Destinatario: {section.recipient}</p>
+          {section.last?.status === "sent" && (
+            <p className="text-sm text-muted-foreground">
+              Enviada el {formatMexicoDateTime(section.last.sentAt)} a{" "}
+              {section.last.recipient}.
+            </p>
+          )}
+          {section.last?.status === "failed" && (
+            <p className="text-sm text-muted-foreground">
+              El último intento falló el{" "}
+              {formatMexicoDateTime(section.last.sentAt)}.
+            </p>
+          )}
+          <SendGreeting clientId={clientId} year={year} last={section.last} />
+        </>
+      )}
+    </section>
   );
 }

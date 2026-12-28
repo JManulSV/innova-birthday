@@ -18,6 +18,7 @@ const SECTIONS = [
   { href: "/client-companies", label: "Empresas cliente" },
   { href: "/clients", label: "Clientes" },
   { href: "/templates", label: "Plantillas" },
+  { href: "/settings", label: "Ajustes" },
 ];
 
 /**

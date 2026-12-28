@@ -46,15 +46,21 @@ describe("isConfirmationMatch", () => {
 });
 
 describe("deletionWarning", () => {
+  it("does not mention the send history when the company has no clients", () => {
+    expect(deletionWarning({ clients: 0, templates: 2 })).not.toContain(
+      "historial de envíos",
+    );
+  });
+
   it("uses the singular text for one client", () => {
     expect(deletionWarning({ clients: 1, templates: 0 })).toBe(
-      "Se eliminarán permanentemente la empresa y su único cliente. Esta acción no se puede deshacer.",
+      "Se eliminarán permanentemente la empresa y su único cliente. También se eliminará el historial de envíos de sus clientes. Esta acción no se puede deshacer.",
     );
   });
 
   it("shows the number of clients when there are several", () => {
     expect(deletionWarning({ clients: 5, templates: 0 })).toBe(
-      "Se eliminarán permanentemente la empresa y sus 5 clientes (activos e inactivos). Esta acción no se puede deshacer.",
+      "Se eliminarán permanentemente la empresa y sus 5 clientes (activos e inactivos). También se eliminará el historial de envíos de sus clientes. Esta acción no se puede deshacer.",
     );
   });
 
@@ -73,11 +79,11 @@ describe("deletionWarning", () => {
   it.each([
     [
       { clients: 1, templates: 1 },
-      "Se eliminarán permanentemente la empresa, 1 cliente y 1 plantilla (activos e inactivos). Esta acción no se puede deshacer.",
+      "Se eliminarán permanentemente la empresa, 1 cliente y 1 plantilla (activos e inactivos). También se eliminará el historial de envíos de sus clientes. Esta acción no se puede deshacer.",
     ],
     [
       { clients: 20, templates: 3 },
-      "Se eliminarán permanentemente la empresa, 20 clientes y 3 plantillas (activos e inactivos). Esta acción no se puede deshacer.",
+      "Se eliminarán permanentemente la empresa, 20 clientes y 3 plantillas (activos e inactivos). También se eliminará el historial de envíos de sus clientes. Esta acción no se puede deshacer.",
     ],
   ])("counts both clients and templates for %j", (contents, expected) => {
     expect(deletionWarning(contents)).toBe(expected);

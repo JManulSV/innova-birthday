@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.13)
+# InnovaBirthday: Base de datos (v0.14)
 
-> Traducción de `database.md` v0.13. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.14. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.11. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+Deriva de [product-spec.md](product-spec.md) v0.12. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.14:** la [spec 09](../../specs/es/09-manual-send.md) crea `email_log` y `settings` (migración `20261224120000_email_log_settings.sql`). Las dos tienen RLS y privilegios explícitos: `authenticated` no puede escribir el historial de envíos, y `anon` no tiene acceso. Al eliminar un cliente se elimina también su historial de envíos. Se cierran las dos preguntas abiertas de la Etapa 3.
 
 **Cambios v0.13:** sin cambios de esquema por la [spec 08](../../specs/es/08-birthdays-screen.md): la pantalla Cumpleaños lee la columna `birth_month` existente de `clients` y la tabla `templates`. La pregunta abierta sobre los envíos manuales ahora nombra `09-manual-send`.
 
@@ -156,19 +158,20 @@ create table holidays (                    -- calendario de feriados (editable)
 create table email_log (
   id uuid primary key default gen_random_uuid(),
   type email_type not null,
-  client_id uuid references clients(id),   -- manual y daily
+  client_id uuid references clients(id) on delete cascade,  -- manual y daily; borrar un cliente borra su historial
   target_date date,                        -- manual y daily: fecha de cumpleaños cubierta, con su propio año (BR-04)
-  period_start date,                       -- weekly (lunes) y monthly (día 1)
+  period_start date,                       -- weekly (lunes) y monthly (día 1); lo añade la spec 10
   recipient text not null,
   status send_status not null,
   provider_id text,                        -- id del mensaje en Resend
   error text,
-  sent_at timestamptz not null default now()
+  sent_at timestamptz not null default now(),
+  check (type not in ('manual','daily') or (client_id is not null and target_date is not null))
 );
 
-create table settings (                    -- una sola fila
+create table settings (                    -- una sola fila; sin fila significa "todavía no hay destinatario"
   id int primary key default 1 check (id = 1),
-  notify_email text not null,
+  notify_email text not null check (char_length(notify_email) between 3 and 254),
   updated_at timestamptz not null default now()
 );
 ```
@@ -181,7 +184,7 @@ create unique index email_log_daily_uniq
   on email_log (client_id, target_date) where type = 'daily' and status = 'sent';
 ```
 - La ejecución diaria también revisa, antes de enviar, si ya hay un envío `manual` exitoso ([BR-07](business-rules.md#br-07-sin-envíos-dobles)).
-- **Abierta (Etapa 3):** si no se permiten reenvíos manuales, el segundo índice pasa a ser `where type in ('manual','daily') and status = 'sent'`.
+- Los envíos manuales no tienen índice único: un reenvío después de un envío exitoso se permite cuando el usuario lo confirma ([BR-07](business-rules.md#br-07-sin-envíos-dobles), [spec 09](../../specs/es/09-manual-send.md)). La idempotencia de un envío manual es la clave de Resend, no la de la base de datos ([emails.md](emails.md#e1-felicitación-manual)).
 - Aunque el correo diario es uno por ejecución, `email_log` tiene una fila por cliente cubierto, para evitar duplicados y mostrar el historial por cliente.
 
 ## Reglas
@@ -198,6 +201,14 @@ create unique index email_log_daily_uniq
 - Ambas son `security invoker` con `search_path = ''`. El permiso de ejecución se quita de `public` y `anon` y se concede solo a `authenticated`. Una segunda plantilla activa sin `p_replace_id` falla con el error `23505`, y nada cambia.
 - El bucket de fondos es privado, solo admite PNG y JPG, y tiene un límite de 4 MB (`file_size_limit 4194304`).
 
+## Registro de envíos y ajustes (spec 09)
+- `email_log` tiene una fila por cada intento de envío, exitoso o fallido. `type` es `email_type` (`manual`, `daily`, `weekly`, `monthly`) y `status` es `send_status` (`sent`, `failed`). `provider_id` es el id del mensaje en Resend, y `error` es el `name: message` de Resend. Solo `insertEmailLog` escribe en la tabla, con la clave de servicio.
+- `settings` es una sola fila (`id = 1`). Sin fila no hay destinatario todavía, y la página de la felicitación pide configurarlo en Ajustes.
+- Privilegios: `authenticated` lee `email_log`, y lee, inserta y actualiza `settings`; no tiene `delete` sobre `settings` y no puede escribir el historial. `service_role` lee e inserta en `email_log` y lee `settings`. `anon` no tiene nada. La migración primero quita todos los privilegios a los tres roles, porque los valores por defecto de Supabase incluyen `TRUNCATE`, que salta RLS y podría vaciar el historial.
+- Políticas: `email_log_select` para `authenticated`, y `settings_select`, `settings_insert` y `settings_update` para `authenticated`. `email_log` no tiene política de insertar, actualizar ni borrar.
+- Al eliminar un cliente, con un `delete` directo o con las funciones de [Eliminación de empresas](#eliminación-de-empresas-spec-05), sus filas de `email_log` se borran en cascada.
+- La clave de idempotencia de un envío manual no se guarda en la base de datos: la app la envía a Resend (`manual/<clientId>/<targetDate>/<sentCount>/<sha256>`), que la conserva 24 horas.
+
 ## Eliminación de empresas (spec 05)
 - `delete_client_company(p_id uuid)` elimina una empresa cliente y todos los clientes que apuntan a ella, activos e inactivos, en una sola transacción. Devuelve el número de clientes eliminados, o `null` si la empresa no existe.
 - `delete_internal_company(p_id uuid)` también elimina las plantillas de la empresa, activas e inactivas. Devuelve una fila con `deleted_clients` y `background_paths` (la `background_path` de cada plantilla eliminada), o ninguna fila si la empresa no existe. La aplicación elimina esos archivos después de la transacción (spec 06, [Archivos en Storage](architecture.md#4-reglas-transversales)). La función se volvió a crear en la migración `20261222120100_company_deletion_templates.sql`, que también vuelve a aplicar sus grants.
@@ -206,7 +217,7 @@ create unique index email_log_daily_uniq
 
 ## Seguridad a nivel de fila (RLS)
 - RLS activado en todas las tablas.
-- Los usuarios autenticados pueden leer y escribir todas las tablas (sin roles en el MVP); `email_log` es de solo lectura para ellos.
+- Los usuarios autenticados pueden leer y escribir las tablas del MVP (sin roles); `email_log` es de solo lectura para ellos, y `settings` no tiene borrado ([spec 09](../../specs/es/09-manual-send.md)).
 - `internal_companies` tiene políticas `select`, `insert`, `update` y `delete` para `authenticated` (spec 02). La aplicación desactiva las filas por defecto; el borrado físico (spec 05) elimina un cliente con un `delete` directo de su fila, y una empresa con las funciones de [Eliminación de empresas](#eliminación-de-empresas-spec-05) ([BR-13](business-rules.md#br-13-borrado-lógico)).
 - `client_companies` tiene las mismas cuatro políticas para `authenticated` (spec 03).
 - `clients` tiene las mismas cuatro políticas para `authenticated` (spec 04).
@@ -221,6 +232,4 @@ create unique index email_log_daily_uniq
 - `supabase/seed.sql` solo contiene datos falsos, nunca datos reales de clientes. Los feriados oficiales se cargan por migración o seed cada año.
 
 ## Preguntas abiertas
-- **Etapa 3 (envío manual, `09-manual-send`):** qué pasa con las filas de `email_log` cuando se elimina un cliente: bloquear el borrado, borrar en cascada, o conservar las filas con la referencia al cliente en `null`. La tabla todavía no existe, y la spec 05 elimina clientes sin tocar el historial de envíos.
-- **Etapa 3:** reenvíos manuales (ver Idempotencia).
 - **Etapa 5:** si el Excel trae filas sin año de nacimiento, o `birth_date` guarda un año de relleno, o el esquema cambia a `birth_month` + `birth_day` + `birth_year` opcional.

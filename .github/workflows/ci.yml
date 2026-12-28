@@ -20,9 +20,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # Placeholders: src/lib/env.ts validates these when Next.js loads its
-      # config (typecheck and build). CI never talks to Supabase.
+      # config (typecheck and build). CI never talks to Supabase or Resend.
       NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-role-key
+      APP_URL: http://localhost:3000
+      RESEND_API_KEY: ci-placeholder-resend-key
     steps:
       - uses: actions/checkout@v7
 

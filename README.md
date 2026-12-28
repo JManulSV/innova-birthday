@@ -25,7 +25,7 @@ Requirements: Node.js 24, npm and Docker.
 
 1. Install dependencies: `npm install`.
 2. Start local Supabase: `npm run db:start`. The first run downloads the Docker images; it prints the local URLs and keys.
-3. Create `.env.local` from `.env.example` (`cp .env.example .env.local`) and set `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the `ANON_KEY` printed by `npm run db:start` (also shown by `npx supabase status`).
+3. Create `.env.local` from `.env.example` (`cp .env.example .env.local`). Set `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the `ANON_KEY` printed by `npm run db:start` (also shown by `npx supabase status`), and `SUPABASE_SERVICE_ROLE_KEY` to the `SERVICE_ROLE_KEY` from `npx supabase status`. `APP_URL` is `http://localhost:3000`. The app does not start without these three. `RESEND_API_KEY` is optional: without it the greeting emails are not sent yet.
 4. Run the app: `npm run dev`, then open http://localhost:3000.
 5. Sign in with the local test user: `admin@example.com` / `password123` (fake, created by `supabase/seed.sql`).
 

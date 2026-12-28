@@ -1,10 +1,12 @@
 [English](../business-rules.md) · **Español**
 
-# InnovaBirthday: Reglas de negocio (v0.5)
+# InnovaBirthday: Reglas de negocio (v0.6)
 
-> Traducción de `business-rules.md` v0.5. Si difieren, manda la versión en inglés.
+> Traducción de `business-rules.md` v0.6. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.11. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+Deriva de [product-spec.md](product-spec.md) v0.12. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+
+**Cambios v0.6:** la [spec 09](../../specs/es/09-manual-send.md) convierte el reenvío manual de BR-07 en una regla con confirmación, y BR-13 indica que al eliminar un cliente se elimina también su historial de envíos.
 
 **Cambios v0.5:** la [spec 08](../../specs/es/08-birthdays-screen.md) agrega BR-16 (los periodos de la pantalla Cumpleaños). BR-15 da el año del cumpleaños cuando la felicitación se abre desde esa pantalla.
 
@@ -72,7 +74,7 @@ Para un cliente, se usa la plantilla activa de su empresa interna cuya audiencia
 Si la plantilla elegida no tiene textos guardados, el resultado es "sin textos"; no se usa la plantilla Universal en su lugar ([BR-15](#br-15-textos-de-la-felicitación)).
 
 ## BR-07: Sin envíos dobles
-El cumpleaños de un cliente (cliente, fecha objetivo) se felicita como máximo una vez con un envío exitoso. La ejecución diaria omite los cumpleaños que ya tienen un envío exitoso, manual o diario. Un envío fallido no cuenta. Si se permite reenviar manualmente después de un envío exitoso es una pregunta abierta de la Etapa 3.
+El cumpleaños de un cliente (cliente, fecha objetivo) se felicita como máximo una vez con un envío exitoso. La ejecución diaria omite los cumpleaños que ya tienen un envío exitoso, manual o diario. Un envío fallido no cuenta. Después de un envío exitoso, la ejecución diaria nunca vuelve a enviar, y un reenvío manual solo se permite si el usuario lo confirma en un diálogo ([spec 09](../../specs/es/09-manual-send.md)). Un reenvío crea otra fila en el historial de envíos, y la lista de Cumpleaños sigue mostrando "Enviada".
 
 ## BR-08: Fallos parciales en el correo diario
 Si una imagen no se puede generar (por ejemplo, "sin plantilla"), el correo se envía igual con las demás imágenes y lista los fallos. Cada fallo queda registrado.
@@ -90,7 +92,7 @@ Solo los clientes activos (no eliminados) entran en los resúmenes y las felicit
 Una empresa interna o cliente con clientes activos no se puede desactivar hasta reasignar esos clientes. Eliminar esa empresa no se bloquea por esta regla: también elimina sus clientes, tras una confirmación (ver BR-13).
 
 ## BR-13: Borrado lógico
-Desactivar (`active = false`) es la acción por defecto y conserva el historial y sus referencias. El borrado físico es la excepción, para registros que no deberían existir (datos de prueba, errores, empresas que ya no existen): elimina la fila de forma permanente, sin posibilidad de deshacer. Eliminar una empresa elimina también todos sus clientes y todas sus plantillas (activas e inactivas) en la misma transacción, y después sus archivos de fondo. La confirmación muestra cuántos de cada uno se eliminarán, y una empresa con clientes o plantillas exige escribir su nombre exacto. Eliminar un cliente pide una confirmación sencilla. Qué pasa con el historial de envíos de un cliente eliminado es una pregunta abierta para la Etapa 3 ([database.md](database.md#preguntas-abiertas)).
+Desactivar (`active = false`) es la acción por defecto y conserva el historial y sus referencias. El borrado físico es la excepción, para registros que no deberían existir (datos de prueba, errores, empresas que ya no existen): elimina la fila de forma permanente, sin posibilidad de deshacer. Eliminar una empresa elimina también todos sus clientes y todas sus plantillas (activas e inactivas) en la misma transacción, y después sus archivos de fondo. La confirmación muestra cuántos de cada uno se eliminarán, y una empresa con clientes o plantillas exige escribir su nombre exacto. Eliminar un cliente pide una confirmación sencilla. Eliminar un cliente pide una confirmación sencilla, y también elimina su historial de envíos: sus filas en el historial se borran con él ([database.md](database.md#registro-de-envíos-y-ajustes-spec-09)). Lo mismo pasa con los clientes de una empresa eliminada. Los diálogos lo indican.
 
 ## BR-14: Una plantilla activa por empresa y audiencia
 Una empresa tiene como máximo una plantilla activa por cada audiencia. Crear o reactivar una plantilla cuando ya hay otra activa de la misma empresa y audiencia pide una confirmación que nombra la plantilla activa. Al confirmar, esa plantilla se desactiva (conserva su fila y su archivo de fondo) y la nueva queda activa. Las plantillas inactivas no tienen límite. Una plantilla cuya empresa interna está inactiva no se puede reactivar. Desactivar una plantilla deja a su empresa y audiencia sin plantilla activa, así que [BR-06](#br-06-selección-de-plantilla) da «sin plantilla» para esos clientes.

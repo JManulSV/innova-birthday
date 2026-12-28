@@ -1,8 +1,10 @@
 **English** · [Español](es/product-spec.md)
 
-# InnovaBirthday: Product spec (v0.11)
+# InnovaBirthday: Product spec (v0.12)
 
 > Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.12:** Stage 3 is defined by [spec 09](../specs/09-manual-send.md): the manual send from the greeting page, the send history, and the Ajustes screen (the recipient email), which moves here from Stage 4. A repeated send asks for confirmation. The two open questions of Stage 3 are closed.
 
 **Changes v0.11:** Stage 3 is split in two specs. [Spec 08](../specs/08-birthdays-screen.md) is the "Cumpleaños" screen, with the day, week and month views and no email; the sending goes in `09-manual-send`. From that screen the greeting carries the year of the birthday.
 
@@ -59,16 +61,15 @@ Decided in [spec 06](../specs/06-templates.md): backgrounds are designed in Canv
 
 Decided in [spec 07](../specs/07-greeting-images.md): each template has its own text settings (font, size, color, uppercase, center and maximum width), set on a Textos page with a live preview. The fonts are Raleway Bold, Montserrat Medium and Bold, and Square Peg, which replaces the handwritten name of one design. A template without texts makes no greetings. A long name first gets a smaller size, then two lines; a text that still does not fit is refused, never cut.
 
-### Stage 3: Manual sending (Partially defined)
-"Cumpleaños" screen (Day / Week / Month), decided in [spec 08](../specs/08-birthdays-screen.md): the birthdays of each period, grouped by day, with a link to each greeting. The sending, with an image preview and a send button, is decided in `09-manual-send`. The email goes to the recipient with the image attached; the send is logged and the user is warned if that birthday was already sent. Email: [emails.md](emails.md#e1-manual-greeting).
-*To detail:* email content and resend handling (spec 09).
+### Stage 3: Manual sending and settings (Defined)
+"Cumpleaños" screen (Day / Week / Month), decided in [spec 08](../specs/08-birthdays-screen.md): the birthdays of each period, grouped by day, with a link to each greeting. The sending is decided in [spec 09](../specs/09-manual-send.md): a send button on the greeting page, next to the image. The email goes to the recipient set in Ajustes with the image attached; each attempt is logged, and a repeated send asks for confirmation. Ajustes is one screen with one field, the recipient email. Email: [emails.md](emails.md#e1-manual-greeting).
 
-### Stage 4: Monthly and weekly summaries, history and settings (Partially defined)
+### Stage 4: Monthly and weekly summaries and history (Partially defined)
 Two separate emails, both at 8:00 Mexico time ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-monthly-summary)):
 - **Monthly summary:** on day 1 of each month, how many clients have a birthday in the month, broken down by week.
 - **Weekly summary:** every Monday, the birthdays of that week (Monday to Sunday).
 - Not duplicated and not sent when there are no birthdays. Sent even on holidays or weekends, because they are informational.
-- Send history (read-only) and settings screen (recipient email).
+- Send history (read-only).
 *To detail:* content and format of each email (e.g. whether the breakdown also includes internal company).
 
 ### Stage 5: Spreadsheet import (To be detailed)
@@ -107,8 +108,6 @@ Direct sending to the client (email and WhatsApp), custom email domain, one emai
 - Excel columns and image details are defined in their stages.
 
 ## 7. Open questions (by stage)
-- **Stage 3:** Does a manual send always go to the forwarding recipient, or sometimes directly to the client? (the recipient is assumed)
-- **Stage 3:** Can a birthday be resent manually after it was sent (manual or daily)? This decides whether the no-double-send index also covers `manual` sends ([database.md](database.md#idempotency)).
 - **Stage 5:** Which columns does the Excel file have today?
 - **Stage 5:** What happens to rows whose birth date has no year? `birth_date` is currently required ([database.md](database.md)).
 - **Stage 6:** What to do if the process fails for a whole day? (today: history and manual send)
