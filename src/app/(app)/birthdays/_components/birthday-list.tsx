@@ -15,21 +15,8 @@ import {
   buildGreetingHref,
   type BirthdayLinkParams,
 } from "@/lib/birthday-params";
+import type { BirthdayDay } from "@/lib/domain/birthday-days";
 import { dayHeading } from "@/lib/domain/birthday-labels";
-
-/** One client as the list shows it. */
-export type ListedClient = {
-  id: string;
-  fullName: string;
-  internalCompany: string;
-  clientCompany: string | null;
-  /** Status of the latest send of this birthday, or `null` when never sent. */
-  send: "sent" | "failed" | null;
-  warning: "no-template" | "no-texts" | null;
-};
-
-/** One day of the list, with the clients whose birthday is that day. */
-export type ListedDay = { date: string; clients: ListedClient[] };
 
 /** Spanish labels of the badges that show the send status (SPEC 09). */
 const SEND_LABELS = {
@@ -57,7 +44,7 @@ export function BirthdayList({
   emptyMessage,
   back,
 }: {
-  days: ListedDay[];
+  days: BirthdayDay[];
   today: string;
   emptyMessage: string;
   back: BirthdayLinkParams;

@@ -11,21 +11,18 @@ import { parseDate, parseView } from "@/lib/birthday-params";
 import { listBirthdayClients, listSelectableCompanies } from "@/lib/db/clients";
 import { listGreetingSends } from "@/lib/db/email-log";
 import { listAllActiveTemplates } from "@/lib/db/templates";
-import type { Audience } from "@/lib/domain/template-audience";
+import { buildBirthdayDays } from "@/lib/domain/birthday-days";
 import {
   getPeriod,
   monthsInPeriod,
   type BirthdayView,
 } from "@/lib/domain/birthday-period";
 import { periodTitle } from "@/lib/domain/birthday-labels";
-import { groupByBirthday } from "@/lib/domain/birthdays";
-import { birthdayKey, summarizeByBirthday } from "@/lib/domain/greeting-sends";
 import { todayInMexico } from "@/lib/domain/mexico-date";
-import { templateWarning } from "@/lib/domain/template-selection";
 import { parseCompanyParam } from "@/lib/list-params";
 
 import { BirthdayFilter } from "./_components/birthday-filter";
-import { BirthdayList, type ListedDay } from "./_components/birthday-list";
+import { BirthdayList } from "./_components/birthday-list";
 import { PeriodNav } from "./_components/period-nav";
 
 /** Page title shown in the browser tab. */
@@ -59,31 +56,7 @@ export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
     listSelectableCompanies(),
     listGreetingSends({ from: period.from, to: period.to }),
   ]);
-  const summaries = summarizeByBirthday(sends);
-
-  const templatesByCompany = new Map<
-    string,
-    { audience: Audience; config: unknown }[]
-  >();
-  for (const template of templates) {
-    const list = templatesByCompany.get(template.internal_company_id) ?? [];
-    templatesByCompany.set(template.internal_company_id, [...list, template]);
-  }
-
-  const days: ListedDay[] = groupByBirthday(clients, period).map((day) => ({
-    date: day.date,
-    clients: day.clients.map((client) => ({
-      id: client.id,
-      fullName: client.full_name,
-      internalCompany: client.internal_company.name,
-      clientCompany: client.client_company?.name ?? null,
-      send: summaries.get(birthdayKey(client.id, day.date))?.status ?? null,
-      warning: templateWarning(
-        client.gender,
-        templatesByCompany.get(client.internal_company_id) ?? [],
-      ),
-    })),
-  }));
+  const days = buildBirthdayDays({ clients, period, templates, sends });
 
   return (
     <div className="flex flex-col gap-6">
