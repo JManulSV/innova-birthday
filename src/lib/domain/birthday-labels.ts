@@ -1,8 +1,9 @@
 /**
- * Spanish titles and headings of the Cumpleaños screen. Pure functions: the
- * caller passes the dates, as `YYYY-MM-DD` strings.
+ * Spanish titles and headings of the Cumpleaños screen and the summary
+ * emails. Pure functions: the caller passes the dates, as `YYYY-MM-DD` strings.
  *
  * @see SPEC 08, "Domain functions" and "Interface text"
+ * @see SPEC 10, "Emails"
  */
 import type { BirthdayPeriod, BirthdayView } from "./birthday-period";
 import { MONTHS } from "./greeting-text";
@@ -105,4 +106,21 @@ export function periodTitle(
     return `${capitalize(weekdayOf(period.from))} ${day} de ${MONTHS[month - 1]} de ${year}`;
   }
   return `${capitalize(MONTHS[month - 1])} de ${year}`;
+}
+
+/**
+ * Title of a week inside the monthly summary, without the year.
+ *
+ * @param period - A week trimmed to its month, as `weeksOfMonth` returns it.
+ * @returns The title, or only the date when the week has a single day.
+ * @example
+ * shortWeekTitle({ from: "2027-01-04", to: "2027-01-10" }) // "Del 4 al 10 de enero"
+ * shortWeekTitle({ from: "2027-08-01", to: "2027-08-01" }) // "1 de agosto"
+ */
+export function shortWeekTitle(period: BirthdayPeriod): string {
+  const from = splitDate(period.from);
+  const to = splitDate(period.to);
+  const month = MONTHS[to.month - 1];
+  if (period.from === period.to) return `${to.day} de ${month}`;
+  return `Del ${from.day} al ${to.day} de ${month}`;
 }

@@ -4,6 +4,7 @@
  * arithmetic uses UTC, so the server's time zone never matters.
  *
  * @see SPEC 08, "Domain functions"
+ * @see SPEC 10, "Domain functions" (weeks of a month)
  */
 
 export type BirthdayView = "day" | "week" | "month";
@@ -100,6 +101,29 @@ export function shiftDate(
 
   const [year, month] = date.split("-").map(Number);
   return formatUtc(new Date(Date.UTC(year, month - 1 + step, 1)));
+}
+
+/**
+ * Splits a month into its calendar weeks, Monday to Sunday. The first and the
+ * last week are trimmed to the month, so every day belongs to exactly one week.
+ *
+ * @param month - A full calendar month.
+ * @returns The weeks in order, between 4 and 6.
+ * @example
+ * weeksOfMonth({ from: "2027-01-01", to: "2027-01-31" })[0]
+ * // { from: "2027-01-01", to: "2027-01-03" }
+ * @see BR-09
+ */
+export function weeksOfMonth(month: BirthdayPeriod): BirthdayPeriod[] {
+  const weeks: BirthdayPeriod[] = [];
+  let from = month.from;
+  while (from <= month.to) {
+    const sunday = getPeriod("week", from).to;
+    const to = sunday < month.to ? sunday : month.to;
+    weeks.push({ from, to });
+    from = addDays(to, 1);
+  }
+  return weeks;
 }
 
 /**

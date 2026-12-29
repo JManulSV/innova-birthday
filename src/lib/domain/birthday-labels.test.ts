@@ -1,9 +1,10 @@
 /**
- * Tests for the Spanish titles of the Cumpleaños screen (SPEC 08, step 2).
+ * Tests for the Spanish titles of the Cumpleaños screen (SPEC 08, step 2) and
+ * the week titles of the monthly summary (SPEC 10, step 2).
  */
 import { describe, expect, it } from "vitest";
 import { getPeriod } from "./birthday-period";
-import { dayHeading, periodTitle } from "./birthday-labels";
+import { dayHeading, periodTitle, shortWeekTitle } from "./birthday-labels";
 
 describe("periodTitle", () => {
   it("names a day with its weekday and year", () => {
@@ -44,5 +45,19 @@ describe("dayHeading", () => {
   it("names the weekday and the day without the year", () => {
     expect(dayHeading("2026-12-28")).toBe("Lunes 28 de diciembre");
     expect(dayHeading("2027-01-02")).toBe("Sábado 2 de enero");
+  });
+});
+
+describe("shortWeekTitle", () => {
+  it("names a week without the year", () => {
+    expect(shortWeekTitle({ from: "2027-01-04", to: "2027-01-10" })).toBe(
+      "Del 4 al 10 de enero",
+    );
+  });
+
+  it("names only the date when the week has a single day", () => {
+    expect(shortWeekTitle({ from: "2027-08-01", to: "2027-08-01" })).toBe(
+      "1 de agosto",
+    );
   });
 });

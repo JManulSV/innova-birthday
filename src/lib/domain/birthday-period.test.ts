@@ -1,5 +1,6 @@
 /**
- * Tests for the periods of the Cumpleaños screen (SPEC 08, step 1).
+ * Tests for the periods of the Cumpleaños screen (SPEC 08, step 1) and
+ * the weeks of the monthly summary (SPEC 10, step 2).
  */
 import { describe, expect, it } from "vitest";
 import {
@@ -7,6 +8,7 @@ import {
   getPeriod,
   monthsInPeriod,
   shiftDate,
+  weeksOfMonth,
 } from "./birthday-period";
 
 describe("getPeriod", () => {
@@ -86,5 +88,33 @@ describe("monthsInPeriod", () => {
     expect(monthsInPeriod({ from: "2026-12-28", to: "2027-01-03" })).toEqual([
       12, 1,
     ]);
+  });
+});
+
+describe("weeksOfMonth", () => {
+  it("trims the first and last week of January 2027 to the month", () => {
+    expect(weeksOfMonth(getPeriod("month", "2027-01-01"))).toEqual([
+      { from: "2027-01-01", to: "2027-01-03" },
+      { from: "2027-01-04", to: "2027-01-10" },
+      { from: "2027-01-11", to: "2027-01-17" },
+      { from: "2027-01-18", to: "2027-01-24" },
+      { from: "2027-01-25", to: "2027-01-31" },
+    ]);
+  });
+
+  it("returns 4 full weeks for February 2027", () => {
+    expect(weeksOfMonth(getPeriod("month", "2027-02-01"))).toEqual([
+      { from: "2027-02-01", to: "2027-02-07" },
+      { from: "2027-02-08", to: "2027-02-14" },
+      { from: "2027-02-15", to: "2027-02-21" },
+      { from: "2027-02-22", to: "2027-02-28" },
+    ]);
+  });
+
+  it("returns 6 weeks for August 2027, the first one with a single day", () => {
+    const weeks = weeksOfMonth(getPeriod("month", "2027-08-01"));
+    expect(weeks).toHaveLength(6);
+    expect(weeks[0]).toEqual({ from: "2027-08-01", to: "2027-08-01" });
+    expect(weeks[5]).toEqual({ from: "2027-08-30", to: "2027-08-31" });
   });
 });
