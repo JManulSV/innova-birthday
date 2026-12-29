@@ -1,13 +1,16 @@
 /**
  * Data access for clients (`clients`). Runs as the signed-in user under RLS,
  * so callers check the session first (pages and Server Actions use
- * `requireUser()`).
+ * `requireUser()`). `listBirthdayClients` also accepts the service role client,
+ * for the scheduled task (SPEC 10).
  *
  * @see SPEC 04, "Data access"
  */
 import "server-only";
 
-import type { Tables, TablesInsert } from "@/lib/db/database.types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Database, Tables, TablesInsert } from "@/lib/db/database.types";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import {
   getPageRange,
@@ -336,16 +339,18 @@ export async function countClients(
  *
  * @param params.months - Month numbers from 1 to 12.
  * @param params.internalCompany - Only clients of this internal company, when given.
+ * @param db - Supabase client to read with; the signed-in user's session when
+ *   not given. The scheduled task passes the service role client (SPEC 10).
  * @returns The matching clients.
  * @throws The Supabase error when the query fails, or an Error when the query
  *   returned fewer rows than exist, so no birthday is left out silently.
  * @see SPEC 08, "Data access"
  */
-export async function listBirthdayClients(params: {
-  months: number[];
-  internalCompany?: string;
-}): Promise<ClientRow[]> {
-  const supabase = await createSupabaseServerClient();
+export async function listBirthdayClients(
+  params: { months: number[]; internalCompany?: string },
+  db?: SupabaseClient<Database>,
+): Promise<ClientRow[]> {
+  const supabase = db ?? (await createSupabaseServerClient());
   let query = supabase
     .from("clients")
     .select(CLIENT_COLUMNS, { count: "exact" })
