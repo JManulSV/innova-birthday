@@ -8,8 +8,6 @@
  */
 "use server";
 
-import { createHash } from "node:crypto";
-
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -25,6 +23,7 @@ import {
 } from "@/lib/domain/greeting-error";
 import { summarizeSends } from "@/lib/domain/greeting-sends";
 import { buildGreetingEmail } from "@/lib/email/greeting-email";
+import { hashMessage } from "@/lib/email/message-hash";
 import {
   type EmailMessage,
   isEmailConfigured,
@@ -206,18 +205,7 @@ function idempotencyKey(
   sentCount: number,
   message: EmailMessage,
 ): string {
-  const hash = createHash("sha256");
-  for (const part of [
-    message.to,
-    message.subject,
-    message.html,
-    message.text,
-  ]) {
-    hash.update(part).update("\0");
-  }
-  for (const attachment of message.attachments) hash.update(attachment.content);
-
-  return `manual/${clientId}/${targetDate}/${sentCount}/${hash.digest("hex")}`;
+  return `manual/${clientId}/${targetDate}/${sentCount}/${hashMessage(message)}`;
 }
 
 /**

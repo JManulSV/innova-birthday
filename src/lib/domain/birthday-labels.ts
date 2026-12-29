@@ -94,6 +94,8 @@ function weekTitle(period: BirthdayPeriod): string {
  * @returns The title, such as "Diciembre de 2026".
  * @example
  * periodTitle("month", { from: "2026-12-01", to: "2026-12-31" }) // "Diciembre de 2026"
+ * periodTitle("week", { from: "2026-12-28", to: "2027-01-03" }) // "Del 28 de diciembre de 2026 al 3 de enero de 2027"
+ * periodTitle("day", { from: "2026-12-28", to: "2026-12-28" }) // "Lunes 28 de diciembre de 2026"
  */
 export function periodTitle(
   view: BirthdayView,
