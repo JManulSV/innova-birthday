@@ -142,3 +142,34 @@ export function parseCompanyParam(
   if (typeof raw !== "string") return undefined;
   return z.uuid().safeParse(raw).success ? raw : undefined;
 }
+
+/**
+ * Reads the result filter of Historial from the URL. Only `sent` and `failed`
+ * count; anything else (missing, repeated, unknown) means all results.
+ *
+ * @param raw - The `result` search parameter as Next.js gives it.
+ * @returns The result, or `undefined` for all results.
+ * @see SPEC 11, "List parameters"
+ */
+export function parseSendResult(
+  raw: string | string[] | undefined,
+): "sent" | "failed" | undefined {
+  if (raw === "sent" || raw === "failed") return raw;
+  return undefined;
+}
+
+/**
+ * Reads the email type filter of Historial from the URL. Only `manual`,
+ * `weekly` or `monthly` count; anything else (missing, repeated, unknown,
+ * `daily`, which spec 13 adds) means all types.
+ *
+ * @param raw - The `type` search parameter as Next.js gives it.
+ * @returns The type, or `undefined` for all types.
+ * @see SPEC 11, "List parameters"
+ */
+export function parseEmailType(
+  raw: string | string[] | undefined,
+): "manual" | "weekly" | "monthly" | undefined {
+  if (raw === "manual" || raw === "weekly" || raw === "monthly") return raw;
+  return undefined;
+}
