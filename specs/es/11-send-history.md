@@ -210,26 +210,26 @@ src/
 ## Criterios de aceptación
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan localmente, y el workflow de CI pasa en el pull request.
-- [ ] `npm run db:reset` carga las 30 filas falsas sin errores.
-- [ ] "Historial" aparece en el menú entre "Plantillas" y "Ajustes", y abre `/history`.
-- [ ] Sin sesión, `/history` redirige a `/login`.
-- [ ] La lista muestra una fila por intento, de la más reciente a la más antigua, con 25 filas en la primera página y 5 en la segunda.
-- [ ] Cada fila muestra la fecha y hora de envío en México, el tipo, el contenido, el destinatario y el resultado.
-- [ ] Un cumpleaños con un intento fallido y uno exitoso aparece como dos filas.
-- [ ] Cada fila de la tabla de causas pasa como prueba unitaria.
-- [ ] Una fila fallida muestra su causa en español, y el HTML de la página no contiene el error original.
-- [ ] Buscar un nombre de cliente muestra solo los intentos de los clientes que coinciden, y ningún resumen.
-- [ ] Buscar `%` o `_` encuentra esos caracteres de forma literal.
-- [ ] Los filtros de resultado y de tipo funcionan solos, juntos y con una búsqueda. Cambiar de página los conserva.
-- [ ] Un `result` o `type` desconocido en la URL se ignora, y una página más allá del final muestra la última.
-- [ ] Cada uno de los tres mensajes de vacío aparece en su caso.
-- [ ] "Ver felicitación" abre la felicitación de ese cliente en el año del cumpleaños. "Ver semana" y "Ver mes" abren Cumpleaños en ese periodo.
+- [x] `npm run db:reset` carga las 30 filas falsas sin errores.
+- [x] "Historial" aparece en el menú entre "Plantillas" y "Ajustes", y abre `/history`.
+- [x] Sin sesión, `/history` redirige a `/login`.
+- [x] La lista muestra una fila por intento, de la más reciente a la más antigua, con 25 filas en la primera página y 5 en la segunda.
+- [x] Cada fila muestra la fecha y hora de envío en México, el tipo, el contenido, el destinatario y el resultado.
+- [x] Un cumpleaños con un intento fallido y uno exitoso aparece como dos filas.
+- [x] Cada fila de la tabla de causas pasa como prueba unitaria.
+- [x] Una fila fallida muestra su causa en español, y el HTML de la página no contiene el error original.
+- [x] Buscar un nombre de cliente muestra solo los intentos de los clientes que coinciden, y ningún resumen.
+- [x] Buscar `%` o `_` encuentra esos caracteres de forma literal.
+- [x] Los filtros de resultado y de tipo funcionan solos, juntos y con una búsqueda. Cambiar de página los conserva.
+- [x] Un `result` o `type` desconocido en la URL se ignora, y una página más allá del final muestra la última.
+- [x] Cada uno de los tres mensajes de vacío aparece en su caso.
+- [x] "Ver felicitación" abre la felicitación de ese cliente en el año del cumpleaños. "Ver semana" y "Ver mes" abren Cumpleaños en ese periodo.
 - [ ] Un envío manual nuevo aparece primero al volver a abrir Historial.
-- [ ] La pantalla no tiene ningún control que escriba, reenvíe o borre.
-- [ ] En un ancho de teléfono, la lista muestra tarjetas y no tiene desplazamiento horizontal.
-- [ ] La búsqueda, el filtro de estado y la paginación siguen funcionando igual en Clientes, Plantillas y ambas listas de empresas.
-- [ ] Cada módulo creado o cambiado, y cada símbolo exportado, tiene su comentario TSDoc.
-- [ ] Los documentos del paso 6 y sus copias en `docs/es/` están actualizados.
+- [x] La pantalla no tiene ningún control que escriba, reenvíe o borre.
+- [x] En un ancho de teléfono, la lista muestra tarjetas y no tiene desplazamiento horizontal.
+- [x] La búsqueda, el filtro de estado y la paginación siguen funcionando igual en Clientes, Plantillas y ambas listas de empresas.
+- [x] Cada módulo creado o cambiado, y cada símbolo exportado, tiene su comentario TSDoc.
+- [x] Los documentos del paso 6 y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 

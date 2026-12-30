@@ -206,26 +206,26 @@ src/
 ## Acceptance criteria
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
-- [ ] `npm run db:reset` loads the 30 fake rows with no errors.
-- [ ] "Historial" appears in the menu between "Plantillas" and "Ajustes", and opens `/history`.
-- [ ] Without a session, `/history` redirects to `/login`.
-- [ ] The list shows one row per attempt, newest first, with 25 rows on the first page and 5 on the second.
-- [ ] Each row shows the send date and time in Mexico, the type, the content, the recipient and the result.
-- [ ] A birthday with a failed attempt and a successful one appears as two rows.
-- [ ] Every row of the cause table passes as a unit test.
-- [ ] A failed row shows its cause in Spanish, and the HTML of the page does not contain the original error.
-- [ ] Searching a client name shows only the attempts of the matching clients, and no summaries.
-- [ ] Searching `%` or `_` matches those characters literally.
-- [ ] The result and type filters work alone, together, and with a search. Changing page keeps them.
-- [ ] An unknown `result` or `type` in the URL is ignored, and a page past the end shows the last page.
-- [ ] Each of the three empty messages appears in its case.
-- [ ] "Ver felicitación" opens the greeting of that client in the year of the birthday. "Ver semana" and "Ver mes" open Cumpleaños on that period.
+- [x] `npm run db:reset` loads the 30 fake rows with no errors.
+- [x] "Historial" appears in the menu between "Plantillas" and "Ajustes", and opens `/history`.
+- [x] Without a session, `/history` redirects to `/login`.
+- [x] The list shows one row per attempt, newest first, with 25 rows on the first page and 5 on the second.
+- [x] Each row shows the send date and time in Mexico, the type, the content, the recipient and the result.
+- [x] A birthday with a failed attempt and a successful one appears as two rows.
+- [x] Every row of the cause table passes as a unit test.
+- [x] A failed row shows its cause in Spanish, and the HTML of the page does not contain the original error.
+- [x] Searching a client name shows only the attempts of the matching clients, and no summaries.
+- [x] Searching `%` or `_` matches those characters literally.
+- [x] The result and type filters work alone, together, and with a search. Changing page keeps them.
+- [x] An unknown `result` or `type` in the URL is ignored, and a page past the end shows the last page.
+- [x] Each of the three empty messages appears in its case.
+- [x] "Ver felicitación" opens the greeting of that client in the year of the birthday. "Ver semana" and "Ver mes" open Cumpleaños on that period.
 - [ ] A new manual send appears first when Historial is opened again.
-- [ ] The screen has no control that writes, resends or deletes.
-- [ ] On a phone-width screen, the list shows cards and has no horizontal scroll.
-- [ ] Search, status filter and pagination work as before in Clientes, Plantillas and both company lists.
-- [ ] Every created or changed module and exported symbol has its TSDoc comment.
-- [ ] The documents in step 6 and their `docs/es/` copies are updated.
+- [x] The screen has no control that writes, resends or deletes.
+- [x] On a phone-width screen, the list shows cards and has no horizontal scroll.
+- [x] Search, status filter and pagination work as before in Clientes, Plantillas and both company lists.
+- [x] Every created or changed module and exported symbol has its TSDoc comment.
+- [x] The documents in step 6 and their `docs/es/` copies are updated.
 
 ## Decisions
 
