@@ -26,6 +26,7 @@ import {
 } from "@/lib/list-params";
 import type { Audience } from "@/lib/domain/template-audience";
 import type { TemplateConfig } from "@/lib/domain/template-config";
+import { escapeLike } from "@/lib/db/escape-like";
 
 /** A template as stored, joined with the name and state of its internal company. */
 export type TemplateRow = Tables<"templates"> & {
@@ -70,17 +71,6 @@ export type TemplateWriteResult =
 /** Why an activation failed: another template is active, or the id does not exist. */
 export type TemplateActivateResult =
   { ok: true } | { ok: false; reason: "conflict" | "not-found" };
-
-/**
- * Escapes the LIKE wildcards (`%`, `_`) and the escape character itself, so
- * the search term matches literally. Same rule as the company lists (SPEC 02).
- *
- * @param term - Raw text typed by the user.
- * @returns The term, ready to use inside `ilike`.
- */
-function escapeLike(term: string): string {
-  return term.replace(/[\\%_]/g, (char) => `\\${char}`);
-}
 
 /**
  * Counts the rows that match the list filters (the page is not used).

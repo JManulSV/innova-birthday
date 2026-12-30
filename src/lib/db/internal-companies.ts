@@ -14,6 +14,7 @@ import {
   getTotalPages,
   type StatusFilter,
 } from "@/lib/list-params";
+import { escapeLike } from "@/lib/db/escape-like";
 
 /** One row of `internal_companies`, as stored. */
 export type InternalCompany = Tables<"internal_companies">;
@@ -49,17 +50,6 @@ export type DuplicateNameResult = {
   /** Whether the company that already has this name is active. */
   existingActive: boolean;
 };
-
-/**
- * Escapes the LIKE wildcards (`%`, `_`) and the escape character itself, so
- * the search term matches literally.
- *
- * @param term - Raw text typed by the user.
- * @returns The term, ready to use inside `ilike`.
- */
-function escapeLike(term: string): string {
-  return term.replace(/[\\%_]/g, (char) => `\\${char}`);
-}
 
 /**
  * Counts the rows that match the search term and status filter.
