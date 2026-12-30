@@ -4,10 +4,10 @@
 
 > Traducción de `specs/10-summaries.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Aprobada
+> **Status:** Implementado
 > **Depende de:** SPEC 06, SPEC 08, SPEC 09
 > **Fecha:** 2026-12-28
-> **Objetivo:** Enviar por correo al destinatario interno un resumen semanal cada lunes y un resumen mensual el día 1, automáticamente a las 8:00 hora de México y sin duplicados.
+> **Objetivo:** Enviar por correo al destinatario interno un resumen semanal cada lunes y un resumen mensual el día 1, automáticamente a las 11:00 hora de México y sin duplicados.
 
 ## Por qué existe esta spec
 
@@ -34,7 +34,7 @@ El roadmap planeaba una sola spec, `10-summaries-history`. Se divide en dos: est
 
 **Incluye:**
 
-- Una tarea programada de Vercel, todos los días a las 8:00 America/Mexico_City, que llama a `GET /api/cron/daily`.
+- Una tarea programada de Vercel, todos los días a las 11:00 America/Mexico_City, que llama a `GET /api/cron/daily`.
 - La ruta, protegida con `CRON_SECRET`, que decide según la fecha de hoy en México qué resúmenes tocan.
 - El resumen semanal (E3): los cumpleaños de lunes a domingo, con la empresa interna, la empresa cliente, si la felicitación ya se envió, y los avisos "Sin plantilla" y "Sin textos".
 - El resumen mensual (E4): el total del mes, y cada semana desglosada por empresa interna, con el nombre y el cumpleaños de cada cliente.
@@ -94,7 +94,7 @@ grant select on public.clients, public.internal_companies,
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "schedules": {
     "daily": {
-      "schedule": "0 8 * * *",
+      "schedule": "0 11 * * *",
       "timezone": "America/Mexico_City",
       "path": "/api/cron/daily",
       "requestMethod": "GET"
@@ -319,33 +319,33 @@ src/
 ## Criterios de aceptación
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan en local, y el flujo de CI pasa en el pull request.
-- [ ] `npm run db:reset` aplica la migración sin errores.
-- [ ] La base de datos rechaza una segunda fila `sent` con el mismo tipo de resumen y `period_start`.
-- [ ] `GET /api/cron/daily` responde 401 sin la cabecera, con un secreto incorrecto, y cuando `CRON_SECRET` no está definido. Nunca redirige a `/login`.
-- [ ] La app arranca sin `CRON_SECRET`, y falla nombrando la variable cuando tiene menos de 16 caracteres.
-- [ ] Cada fila de la tabla de `dueSummaries` pasa como prueba unitaria.
-- [ ] **(Resend)** Con `?date=2026-12-28`, llega el resumen semanal con los cumpleaños del 28 de diciembre al 3 de enero, los mismos clientes y avisos que muestra Cumpleaños para esa semana.
-- [ ] **(Resend)** Con `?date=2027-01-01`, llega el resumen mensual con el total de enero de 2027 y cinco semanas que lo suman.
-- [ ] **(Resend)** Con `?date=2027-02-01`, llegan dos correos separados.
-- [ ] El resumen semanal marca "Enviada" en un cumpleaños cuya felicitación ya se envió, y "Sin plantilla" o "Sin textos" en una felicitación que no se puede hacer.
-- [ ] El resumen mensual lista a cada cliente del mes una vez, con nombre y cumpleaños, dentro de su semana y su empresa interna.
-- [ ] Ningún resumen muestra el correo, teléfono, edad o año de nacimiento de un cliente.
-- [ ] Los clientes inactivos no aparecen en ningún resumen.
-- [ ] Una segunda llamada para el mismo periodo no envía nada y responde `already-sent`.
-- [ ] Después de un lunes fallido, una llamada con la fecha del martes o del miércoles envía el resumen de esa misma semana. Con la fecha del jueves no envía nada.
-- [ ] Un periodo sin cumpleaños no envía nada, no escribe ninguna fila y responde 200.
-- [ ] Sin destinatario o sin `RESEND_API_KEY`, la ruta responde 500 con `no-recipient` o `not-configured`, y no escribe ninguna fila.
-- [ ] Cada intento que llega a Resend escribe una fila con su tipo y `period_start`, `sent` con su `provider_id` o `failed` con su `error`.
-- [ ] Cuando falla uno de dos resúmenes que tocan, el otro se envía de todos modos (prueba unitaria).
-- [ ] Un build de producción ignora `?date=`.
-- [ ] La respuesta JSON y el registro del servidor no contienen nombres ni correos.
-- [ ] **(Resend)** El enlace de cada correo abre Cumpleaños en la misma semana o mes cuando hay sesión.
-- [ ] **(Producción)** La tarea `daily` aparece en Vercel como activa, a las 8:00 America/Mexico_City.
+- [x] `npm run db:reset` aplica la migración sin errores.
+- [x] La base de datos rechaza una segunda fila `sent` con el mismo tipo de resumen y `period_start`.
+- [x] `GET /api/cron/daily` responde 401 sin la cabecera, con un secreto incorrecto, y cuando `CRON_SECRET` no está definido. Nunca redirige a `/login`.
+- [x] La app arranca sin `CRON_SECRET`, y falla nombrando la variable cuando tiene menos de 16 caracteres.
+- [x] Cada fila de la tabla de `dueSummaries` pasa como prueba unitaria.
+- [x] **(Resend)** Con `?date=2026-12-28`, llega el resumen semanal con los cumpleaños del 28 de diciembre al 3 de enero, los mismos clientes y avisos que muestra Cumpleaños para esa semana.
+- [x] **(Resend)** Con `?date=2027-01-01`, llega el resumen mensual con el total de enero de 2027 y cinco semanas que lo suman.
+- [x] **(Resend)** Con `?date=2027-02-01`, llegan dos correos separados.
+- [x] El resumen semanal marca "Enviada" en un cumpleaños cuya felicitación ya se envió, y "Sin plantilla" o "Sin textos" en una felicitación que no se puede hacer.
+- [x] El resumen mensual lista a cada cliente del mes una vez, con nombre y cumpleaños, dentro de su semana y su empresa interna.
+- [x] Ningún resumen muestra el correo, teléfono, edad o año de nacimiento de un cliente.
+- [x] Los clientes inactivos no aparecen en ningún resumen.
+- [x] Una segunda llamada para el mismo periodo no envía nada y responde `already-sent`.
+- [x] Después de un lunes fallido, una llamada con la fecha del martes o del miércoles envía el resumen de esa misma semana. Con la fecha del jueves no envía nada.
+- [x] Un periodo sin cumpleaños no envía nada, no escribe ninguna fila y responde 200.
+- [x] Sin destinatario o sin `RESEND_API_KEY`, la ruta responde 500 con `no-recipient` o `not-configured`, y no escribe ninguna fila.
+- [x] Cada intento que llega a Resend escribe una fila con su tipo y `period_start`, `sent` con su `provider_id` o `failed` con su `error`.
+- [x] Cuando falla uno de dos resúmenes que tocan, el otro se envía de todos modos (prueba unitaria).
+- [x] Un build de producción ignora `?date=`.
+- [x] La respuesta JSON y el registro del servidor no contienen nombres ni correos.
+- [x] **(Resend)** El enlace de cada correo abre Cumpleaños en la misma semana o mes cuando hay sesión.
+- [ ] **(Producción)** La tarea `daily` aparece en Vercel como activa, a las 11:00 America/Mexico_City.
 - [ ] **(Producción)** Ejecutar la tarea a mano desde Vercel responde 200, no 401 ni una redirección.
-- [ ] **(Producción)** Un resumen llega solo un lunes o un día 1, entre las 8:00 y las 8:15 hora de México.
-- [ ] La pantalla Cumpleaños, Ajustes y el envío manual funcionan como antes.
-- [ ] Cada módulo creado o cambiado y cada símbolo exportado tiene su comentario TSDoc (`database.types.ts` excluido).
-- [ ] Los documentos del paso 10 y sus copias en `docs/es/` están actualizados.
+- [ ] **(Producción)** Un resumen llega solo un lunes o un día 1, entre las 11:00 y las 11:15 hora de México.
+- [x] La pantalla Cumpleaños, Ajustes y el envío manual funcionan como antes.
+- [x] Cada módulo creado o cambiado y cada símbolo exportado tiene su comentario TSDoc (`database.types.ts` excluido).
+- [x] Los documentos del paso 10 y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 
@@ -363,6 +363,7 @@ Los puntos marcados con *(decisión mía)* no se preguntaron durante la definici
 - **Sí:** solo envío automático. **No:** un botón en la app, porque Cumpleaños ya muestra la misma información.
 - **Sí:** "Envío fallido" también aparece en el resumen semanal, como en la lista de Cumpleaños. *(decisión mía)*
 - **Sí:** una sola tarea diaria que decide qué enviar, como dice la arquitectura. **No:** una tarea por resumen, que no podría hacer los intentos adicionales y dejaría a la Etapa 6 con una tercera. *(decisión mía)*
+- **Sí:** las 11:00, hora de México, para todos los correos automáticos, incluida la felicitación diaria de la Etapa 6. Se cambió el 2026-12-30, después de la aprobación, a petición del usuario. **No:** las 8:00, la primera versión de esta spec.
 - **Sí:** `CRON_SECRET` es opcional, para que si falta se detengan solo los resúmenes y no toda la app. Las ejecuciones fallidas se ven en Vercel. *(decisión mía)*
 - **Sí:** la tarea lee con el service role, porque no tiene sesión de usuario. Recibe solo `select` en las cuatro tablas. **No:** un usuario técnico con contraseña. *(decisión mía)*
 - **Sí:** las cuatro consultas existentes aceptan un cliente de Supabase. **No:** copias de ellas para la tarea, que podrían empezar a diferir. *(decisión mía)*
@@ -373,7 +374,7 @@ Los puntos marcados con *(decisión mía)* no se preguntaron durante la definici
 
 | Riesgo | Mitigación |
 |---|---|
-| Vercel cambia Schedules mientras está en beta | La ruta es un `GET` simple con un secreto. Volver a Cron Jobs cambia solo `vercel.json`, con `0 14 * * *` en UTC |
+| Vercel cambia Schedules mientras está en beta | La ruta es un `GET` simple con un secreto. Volver a Cron Jobs cambia solo `vercel.json`, con `0 17 * * *` en UTC |
 | La ruta queda detrás de Deployment Protection de Vercel, cuyo efecto sobre las tareas no está documentado | Un criterio de aceptación ejecuta la tarea a mano en producción |
 | `CRON_SECRET` se cambia en Vercel sin un despliegue nuevo, así que se sigue usando el valor anterior | Los dos README dicen que necesita un despliegue nuevo |
 | Los tres intentos fallan y nadie se da cuenta | Las filas fallidas quedan en `email_log`, y Vercel muestra las ejecuciones como errores; `11-send-history` las mostrará en la app |

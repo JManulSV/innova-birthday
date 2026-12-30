@@ -1,9 +1,9 @@
 # SPEC 10 — Weekly and monthly summaries
 
-> **Status:** approved
+> **Status:** Implemented
 > **Depends on:** SPEC 06, SPEC 08, SPEC 09
 > **Date:** 2026-12-28
-> **Objective:** Email the internal recipient a weekly summary every Monday and a monthly summary on day 1, automatically at 8:00 Mexico time and without duplicates.
+> **Objective:** Email the internal recipient a weekly summary every Monday and a monthly summary on day 1, automatically at 11:00 Mexico time and without duplicates.
 
 ## Why this spec exists
 
@@ -30,7 +30,7 @@ The roadmap planned one spec, `10-summaries-history`. It is split in two: this o
 
 **In:**
 
-- One Vercel schedule, every day at 8:00 America/Mexico_City, that calls `GET /api/cron/daily`.
+- One Vercel schedule, every day at 11:00 America/Mexico_City, that calls `GET /api/cron/daily`.
 - The route, protected with `CRON_SECRET`, which decides from today's date in Mexico which summaries are due.
 - The weekly summary (E3): the birthdays from Monday to Sunday, with the internal company, the client company, whether the greeting was already sent, and the "Sin plantilla" and "Sin textos" warnings.
 - The monthly summary (E4): the total of the month, and each week broken down by internal company, with the name and the birthday of each client.
@@ -90,7 +90,7 @@ grant select on public.clients, public.internal_companies,
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "schedules": {
     "daily": {
-      "schedule": "0 8 * * *",
+      "schedule": "0 11 * * *",
       "timezone": "America/Mexico_City",
       "path": "/api/cron/daily",
       "requestMethod": "GET"
@@ -315,33 +315,33 @@ src/
 ## Acceptance criteria
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
-- [ ] `npm run db:reset` applies the migration with no errors.
-- [ ] The database refuses a second `sent` row with the same summary type and `period_start`.
-- [ ] `GET /api/cron/daily` answers 401 without the header, with a wrong secret, and when `CRON_SECRET` is not set. It never redirects to `/login`.
-- [ ] The app starts without `CRON_SECRET`, and fails naming the variable when it has fewer than 16 characters.
-- [ ] Every row of the `dueSummaries` table passes as a unit test.
-- [ ] **(Resend)** With `?date=2026-12-28`, the weekly summary arrives with the birthdays from December 28 to January 3, the same clients and notices that Cumpleaños shows for that week.
-- [ ] **(Resend)** With `?date=2027-01-01`, the monthly summary arrives with the total of January 2027 and five weeks that add up to it.
-- [ ] **(Resend)** With `?date=2027-02-01`, two separate emails arrive.
-- [ ] The weekly summary marks "Enviada" on a birthday whose greeting was already sent, and "Sin plantilla" or "Sin textos" on a greeting that cannot be made.
-- [ ] The monthly summary lists every client of the month once, with name and birthday, under their week and their internal company.
-- [ ] Neither summary shows an email, phone, age or birth year of a client.
-- [ ] Inactive clients appear in neither summary.
-- [ ] A second call for the same period sends nothing and answers `already-sent`.
-- [ ] After a failed Monday, a call with Tuesday's or Wednesday's date sends the summary of that same week. With Thursday's date it sends nothing.
-- [ ] A period with no birthdays sends nothing, writes no row and answers 200.
-- [ ] Without a recipient or without `RESEND_API_KEY`, the route answers 500 with `no-recipient` or `not-configured`, and writes no row.
-- [ ] Each attempt that reaches Resend writes one row with its type and `period_start`, `sent` with its `provider_id` or `failed` with its `error`.
-- [ ] When one of two due summaries fails, the other one is still sent (unit test).
-- [ ] A production build ignores `?date=`.
-- [ ] The JSON answer and the server log contain no names or emails.
-- [ ] **(Resend)** The link of each email opens Cumpleaños on the same week or month when there is a session.
-- [ ] **(Production)** The schedule `daily` appears in Vercel as active, at 8:00 America/Mexico_City.
+- [x] `npm run db:reset` applies the migration with no errors.
+- [x] The database refuses a second `sent` row with the same summary type and `period_start`.
+- [x] `GET /api/cron/daily` answers 401 without the header, with a wrong secret, and when `CRON_SECRET` is not set. It never redirects to `/login`.
+- [x] The app starts without `CRON_SECRET`, and fails naming the variable when it has fewer than 16 characters.
+- [x] Every row of the `dueSummaries` table passes as a unit test.
+- [x] **(Resend)** With `?date=2026-12-28`, the weekly summary arrives with the birthdays from December 28 to January 3, the same clients and notices that Cumpleaños shows for that week.
+- [x] **(Resend)** With `?date=2027-01-01`, the monthly summary arrives with the total of January 2027 and five weeks that add up to it.
+- [x] **(Resend)** With `?date=2027-02-01`, two separate emails arrive.
+- [x] The weekly summary marks "Enviada" on a birthday whose greeting was already sent, and "Sin plantilla" or "Sin textos" on a greeting that cannot be made.
+- [x] The monthly summary lists every client of the month once, with name and birthday, under their week and their internal company.
+- [x] Neither summary shows an email, phone, age or birth year of a client.
+- [x] Inactive clients appear in neither summary.
+- [x] A second call for the same period sends nothing and answers `already-sent`.
+- [x] After a failed Monday, a call with Tuesday's or Wednesday's date sends the summary of that same week. With Thursday's date it sends nothing.
+- [x] A period with no birthdays sends nothing, writes no row and answers 200.
+- [x] Without a recipient or without `RESEND_API_KEY`, the route answers 500 with `no-recipient` or `not-configured`, and writes no row.
+- [x] Each attempt that reaches Resend writes one row with its type and `period_start`, `sent` with its `provider_id` or `failed` with its `error`.
+- [x] When one of two due summaries fails, the other one is still sent (unit test).
+- [x] A production build ignores `?date=`.
+- [x] The JSON answer and the server log contain no names or emails.
+- [x] **(Resend)** The link of each email opens Cumpleaños on the same week or month when there is a session.
+- [ ] **(Production)** The schedule `daily` appears in Vercel as active, at 11:00 America/Mexico_City.
 - [ ] **(Production)** Running the schedule by hand from Vercel answers 200, not 401 or a redirect.
-- [ ] **(Production)** A summary arrives by itself on a Monday or a day 1, between 8:00 and 8:15 Mexico time.
-- [ ] The Cumpleaños screen, Ajustes and the manual send work as before.
-- [ ] Every created or changed module and exported symbol has its TSDoc comment (`database.types.ts` excluded).
-- [ ] The documents in step 10 and their `docs/es/` copies are updated.
+- [ ] **(Production)** A summary arrives by itself on a Monday or a day 1, between 11:00 and 11:15 Mexico time.
+- [x] The Cumpleaños screen, Ajustes and the manual send work as before.
+- [x] Every created or changed module and exported symbol has its TSDoc comment (`database.types.ts` excluded).
+- [x] The documents in step 10 and their `docs/es/` copies are updated.
 
 ## Decisions
 
@@ -359,6 +359,7 @@ R
 - **Yes:** only automatic sending. **No:** a button in the app, because Cumpleaños already shows the same information.
 - **Yes:** "Envío fallido" also appears in the weekly summary, as in the Cumpleaños list. *(my decision)*
 - **Yes:** one daily schedule that decides what to send, as the architecture says. **No:** one schedule per summary, which could not make the extra attempts and would leave Stage 6 with a third one. *(my decision)*
+- **Yes:** 11:00 Mexico time for every automatic email, the daily greeting of Stage 6 included. Changed on 2026-12-30, after the approval, at the user's request. **No:** 8:00, the first version of this spec.
 - **Yes:** `CRON_SECRET` is optional, so a missing value stops only the summaries and not the whole app. The failed runs are visible in Vercel. *(my decision)*
 - **Yes:** the task reads with the service role, because it has no user session. It gets only `select` on the four tables. **No:** a technical user with a password. *(my decision)*
 - **Yes:** the four existing queries accept a client. **No:** copies of them for the task, which could start to differ. *(my decision)*
@@ -369,7 +370,7 @@ R
 
 | Risk | Mitigation |
 |---|---|
-| Vercel changes Schedules while it is in beta | The route is a plain `GET` with a secret. Going back to Cron Jobs changes only `vercel.json`, with `0 14 * * *` in UTC |
+| Vercel changes Schedules while it is in beta | The route is a plain `GET` with a secret. Going back to Cron Jobs changes only `vercel.json`, with `0 17 * * *` in UTC |
 | The route is behind Vercel's Deployment Protection, whose effect on schedules is not documented | An acceptance criterion runs the schedule by hand in production |
 | `CRON_SECRET` is changed in Vercel without a new deployment, so the old value is still in use | Both READMEs say that it needs a new deployment |
 | The three attempts fail and nobody notices | The failed rows stay in `email_log`, and Vercel shows the runs as errors; `11-send-history` will show them in the app |

@@ -7,6 +7,7 @@
  * @see SPEC 10, "Domain functions" (weeks of a month)
  */
 
+/** The views of the Cumpleaños screen. Each one shows a period of that length. */
 export type BirthdayView = "day" | "week" | "month";
 
 /** First and last day of a period, both included, as `YYYY-MM-DD`. */

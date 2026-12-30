@@ -4,7 +4,7 @@
 
 Derived from [product-spec.md](product-spec.md) v0.13. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
 
-**Changes v0.17:** Stage 4 is split into [`10-summaries`](../specs/10-summaries.md) (the weekly and monthly summaries and the daily scheduled task) and `11-send-history` (the Historial screen). `10-summaries` is `Approved`: its steps are done on its branch and await the checks of its acceptance criteria. The later planned specs move up by one: `12-holidays`, `13-daily-greeting` and `14-import`. The email format no longer blocks the stage.
+**Changes v0.17:** Stage 4 is split into [`10-summaries`](../specs/10-summaries.md) (the weekly and monthly summaries and the daily scheduled task) and `11-send-history` (the Historial screen). `10-summaries` is `Implemented`: its acceptance criteria are checked, except four that stay open: the CI on the pull request, and the three checks in production (the active schedule, a run by hand and a summary that arrives by itself). The later planned specs move up by one: `12-holidays`, `13-daily-greeting` and `14-import`. The email format no longer blocks the stage.
 
 **Changes v0.16:** Stage 3 is defined: [`09-manual-send`](../specs/09-manual-send.md) covers the send from the greeting page and the Ajustes screen, which moves here from Stage 4. Spec 09 is `Implemented`: its ten steps are built on its branch, and its acceptance criteria are checked except the CI on the pull request. Stage 4 keeps the summaries and history; its spec is `10-summaries-history`. The default recipient is `sol.qfg@innovacorp.mx`, and the Resend account is to be created with that address.
 
@@ -57,7 +57,7 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Stage 0 |
 | 3 | 2. Templates and images | Defined | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
 | 4 | 3. Manual sending and settings | Defined | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Implemented` | Resend account (`09` only) |
-| 5 | 4. Summaries and history | Partially defined | [`10-summaries`](../specs/10-summaries.md), `11-send-history` | `10`: `Approved`; `11`: Not started | — |
+| 5 | 4. Summaries and history | Partially defined | [`10-summaries`](../specs/10-summaries.md), `11-send-history` | `10`: `Implemented`; `11`: Not started | — |
 | 6 | 6. Daily greeting and holidays | Partially defined | `12-holidays`, `13-daily-greeting` | Not started | Recovery policy |
 | 7 | 5. Spreadsheet import | To be detailed | `14-import` | Not started | Real Excel file |
 
