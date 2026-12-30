@@ -17,6 +17,7 @@ import {
   getTotalPages,
   type StatusFilter,
 } from "@/lib/list-params";
+import { escapeLike } from "@/lib/db/escape-like";
 
 /** `?clientCompany=` value that selects clients without a client company. */
 export const NO_CLIENT_COMPANY = "none";
@@ -57,17 +58,6 @@ export type ClientList = {
 
 /** One option of a company selector. */
 export type CompanyOption = { id: string; name: string };
-
-/**
- * Escapes the LIKE wildcards (`%`, `_`) and the escape character itself, so
- * the search term matches literally. Same rule as the company lists (SPEC 02).
- *
- * @param term - Raw text typed by the user.
- * @returns The term, ready to use inside `ilike`.
- */
-function escapeLike(term: string): string {
-  return term.replace(/[\\%_]/g, (char) => `\\${char}`);
-}
 
 /**
  * Counts the clients that match the list parameters (the page is not used).

@@ -13,7 +13,8 @@ import { buildListHref, type StatusFilter } from "@/lib/list-params";
  *
  * @param props.basePath - The list path the links point to, e.g. `/internal-companies`.
  * @param props.q - The current search term, kept in each link.
- * @param props.status - The current status filter, kept in each link.
+ * @param props.status - The current status filter, kept in each link. Omit it
+ *   for lists with no active or inactive rows (Historial).
  * @param props.page - The page being shown (1-based).
  * @param props.totalPages - Total number of pages, at least 1.
  * @param props.keep - Other URL parameters to keep in each link.
@@ -28,7 +29,7 @@ export function PaginationLinks({
 }: {
   basePath: string;
   q: string;
-  status: StatusFilter;
+  status?: StatusFilter;
   page: number;
   totalPages: number;
   keep?: Record<string, string>;

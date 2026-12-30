@@ -1,10 +1,12 @@
 [English](../product-spec.md) · **Español**
 
-# InnovaBirthday: Spec del producto (v0.13)
+# InnovaBirthday: Spec del producto (v0.14)
 
-> Traducción de `product-spec.md` v0.13. Si difieren, manda la versión en inglés.
+> Traducción de `product-spec.md` v0.14. Si difieren, manda la versión en inglés.
 
 > Método: desarrollo guiado por specs (ver [process.md](process.md)). Este documento define el alcance global y las etapas. Cada etapa se construye con una o más specs numeradas en `specs/`. Todo cambio de alcance se refleja primero aquí.
+
+**Cambios v0.14:** la Etapa 4 queda definida. La [spec 11](../../specs/es/11-send-history.md) decide el historial de envíos: una pantalla Historial de solo lectura con una fila por intento, búsqueda por cliente, filtros por resultado y tipo, la causa de cada fallo en español y un enlace a su felicitación o a su periodo. La base de datos no cambia.
 
 **Cambios v0.13:** la Etapa 4 se divide en dos specs. La [spec 10](../../specs/es/10-summaries.md) decide el contenido de los resúmenes semanal y mensual, sus dos intentos adicionales y la tarea programada diaria; el historial de envíos va en `11-send-history`. Todos los correos automáticos se envían a las 11:00, hora de México, en lugar de las 8:00.
 
@@ -68,7 +70,7 @@ Decidido en la [spec 07](../../specs/es/07-greeting-images.md): cada plantilla t
 ### Etapa 3: Envío manual y ajustes (Definida)
 Pantalla "Cumpleaños" (Día / Semana / Mes), decidida en la [spec 08](../../specs/es/08-birthdays-screen.md): los cumpleaños de cada periodo, agrupados por día, con un enlace a cada felicitación. El envío se decide en la [spec 09](../../specs/es/09-manual-send.md): un botón de envío en la página de la felicitación, junto a la imagen. El correo va al destinatario configurado en Ajustes, con la imagen adjunta; cada intento queda registrado, y un reenvío pide confirmación. Ajustes es una pantalla con un solo campo, el correo destinatario. Correo: [emails.md](emails.md#e1-felicitación-manual).
 
-### Etapa 4: Resúmenes mensual y semanal e historial (Parcialmente definida)
+### Etapa 4: Resúmenes mensual y semanal e historial (Definida)
 La etapa se divide en dos specs: la [spec 10](../../specs/es/10-summaries.md) son los resúmenes, y `11-send-history` el historial de envíos.
 
 Dos correos separados, ambos a las 11:00, hora de México ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-resumen-mensual)):

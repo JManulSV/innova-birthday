@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.14)
+# InnovaBirthday: Arquitectura (v0.15)
 
-> Traducción de `architecture.md` v0.14. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.15. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.13. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+Deriva de [product-spec.md](product-spec.md) v0.14. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.15:** [spec 11](../../specs/es/11-send-history.md) agrega la pantalla Historial a la §3 (su página, estado de carga, filtros, tabla y tarjetas del teléfono), la consulta del historial, las funciones puras de la causa de un fallo y de las etiquetas de cada fila, `escapeLike` en su propio archivo y el estado opcional de los controles de listado compartidos. La §7 recoge las decisiones de la Etapa 4 tal como se construyeron.
 
 **Cambios v0.14:** la [spec 10](../../specs/es/10-summaries.md) construye la tarea programada diaria con Vercel Schedules, que reemplaza a Vercel Cron (§1, §2, §4, §5, §8), a las 11:00, hora de México, en lugar de las 8:00. §3 agrega su ruta, los resúmenes y sus correos. §4 agrega el uso más amplio de la clave de servicio y la excepción de `/api/cron/` en el proxy.
 
@@ -73,6 +75,7 @@ src/
     (app)/templates/          listado, páginas de nueva y editar, Server Actions, esquema, formulario, menú de fila y
                               diálogo de reemplazo (spec 06); backgrounds/[path]/ sirve los archivos privados
                               [id]/texts/ es la página Textos con su vista previa; [id]/preview/ sirve la vista previa (spec 07)
+    (app)/history/           página Historial, estado de carga y _components/: history-filters, history-table (la tabla y las tarjetas del teléfono) (spec 11)
     (app)/settings/          página de Ajustes, Server Action, formulario y esquema: el correo destinatario (spec 09)
     api/cron/daily/       tarea programada diaria, autorizada con CRON_SECRET (spec 10)
     error.tsx, not-found.tsx
@@ -83,7 +86,7 @@ src/
   lib/
     auth.ts               verificaciones de sesión getUser() / requireUser()
     action-result.ts      tipo ActionResult para las Server Actions
-    list-params.ts        parámetros de la URL del listado (?q, ?status, ?page), cálculo de páginas y parseCompanyParam, con pruebas (specs 02 y 08)
+    list-params.ts        parámetros de la URL del listado (?q, ?status, ?page), cálculo de páginas y parseCompanyParam, con pruebas (specs 02 y 08); parseSendResult y parseEmailType de Historial (spec 11)
     birthday-params.ts    parámetros de la URL de Cumpleaños y sus enlaces, con pruebas (spec 08)
     env.ts                variables de entorno validadas con Zod (único que lee process.env)
     utils.ts              helper cn() de nombres de clase para shadcn/ui
@@ -97,7 +100,8 @@ src/
       templates.ts           acceso a datos de plantillas, solo servidor (spec 06); listAllActiveTemplates (spec 08)
       template-backgrounds.ts  subida, descarga y borrado de archivos de fondo, solo servidor (spec 06)
       settings.ts            la única fila de ajustes: correo destinatario, solo servidor (spec 09)
-      email-log.ts           historial de envíos (lee con la sesión, inserta con la clave de servicio), solo servidor (spec 09); hasSentSummary (spec 10)
+      escape-like.ts          escapeLike, para la búsqueda de todos los listados (spec 11)
+      email-log.ts           historial de envíos (lee con la sesión, inserta con la clave de servicio), solo servidor (spec 09); hasSentSummary (spec 10); listEmailHistory (spec 11)
       database.types.ts      generado por npm run db:types; no editar
     greetings.ts          felicitación de un cliente: elección de plantilla, textos e imagen, solo servidor (spec 07); el año es un parámetro (spec 08)
     summaries.ts          envía los resúmenes que tocan en una fecha y los registra, solo servidor (spec 10)
@@ -108,6 +112,7 @@ src/
                           (spec 08: periodos de cumpleaños, cumpleaños en un periodo, etiquetas; templateWarning en template-selection)
                           (spec 09: resumen de envíos de la felicitación, birthdayToGreet, formato de fecha y hora de México)
                           (spec 10: días de cada resumen, semanas de un mes, lista de cumpleaños compartida, desglose mensual)
+                          (spec 11: causa de un envío fallido, filas del historial y su título)
     email/                greeting-email.ts (asunto, texto y HTML de E1) y resend.ts, el envoltorio de Resend, solo servidor (spec 09); summary-email.ts (E3 y E4), html.ts y message-hash.ts, compartidos por todos los correos (spec 10)
     images/               imágenes de felicitación (spec 07): fonts.ts (lee y mide las fuentes), greeting-image.tsx (diseño, textos con next/og, JPG con sharp), fonts/ (cuatro archivos .ttf y sus licencias)
 supabase/
@@ -155,7 +160,7 @@ Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede en
 ## 7. Decisiones preliminares por etapa (se confirman en cada spec)
 - **Etapa 2 (decidida en la spec 07):** `next/og` dibuja los textos sobre una imagen transparente de 1700 × 1100; `sharp` los pone sobre el fondo y escribe el JPG final (calidad 90, 4:4:4), así que los fondos CMYK pasan a colores normales. Las fuentes son cuatro archivos .ttf estáticos; `opentype.js` las mide, porque `next/og` no soporta fuentes variables. La felicitación se genera bajo demanda y nunca se guarda.
 - **Etapa 3 (decidida y construida en la spec 09):** la spec 08 es la pantalla, sin correo. La spec 09 envía desde la página de la felicitación con el SDK de Resend (fijado en 6.51.2), imagen adjunta como Buffer. La sección Envío lee el último envío del cumpleaños desde `email_log` (`summarizeSends`), y un reenvío necesita la confirmación del usuario. La clave de idempotencia es la de Resend, armada con el cliente, la fecha objetivo, el número de envíos exitosos y un hash del mensaje ([emails.md](emails.md#e1-felicitación-manual)). El destinatario es la única fila de `settings`.
-- **Etapa 4 (resúmenes decididos y construidos en la spec 10):** los correos de resumen son una tabla HTML sencilla con versión de texto y un enlace a Cumpleaños ([emails.md](emails.md#e3-resumen-semanal)). El semanal usa la misma lista que la pantalla. El historial de envíos es `11-send-history`.
+- **Etapa 4 (resúmenes decididos y construidos en la spec 10):** los correos de resumen son una tabla HTML sencilla con versión de texto y un enlace a Cumpleaños ([emails.md](emails.md#e3-resumen-semanal)). El semanal usa la misma lista que la pantalla. El historial de envíos (spec 11) es una pantalla de solo lectura sobre `email_log`, sin cambios en el esquema. La causa de cada fallo es un texto en español elegido por el nombre y el mensaje del error; el error original nunca llega a la página.
 - **Etapa 5:** mapeo de columnas, validación fila por fila con Zod, vista previa antes de confirmar.
 - **Etapa 6:** un correo por ejecución con todas las imágenes adjuntas; verificar el límite de tamaño total de adjuntos de Resend y decidir qué hacer un día con muchos cumpleaños. Pantalla de feriados con alta y baja, precargada con los feriados oficiales de México del año.
 - El plan Hobby de Vercel limita la frecuencia de las tareas programadas, y sus términos son de uso no comercial: revisar si la empresa necesita el plan Pro.

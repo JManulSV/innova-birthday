@@ -1,8 +1,10 @@
 **English** · [Español](es/ui-ux.md)
 
-# InnovaBirthday: UI/UX (v0.10)
+# InnovaBirthday: UI/UX (v0.11)
 
-Derived from [product-spec.md](product-spec.md) v0.12. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+Derived from [product-spec.md](product-spec.md) v0.14. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+**Changes v0.11:** [spec 11](../specs/11-send-history.md) adds the Historial screen to §2, between Plantillas and Ajustes, and two patterns to §3: the send result badges, with the cause of a failure in Spanish instead of the text from Resend, and the list controls without a status filter.
 
 **Changes v0.10:** [spec 09](../specs/09-manual-send.md) moves Ajustes to Stage 3 (§2) and adds to §3 the confirmation for a repeated send and the send badges of the Cumpleaños list. The send button is on the greeting page, not on the Cumpleaños screen.
 
@@ -42,7 +44,7 @@ Side menu after login; on mobile it becomes a collapsible top bar. Spanish label
 | Empresas cliente | Client company list and form | 1 |
 | Plantillas | Templates per internal company, preview | 2 |
 | Feriados | Holiday calendar | 6 |
-| Historial | Send history (read-only) | 4 |
+| Historial | Send history (read-only): every email attempt, with its result and, when it failed, the cause in Spanish (spec 11) | 4 |
 | Importar | Spreadsheet import | 5 |
 | Ajustes | Recipient email, one field (spec 09) | 3 |
 
@@ -59,6 +61,7 @@ Home after login (`/`) redirects to **Cumpleaños** (`/birthdays`), the first li
 | Delete / deactivate | Deactivating asks for a confirmation dialog that names the item; it is blocked with an explanation when [BR-12](business-rules.md#br-12-company-deactivation) applies. Reactivating asks for no confirmation. **Eliminar** (permanent) comes last in the row menu, after a separator, in the destructive style. Its dialog names the item and says it cannot be undone; on an active row it suggests Desactivar. A company with clients or templates shows how many of each will be deleted and requires its exact name to be typed |
 | Live preview | A form that changes an image shows the preview next to its fields (the Textos page, [spec 07](../specs/07-greeting-images.md)). The preview comes from the same server code as the real image, is requested 400 ms after the last change, and an older answer never replaces a newer one. Values that fail validation show their error and make no request. |
 | Repeated send | A birthday that was already sent asks for confirmation before the next send: the dialog gives the date and time of the last send and its recipient. Cancelar sends nothing, and the greeting page keeps its state. The button text changes to "Volver a enviar" ([spec 09](../specs/09-manual-send.md)). |
+| Send result | A row of a send history shows the badge **Enviado** or **Fallido**. A failed row shows its cause in Spanish below the badge, never the error text from Resend; the original error stays in the database ([spec 11](../specs/11-send-history.md)). |
 | Feedback | Toast for success; inline message for errors the user can fix |
 | Empty state | Short text plus the main action (e.g. "No hay clientes. Agregar cliente") |
 | Loading | Skeletons in lists; disabled button with spinner on submit |

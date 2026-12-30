@@ -9,8 +9,10 @@ import {
   getTotalPages,
   parseAudience,
   parseCompanyParam,
+  parseEmailType,
   parseMonth,
   parsePage,
+  parseSendResult,
   parseStatusFilter,
 } from "./list-params";
 
@@ -159,5 +161,34 @@ describe("parseCompanyParam", () => {
     ).toBeUndefined();
     expect(parseCompanyParam("abc")).toBeUndefined();
     expect(parseCompanyParam("")).toBeUndefined();
+  });
+});
+
+describe("parseSendResult", () => {
+  it("reads sent and failed", () => {
+    expect(parseSendResult("sent")).toBe("sent");
+    expect(parseSendResult("failed")).toBe("failed");
+  });
+
+  it("means all results when unknown, missing, empty or repeated", () => {
+    expect(parseSendResult("active")).toBeUndefined();
+    expect(parseSendResult("")).toBeUndefined();
+    expect(parseSendResult(undefined)).toBeUndefined();
+    expect(parseSendResult(["sent", "failed"])).toBeUndefined();
+  });
+});
+
+describe("parseEmailType", () => {
+  it("reads manual, weekly and monthly", () => {
+    expect(parseEmailType("manual")).toBe("manual");
+    expect(parseEmailType("weekly")).toBe("weekly");
+    expect(parseEmailType("monthly")).toBe("monthly");
+  });
+
+  it("means all types when unknown, daily, missing or repeated", () => {
+    expect(parseEmailType("daily")).toBeUndefined();
+    expect(parseEmailType("Manual")).toBeUndefined();
+    expect(parseEmailType(undefined)).toBeUndefined();
+    expect(parseEmailType(["weekly", "monthly"])).toBeUndefined();
   });
 });

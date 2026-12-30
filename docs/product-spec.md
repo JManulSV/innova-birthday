@@ -1,8 +1,10 @@
 **English** · [Español](es/product-spec.md)
 
-# InnovaBirthday: Product spec (v0.13)
+# InnovaBirthday: Product spec (v0.14)
 
 > Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.14:** Stage 4 is `Defined`. [Spec 11](../specs/11-send-history.md) decides the send history: a read-only Historial screen with one row per attempt, search by client, filters by result and type, the cause of each failure in Spanish, and a link to its greeting or its period. Nothing in the database changes.
 
 **Changes v0.13:** Stage 4 is split in two specs. [Spec 10](../specs/10-summaries.md) decides the content of the weekly and monthly summaries, their two extra attempts and the daily scheduled task; the send history goes in `11-send-history`. Every automatic email is sent at 11:00 Mexico time instead of 8:00.
 
@@ -66,7 +68,7 @@ Decided in [spec 07](../specs/07-greeting-images.md): each template has its own 
 ### Stage 3: Manual sending and settings (Defined)
 "Cumpleaños" screen (Day / Week / Month), decided in [spec 08](../specs/08-birthdays-screen.md): the birthdays of each period, grouped by day, with a link to each greeting. The sending is decided in [spec 09](../specs/09-manual-send.md): a send button on the greeting page, next to the image. The email goes to the recipient set in Ajustes with the image attached; each attempt is logged, and a repeated send asks for confirmation. Ajustes is one screen with one field, the recipient email. Email: [emails.md](emails.md#e1-manual-greeting).
 
-### Stage 4: Monthly and weekly summaries and history (Partially defined)
+### Stage 4: Monthly and weekly summaries and history (Defined)
 The stage is split in two specs: [spec 10](../specs/10-summaries.md) is the summaries, and `11-send-history` the send history.
 
 Two separate emails, both at 11:00 Mexico time ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-monthly-summary)):
@@ -75,8 +77,6 @@ Two separate emails, both at 11:00 Mexico time ([emails.md](emails.md), [BR-09, 
 - Not duplicated and not sent when there are no birthdays. Sent even on holidays or weekends, because they are informational.
 - A summary without a successful send is tried again on the next two days.
 - Send history (read-only), in `11-send-history`.
-
-*To detail:* the send history screen.
 
 ### Stage 5: Spreadsheet import (To be detailed)
 Upload .xlsx/.csv with column mapping, preview, duplicate handling and final summary.

@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.10)
+# InnovaBirthday: UI/UX (v0.11)
 
-> Traducción de `ui-ux.md` v0.10. Si difieren, manda la versión en inglés.
+> Traducción de `ui-ux.md` v0.11. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.12. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+Deriva de [product-spec.md](product-spec.md) v0.14. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.11:** [spec 11](../../specs/es/11-send-history.md) agrega la pantalla Historial a la §2, entre Plantillas y Ajustes, y dos patrones a la §3: las insignias de resultado de envío, con la causa de un fallo en español en lugar del texto de Resend, y los controles de listado sin filtro de estado.
 
 **Cambios v0.10:** la [spec 09](../../specs/es/09-manual-send.md) pasa Ajustes a la Etapa 3 (§2) y agrega a §3 la confirmación de un reenvío y las etiquetas de envío de la lista de Cumpleaños. El botón de envío está en la página de la felicitación, no en la pantalla Cumpleaños.
 
@@ -44,7 +46,7 @@ Menú lateral después del login; en móvil se vuelve una barra superior plegabl
 | Empresas cliente | Lista y formulario de empresas cliente | 1 |
 | Plantillas | Plantillas por empresa interna, vista previa | 2 |
 | Feriados | Calendario de feriados | 6 |
-| Historial | Historial de envíos (solo lectura) | 4 |
+| Historial | Historial de envíos (solo lectura): cada intento de correo, con su resultado y, si falló, la causa en español (spec 11) | 4 |
 | Importar | Importación de hoja de cálculo | 5 |
 | Ajustes | Correo destinatario, un solo campo (spec 09) | 3 |
 
@@ -65,6 +67,7 @@ Inicio después del login (`/`) redirige a **Cumpleaños** (`/birthdays`), prime
 | Cargando | Skeletons en listas; botón deshabilitado con indicador al enviar |
 | Vista previa en vivo | Un formulario que cambia una imagen muestra la vista previa junto a sus campos (la página Textos, [spec 07](../../specs/es/07-greeting-images.md)). La vista previa sale del mismo código del servidor que la imagen real, se pide 400 ms después del último cambio, y una respuesta vieja nunca reemplaza a una nueva. Los valores que no pasan la validación muestran su error y no hacen ninguna petición. |
 | Errores | Mensaje amable en español, sin detalle técnico; el detalle va a los logs del servidor |
+| Resultado de envío | Una fila de un historial de envíos muestra la insignia **Enviado** o **Fallido**. Una fila fallida muestra su causa en español debajo de la insignia, nunca el texto de error de Resend; el error original se queda en la base de datos ([spec 11](../../specs/es/11-send-history.md)). |
 | Etiquetas de estado | Activo / Inactivo; Enviado / Fallido; Oficial / Empresa; en la lista de Cumpleaños, Enviada / Envío fallido junto a las etiquetas de aviso ([spec 09](../../specs/es/09-manual-send.md)) |
 
 ## 4. Formatos

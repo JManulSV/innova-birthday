@@ -12,13 +12,137 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database, TablesInsert } from "@/lib/db/database.types";
+import { escapeLike } from "@/lib/db/escape-like";
 import { createSupabaseAdminClient } from "@/lib/db/supabase-admin";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import type { GreetingSend } from "@/lib/domain/greeting-sends";
+import type { HistoryRow } from "@/lib/domain/history-entry";
 import type { SummaryType } from "@/lib/domain/summary-schedule";
+import { getPageRange, getTotalPages } from "@/lib/list-params";
 
 /** One row to write to the send log. */
 export type EmailLogInsert = TablesInsert<"email_log">;
+
+/** Filters and page of Historial, as the URL parameters give them. */
+export type ListHistoryParams = {
+  /** Text of the client name; empty for no search. */
+  q: string;
+  result: "sent" | "failed" | undefined;
+  type: "manual" | "weekly" | "monthly" | undefined;
+  /** Requested page, starting at 1. */
+  page: number;
+};
+
+/** One page of Historial. */
+export type HistoryList = {
+  rows: HistoryRow[];
+  total: number;
+  /** The page shown, which is the last one when the requested page is past the end. */
+  page: number;
+};
+
+/** Columns read for Historial, with the client name joined in. */
+const HISTORY_COLUMNS =
+  "id, type, status, client_id, target_date, period_start, recipient, error, sent_at, clients(full_name)";
+
+/** Same columns, with an inner join: only attempts of a client that matches. */
+const HISTORY_COLUMNS_INNER =
+  "id, type, status, client_id, target_date, period_start, recipient, error, sent_at, clients!inner(full_name)";
+
+/**
+ * Counts the Historial attempts that match the filters (the page is not used).
+ *
+ * @param supabase - Client to read with; the signed-in user's session.
+ * @param params - Search term, result and type filters.
+ * @returns The number of matching rows.
+ * @throws The Supabase error when the query fails.
+ */
+async function countHistory(
+  supabase: SupabaseClient<Database>,
+  params: ListHistoryParams,
+): Promise<number> {
+  const term = params.q.trim();
+  let query = term
+    ? supabase
+        .from("email_log")
+        .select("id, clients!inner(id)", { count: "exact", head: true })
+        .ilike("clients.full_name", `%${escapeLike(term)}%`)
+    : supabase.from("email_log").select("id", { count: "exact", head: true });
+
+  if (params.result) query = query.eq("status", params.result);
+  if (params.type) query = query.eq("type", params.type);
+
+  const { count, error } = await query;
+  if (error) throw error;
+
+  return count ?? 0;
+}
+
+/**
+ * Loads the attempts of one Historial page, newest first. The order ends with
+ * `id`, so rows with the same time keep their place between pages.
+ *
+ * @param supabase - Client to read with; the signed-in user's session.
+ * @param params - Search term, filters and the page to load, already in range.
+ * @returns The rows of that page, as {@link HistoryRow} values.
+ * @throws The Supabase error when the query fails.
+ */
+async function fetchHistoryRows(
+  supabase: SupabaseClient<Database>,
+  params: ListHistoryParams,
+): Promise<HistoryRow[]> {
+  const term = params.q.trim();
+  let query = term
+    ? supabase
+        .from("email_log")
+        .select(HISTORY_COLUMNS_INNER)
+        .ilike("clients.full_name", `%${escapeLike(term)}%`)
+    : supabase.from("email_log").select(HISTORY_COLUMNS);
+
+  if (params.result) query = query.eq("status", params.result);
+  if (params.type) query = query.eq("type", params.type);
+
+  const { from, to } = getPageRange(params.page);
+  const { data, error } = await query
+    .order("sent_at", { ascending: false })
+    .order("id", { ascending: false })
+    .range(from, to);
+  if (error) throw error;
+
+  return data.map((row) => ({
+    id: row.id,
+    type: row.type,
+    status: row.status,
+    clientId: row.client_id,
+    clientName: row.clients?.full_name ?? null,
+    targetDate: row.target_date,
+    periodStart: row.period_start,
+    recipient: row.recipient,
+    error: row.error,
+    sentAt: row.sent_at,
+  }));
+}
+
+/**
+ * Lists the attempts of Historial for the signed-in user. The total is counted
+ * first and the requested page is clamped to the last one, as in
+ * `listClients`.
+ *
+ * @param params - Search term, result and type filters, and requested page.
+ * @returns The rows of the page shown, the total and that page number.
+ * @throws The Supabase error when a query fails.
+ * @see SPEC 11, "Data access"
+ */
+export async function listEmailHistory(
+  params: ListHistoryParams,
+): Promise<HistoryList> {
+  const supabase = await createSupabaseServerClient();
+  const total = await countHistory(supabase, params);
+  const page = Math.min(params.page, getTotalPages(total));
+  const rows = await fetchHistoryRows(supabase, { ...params, page });
+
+  return { rows, total, page };
+}
 
 /**
  * Lists the greeting sends (manual and daily) whose birthday is in a range.

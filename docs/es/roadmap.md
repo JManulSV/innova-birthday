@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.17)
+# InnovaBirthday: Roadmap (v0.18)
 
-> Traducción de `roadmap.md` v0.17. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.18. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.13. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+Deriva de [product-spec.md](product-spec.md) v0.14. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.18:** la Etapa 4 queda `Definida`. Sus dos specs son [`10-summaries`](../../specs/es/10-summaries.md), que está `Implemented`, y [`11-send-history`](../../specs/es/11-send-history.md), que está `Approved` e implementada en su rama, a la espera de revisión. La pantalla Historial es de solo lectura y no cambia nada en la base de datos.
 
 **Cambios v0.17:** la Etapa 4 se divide en [`10-summaries`](../../specs/es/10-summaries.md) (los resúmenes semanal y mensual y la tarea programada diaria) y `11-send-history` (la pantalla Historial). `10-summaries` está `Implemented`: sus criterios de aceptación están verificados, salvo cuatro que quedan abiertos: el CI del pull request y las tres comprobaciones en producción (la programación activa, una ejecución a mano y un resumen que llega solo). Las specs previstas después suben un número: `12-holidays`, `13-daily-greeting` y `14-import`. El formato de los correos ya no bloquea la etapa.
 
@@ -59,7 +61,7 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 | 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Etapa 0 |
 | 3 | 2. Plantillas e imágenes | Definida | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
 | 4 | 3. Envío manual y ajustes | Definida | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Implemented` | Cuenta de Resend (solo `09`) |
-| 5 | 4. Resúmenes e historial | Parcialmente definida | [`10-summaries`](../../specs/es/10-summaries.md), `11-send-history` | `10`: `Implemented`; `11`: Sin empezar | — |
+| 5 | 4. Resúmenes e historial | Definida | [`10-summaries`](../../specs/es/10-summaries.md), [`11-send-history`](../../specs/es/11-send-history.md) | `10`: `Implemented`; `11`: `Approved`, implementada en su rama, a la espera de revisión | — |
 | 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `12-holidays`, `13-daily-greeting` | Sin empezar | Política de recuperación |
 | 7 | 5. Importación de hoja de cálculo | Por detallar | `14-import` | Sin empezar | Excel real |
 

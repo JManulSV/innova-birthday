@@ -1,10 +1,12 @@
 [English](../emails.md) · **Español**
 
-# InnovaBirthday: Catálogo de correos (v0.3)
+# InnovaBirthday: Catálogo de correos (v0.4)
 
-> Traducción de `emails.md` v0.3. Si difieren, manda la versión en inglés.
+> Traducción de `emails.md` v0.4. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.13. Lugar único para todos los correos que envía el sistema. El asunto y el cuerpo de cada correo se cierran en la spec de su etapa; este documento se actualiza en el mismo cambio.
+Deriva de [product-spec.md](product-spec.md) v0.14. Lugar único para todos los correos que envía el sistema. El asunto y el cuerpo de cada correo se cierran en la spec de su etapa; este documento se actualiza en el mismo cambio.
+
+**Cambios v0.4:** la fila del registro dice que Historial ([spec 11](../../specs/es/11-send-history.md)) muestra cada intento, con su resultado y la causa de un fallo en español. Ningún correo cambia.
 
 **Cambios v0.3:** la [spec 10](../../specs/es/10-summaries.md) define E3 y E4: sus asuntos, cuerpos, filas del registro, intentos adicionales y clave de idempotencia. La hora programada cambia de las 8:00 a las 11:00, y Vercel Schedules reemplaza al cron.
 
@@ -18,7 +20,7 @@ Deriva de [product-spec.md](product-spec.md) v0.13. Lugar único para todos los 
 | Destinatario | Un único destinatario interno, `settings.notify_email` |
 | Idioma | Español |
 | Formato | HTML sencillo con alternativa en texto plano y enlace al sistema |
-| Registro | Cada intento se escribe en `email_log` como `sent` o `failed` |
+| Registro | Cada intento se escribe en `email_log` como `sent` o `failed`, y Historial los muestra ([spec 11](../../specs/es/11-send-history.md)) |
 | Hora programada | 11:00, hora de México (Vercel Schedules). En el plan Hobby la ejecución empieza dentro de los 15 minutos siguientes; en Pro, dentro de 1 minuto |
 
 ## Resumen
