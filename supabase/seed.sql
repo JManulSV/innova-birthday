@@ -163,3 +163,9 @@ from (values
   ('monthly', null, null, '2026-07-01', 'sent', 'seed-monthly-05', null, '2026-07-01 17:00:00+00')
 ) as v(kind, client_name, target_date, period_start, status, provider_id, error, sent_at)
 left join clients c on c.full_name = v.client_name;
+
+-- Company holidays (SPEC 12): two 2027 dates to check the list and the
+-- Cumpleaños label. Official holidays come from the migration.
+insert into holidays (date, name, kind) values
+  ('2027-03-26', 'Viernes Santo', 'company'),
+  ('2027-11-02', 'Día de Muertos', 'company');
