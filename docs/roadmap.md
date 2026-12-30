@@ -1,8 +1,10 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.17)
+# InnovaBirthday: Roadmap (v0.18)
 
-Derived from [product-spec.md](product-spec.md) v0.13. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+Derived from [product-spec.md](product-spec.md) v0.14. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.18:** Stage 4 is `Defined`. Its two specs are [`10-summaries`](../specs/10-summaries.md), which is `Implemented`, and [`11-send-history`](../specs/11-send-history.md), which is `Approved` and implemented on its branch, awaiting review. The Historial screen is read-only and changes nothing in the database.
 
 **Changes v0.17:** Stage 4 is split into [`10-summaries`](../specs/10-summaries.md) (the weekly and monthly summaries and the daily scheduled task) and `11-send-history` (the Historial screen). `10-summaries` is `Implemented`: its acceptance criteria are checked, except four that stay open: the CI on the pull request, and the three checks in production (the active schedule, a run by hand and a summary that arrives by itself). The later planned specs move up by one: `12-holidays`, `13-daily-greeting` and `14-import`. The email format no longer blocks the stage.
 
@@ -57,7 +59,7 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | 2 | 1. Catalogs and clients | Defined | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Stage 0 |
 | 3 | 2. Templates and images | Defined | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
 | 4 | 3. Manual sending and settings | Defined | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Implemented` | Resend account (`09` only) |
-| 5 | 4. Summaries and history | Partially defined | [`10-summaries`](../specs/10-summaries.md), `11-send-history` | `10`: `Implemented`; `11`: Not started | — |
+| 5 | 4. Summaries and history | Defined | [`10-summaries`](../specs/10-summaries.md), [`11-send-history`](../specs/11-send-history.md) | `10`: `Implemented`; `11`: `Approved`, implemented on its branch, awaiting review | — |
 | 6 | 6. Daily greeting and holidays | Partially defined | `12-holidays`, `13-daily-greeting` | Not started | Recovery policy |
 | 7 | 5. Spreadsheet import | To be detailed | `14-import` | Not started | Real Excel file |
 

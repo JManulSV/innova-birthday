@@ -1,8 +1,10 @@
 **English** · [Español](es/emails.md)
 
-# InnovaBirthday: Email catalog (v0.3)
+# InnovaBirthday: Email catalog (v0.4)
 
-Derived from [product-spec.md](product-spec.md) v0.13. Single place for every email the system sends. Each email's subject and body are closed in the spec of its stage; this document is updated in the same change.
+Derived from [product-spec.md](product-spec.md) v0.14. Single place for every email the system sends. Each email's subject and body are closed in the spec of its stage; this document is updated in the same change.
+
+**Changes v0.4:** the logging row says that Historial ([spec 11](../specs/11-send-history.md)) shows every attempt, with its result and the cause of a failure in Spanish. No email changes.
 
 **Changes v0.3:** E3 and E4 are defined by [spec 10](../specs/10-summaries.md): their subjects, bodies, log rows, extra attempts and idempotency key. The scheduled time changes from 8:00 to 11:00, and Vercel Schedules replaces the cron.
 
@@ -16,7 +18,7 @@ Derived from [product-spec.md](product-spec.md) v0.13. Single place for every em
 | Recipient | Single internal recipient, `settings.notify_email` |
 | Language | Spanish |
 | Format | Simple HTML with a plain-text alternative and a link to the system |
-| Logging | Every attempt is written to `email_log` with `sent` or `failed` |
+| Logging | Every attempt is written to `email_log` with `sent` or `failed`, and Historial shows them ([spec 11](../specs/11-send-history.md)) |
 | Scheduled time | 11:00 Mexico time (Vercel Schedules). On the Hobby plan the run starts within the next 15 minutes, on Pro within 1 minute |
 
 ## Summary
