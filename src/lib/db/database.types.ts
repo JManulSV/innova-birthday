@@ -65,14 +65,14 @@ isOneToOne: false
                   ]
                 },"email_log": {
                   Row: {
-                    "client_id": string | null,"error": string | null,"id": string,"provider_id": string | null,"recipient": string,"sent_at": string,"status": Database["public"]['Enums']["send_status"],"target_date": string | null,"type": Database["public"]['Enums']["email_type"]
+                    "client_id": string | null,"error": string | null,"id": string,"period_start": string | null,"provider_id": string | null,"recipient": string,"sent_at": string,"status": Database["public"]['Enums']["send_status"],"target_date": string | null,"type": Database["public"]['Enums']["email_type"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "client_id"?: string | null,"error"?: string | null,"id"?: string,"provider_id"?: string | null,"recipient": string,"sent_at"?: string,"status": Database["public"]['Enums']["send_status"],"target_date"?: string | null,"type": Database["public"]['Enums']["email_type"]
+                    "client_id"?: string | null,"error"?: string | null,"id"?: string,"period_start"?: string | null,"provider_id"?: string | null,"recipient": string,"sent_at"?: string,"status": Database["public"]['Enums']["send_status"],"target_date"?: string | null,"type": Database["public"]['Enums']["email_type"]
                   }
                   Update: {
-                    "client_id"?: string | null,"error"?: string | null,"id"?: string,"provider_id"?: string | null,"recipient"?: string,"sent_at"?: string,"status"?: Database["public"]['Enums']["send_status"],"target_date"?: string | null,"type"?: Database["public"]['Enums']["email_type"]
+                    "client_id"?: string | null,"error"?: string | null,"id"?: string,"period_start"?: string | null,"provider_id"?: string | null,"recipient"?: string,"sent_at"?: string,"status"?: Database["public"]['Enums']["send_status"],"target_date"?: string | null,"type"?: Database["public"]['Enums']["email_type"]
                   }
                   Relationships: [
                     {

@@ -9,6 +9,8 @@
  */
 import { periodTitle } from "@/lib/domain/birthday-labels";
 
+import { escapeHtml } from "./html";
+
 /** What the greeting email says about one birthday. */
 export type GreetingEmailData = {
   fullName: string;
@@ -28,22 +30,6 @@ export type GreetingEmail = { subject: string; html: string; text: string };
 /** Intro line of the email, the same in HTML and in text. */
 const INTRO =
   "Felicitación de cumpleaños lista para reenviar. La imagen va adjunta.";
-
-/**
- * Escapes the characters that have a meaning in HTML, so a name with `<` or
- * `&` is shown as written.
- *
- * @param value - Raw text.
- * @returns The text, safe to put inside HTML.
- */
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 
 /**
  * Lists the detail lines of the email, leaving out the ones without a value.

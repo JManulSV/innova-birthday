@@ -1,8 +1,10 @@
 **English** · [Español](es/product-spec.md)
 
-# InnovaBirthday: Product spec (v0.12)
+# InnovaBirthday: Product spec (v0.13)
 
 > Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.13:** Stage 4 is split in two specs. [Spec 10](../specs/10-summaries.md) decides the content of the weekly and monthly summaries, their two extra attempts and the daily scheduled task; the send history goes in `11-send-history`. Every automatic email is sent at 11:00 Mexico time instead of 8:00.
 
 **Changes v0.12:** Stage 3 is defined by [spec 09](../specs/09-manual-send.md): the manual send from the greeting page, the send history, and the Ajustes screen (the recipient email), which moves here from Stage 4. A repeated send asks for confirmation. The two open questions of Stage 3 are closed.
 
@@ -65,12 +67,16 @@ Decided in [spec 07](../specs/07-greeting-images.md): each template has its own 
 "Cumpleaños" screen (Day / Week / Month), decided in [spec 08](../specs/08-birthdays-screen.md): the birthdays of each period, grouped by day, with a link to each greeting. The sending is decided in [spec 09](../specs/09-manual-send.md): a send button on the greeting page, next to the image. The email goes to the recipient set in Ajustes with the image attached; each attempt is logged, and a repeated send asks for confirmation. Ajustes is one screen with one field, the recipient email. Email: [emails.md](emails.md#e1-manual-greeting).
 
 ### Stage 4: Monthly and weekly summaries and history (Partially defined)
-Two separate emails, both at 8:00 Mexico time ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-monthly-summary)):
-- **Monthly summary:** on day 1 of each month, how many clients have a birthday in the month, broken down by week.
-- **Weekly summary:** every Monday, the birthdays of that week (Monday to Sunday).
+The stage is split in two specs: [spec 10](../specs/10-summaries.md) is the summaries, and `11-send-history` the send history.
+
+Two separate emails, both at 11:00 Mexico time ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-monthly-summary)):
+- **Monthly summary:** on day 1 of each month, how many clients have a birthday in the month, broken down by week and internal company, with the name and birthday of each client.
+- **Weekly summary:** every Monday, the birthdays of that week (Monday to Sunday), with both companies, whether the greeting was already sent, and a warning when it cannot be made.
 - Not duplicated and not sent when there are no birthdays. Sent even on holidays or weekends, because they are informational.
-- Send history (read-only).
-*To detail:* content and format of each email (e.g. whether the breakdown also includes internal company).
+- A summary without a successful send is tried again on the next two days.
+- Send history (read-only), in `11-send-history`.
+
+*To detail:* the send history screen.
 
 ### Stage 5: Spreadsheet import (To be detailed)
 Upload .xlsx/.csv with column mapping, preview, duplicate handling and final summary.
@@ -78,7 +84,7 @@ Upload .xlsx/.csv with column mapping, preview, duplicate handling and final sum
 
 ### Stage 6: Automatic daily greeting and holiday calendar (Partially defined)
 The system generates and sends the greeting on the birthday itself.
-- Runs every day at 8:00 Mexico time and **only sends on business days** ([BR-01](business-rules.md#br-01-business-day)).
+- Runs every day at 11:00 Mexico time and **only sends on business days** ([BR-01](business-rules.md#br-01-business-day)).
 - Each business day covers that day's birthdays **plus those of the non-business days that follow**, up to the next business day ([BR-03](business-rules.md#br-03-daily-coverage)).
 - **One email per run** with all of the day's greetings (images attached). No email when there is nothing to cover ([emails.md](emails.md#e2-daily-greeting)).
 - A missing template or an error is logged and flagged in the email.
@@ -98,12 +104,12 @@ Direct sending to the client (email and WhatsApp), custom email domain, one emai
 - Each template has its own text settings; there is no single font for all greetings.
 - The greeting year is the current year in Mexico City, never the birth year. From the "Cumpleaños" screen it is the year of the birthday ([spec 08](../specs/08-birthdays-screen.md)).
 - Three levels of automatic sending: monthly summary (day 1), weekly summary (Monday) and daily greeting on the birthday itself.
-- The monthly summary (with weekly breakdown) and the weekly summary are separate emails.
+- The monthly summary (with weekly breakdown) and the weekly summary are separate emails. Each one has two more attempts, on the next two days ([spec 10](../specs/10-summaries.md)).
 - The daily greeting is sent only on business days and covers the weekends and holidays that follow.
 - Business day = Monday to Friday that is not a holiday.
 - Holidays: official Mexican ones plus company-specific days.
 - A single daily email with all of the day's greetings.
-- Send time of all automatic emails: 8:00 Mexico time.
+- Send time of all automatic emails: 11:00 Mexico time.
 - Email with Resend on the free plan, no custom domain for now; everything goes to a single internal recipient who forwards.
 - Excel columns and image details are defined in their stages.
 

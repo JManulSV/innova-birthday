@@ -1,10 +1,12 @@
 [English](../business-rules.md) · **Español**
 
-# InnovaBirthday: Reglas de negocio (v0.6)
+# InnovaBirthday: Reglas de negocio (v0.7)
 
-> Traducción de `business-rules.md` v0.6. Si difieren, manda la versión en inglés.
+> Traducción de `business-rules.md` v0.7. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.12. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+Deriva de [product-spec.md](product-spec.md) v0.13. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+
+**Cambios v0.7:** la [spec 10](../../specs/es/10-summaries.md) da a BR-09 y BR-10 su contenido, las semanas recortadas al mes, los dos intentos adicionales y la tabla de los días en que toca cada resumen.
 
 **Cambios v0.6:** la [spec 09](../../specs/es/09-manual-send.md) convierte el reenvío manual de BR-07 en una regla con confirmación, y BR-13 indica que al eliminar un cliente se elimina también su historial de envíos.
 
@@ -80,10 +82,22 @@ El cumpleaños de un cliente (cliente, fecha objetivo) se felicita como máximo 
 Si una imagen no se puede generar (por ejemplo, "sin plantilla"), el correo se envía igual con las demás imágenes y lista los fallos. Cada fallo queda registrado.
 
 ## BR-09: Resumen mensual
-Se envía el día 1 de cada mes, sin importar el día de la semana (hábil o no). Cuenta los cumpleaños del mes desglosados por semana. No se envía si no hay cumpleaños. Como máximo un resumen mensual exitoso por mes.
+Se envía el día 1 de cada mes, sin importar el día de la semana (hábil o no). Cuenta los cumpleaños del mes desglosados por semana, y cada semana por empresa interna, con el nombre y el cumpleaños de cada cliente. Las semanas van de lunes a domingo y se recortan al mes, así que suman su total: enero de 2027 tiene las semanas 1–3, 4–10, 11–17, 18–24 y 25–31. Las semanas sin cumpleaños aparecen con 0. No se envía si no hay cumpleaños. Como máximo un resumen mensual exitoso por mes. Sin un envío exitoso, se intenta otra vez los días 2 y 3 (tabla en [BR-10](#br-10-resumen-semanal)).
 
 ## BR-10: Resumen semanal
-Se envía cada lunes, sea hábil o no. Lista los cumpleaños de lunes a domingo de esa semana. No se envía si no hay cumpleaños. Como máximo un resumen semanal exitoso por semana. Si el lunes es día 1, se envían ambos resúmenes.
+Se envía cada lunes, sea hábil o no. Lista los cumpleaños de lunes a domingo de esa semana, con la empresa interna, la empresa cliente y los mismos avisos que la pantalla Cumpleaños: "Enviada", "Envío fallido", "Sin plantilla" y "Sin textos". No se envía si no hay cumpleaños. Como máximo un resumen semanal exitoso por semana. Sin un envío exitoso, se intenta otra vez el martes y el miércoles, siempre con la semana completa. Si el lunes es día 1, se envían ambos resúmenes.
+
+Días en que toca cada resumen, si todavía no se envió:
+
+| Hoy | Día | Toca |
+|---|---|---|
+| 2026-12-28 | lunes | Semanal 2026-12-28 |
+| 2026-12-30 | miércoles | Semanal 2026-12-28 |
+| 2026-12-31 | jueves | Nada |
+| 2027-01-01 | viernes | Mensual 2027-01-01 |
+| 2027-01-03 | domingo | Mensual 2027-01-01 |
+| 2027-02-01 | lunes | Mensual 2027-02-01 y semanal 2027-02-01 |
+| 2027-02-04 | jueves | Nada |
 
 ## BR-11: Solo clientes activos
 Solo los clientes activos (no eliminados) entran en los resúmenes y las felicitaciones.

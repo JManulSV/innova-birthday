@@ -3,12 +3,21 @@
  * under RLS, so callers must check the session first (Server Actions and pages
  * do this with `requireUser()`). Writes that replace the active template go
  * through the `create_template` and `activate_template` functions (SPEC 06).
+ * `listAllActiveTemplates` also accepts the service role client, for the
+ * scheduled task (SPEC 10).
  *
  * @see SPEC 06, "Data access"
  */
 import "server-only";
 
-import type { Json, Tables, TablesUpdate } from "@/lib/db/database.types";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type {
+  Database,
+  Json,
+  Tables,
+  TablesUpdate,
+} from "@/lib/db/database.types";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 import {
   getPageRange,
@@ -389,14 +398,18 @@ export async function countTemplates(
  * Lists the active templates of every internal company, with only the fields
  * the Cumpleaños screen needs to decide its badges (BR-06).
  *
+ * @param db - Supabase client to read with; the signed-in user's session when
+ *   not given. The scheduled task passes the service role client (SPEC 10).
  * @returns The company, audience and stored settings of each active template.
  * @throws The Supabase error when the query fails.
  * @see SPEC 08, "Data access"
  */
-export async function listAllActiveTemplates(): Promise<
+export async function listAllActiveTemplates(
+  db?: SupabaseClient<Database>,
+): Promise<
   Pick<Tables<"templates">, "internal_company_id" | "audience" | "config">[]
 > {
-  const supabase = await createSupabaseServerClient();
+  const supabase = db ?? (await createSupabaseServerClient());
   const { data, error } = await supabase
     .from("templates")
     .select("internal_company_id, audience, config")

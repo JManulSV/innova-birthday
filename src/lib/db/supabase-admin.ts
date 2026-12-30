@@ -1,9 +1,11 @@
 /**
  * Supabase client with the service role key (SPEC 09). It skips RLS, so it is
  * used only for the writes that users must not make from the browser (the
- * send log). Server only, and it keeps no session or cookies.
+ * send log) and for the scheduled task, which has no session (SPEC 10).
+ * Server only, and it keeps no session or cookies.
  *
  * @see SPEC 09, "Data access"
+ * @see SPEC 10, "Data access"
  */
 import "server-only";
 

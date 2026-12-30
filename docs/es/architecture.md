@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.13)
+# InnovaBirthday: Arquitectura (v0.14)
 
-> Traducción de `architecture.md` v0.13. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.14. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.12. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+Deriva de [product-spec.md](product-spec.md) v0.13. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.14:** la [spec 10](../../specs/es/10-summaries.md) construye la tarea programada diaria con Vercel Schedules, que reemplaza a Vercel Cron (§1, §2, §4, §5, §8), a las 11:00, hora de México, en lugar de las 8:00. §3 agrega su ruta, los resúmenes y sus correos. §4 agrega el uso más amplio de la clave de servicio y la excepción de `/api/cron/` en el proxy.
 
 **Cambios v0.13:** la [spec 09](../../specs/es/09-manual-send.md) agrega el envío desde la página de la felicitación a §3 (la página de Ajustes, el acceso a datos del historial de envíos y de ajustes, el armado del correo y el envoltorio de Resend), el cliente con clave de servicio solo para el historial de envíos, las tres variables de entorno nuevas, y la restricción de Resend verificada en §6. §7 da las decisiones de la Etapa 3 tal como se construyeron.
 
@@ -31,7 +33,7 @@ Deriva de [product-spec.md](product-spec.md) v0.12. Si algo aquí contradice la 
 | Base de datos y auth | Supabase (PostgreSQL + Auth + Storage) | RLS en todas las tablas |
 | Imágenes | `next/og` (Satori + Resvg) para los textos; `sharp` para el JPG final | Decidida en la [spec 07](../../specs/es/07-greeting-images.md) |
 | Correo | Resend (plan gratuito) | Ver restricción en §6 |
-| Tareas programadas | Vercel Cron | Un solo cron diario que despacha las tareas |
+| Tareas programadas | Vercel Schedules (beta) | Una sola programación diaria que despacha las tareas. Vercel llama a Cron Jobs una función heredada ([spec 10](../../specs/es/10-summaries.md)) |
 | Importación | `xlsx` (SheetJS) | Se confirma en la Etapa 5 |
 | UI | Tailwind CSS + shadcn/ui | Pantallas sencillas ([ui-ux.md](ui-ux.md)) |
 | Validación | Zod | Formularios, importación, variables de entorno |
@@ -41,7 +43,7 @@ Deriva de [product-spec.md](product-spec.md) v0.12. Si algo aquí contradice la 
 ```mermaid
 flowchart LR
   U[Usuario interno] -->|navegador| N[Next.js en Vercel]
-  C[Vercel Cron 14:00 UTC] -->|CRON_SECRET| D["/api/cron/daily"]
+  C[Vercel Schedules 11:00 México] -->|CRON_SECRET| D["/api/cron/daily"]
   D --> N
   N -->|clave anon + sesión| S[(Supabase: Postgres, Auth, Storage)]
   N -->|clave de servicio, solo servidor| S
@@ -54,10 +56,11 @@ flowchart LR
 ## 3. Estructura de carpetas propuesta
 Confirmada por la [spec 01](../../specs/es/01-base-and-auth.md) (Etapa 0) la [spec 02](../../specs/es/02-internal-companies.md) (empresas internas), la [spec 03](../../specs/es/03-client-companies.md) (empresas cliente) y la [spec 04](../../specs/es/04-clients.md) (clientes) y la [spec 06](../../specs/es/06-templates.md) (plantillas). Las carpetas marcadas *(Etapa N)* todavía no existen; las crea la primera spec que las necesite.
 ```
+vercel.json               la programación diaria (spec 10)
 .github/workflows/ci.yml  CI: revisión de formato, lint, typecheck, pruebas, build
 src/
   proxy.ts                interceptor de peticiones ("middleware"; Next.js 16 lo llama proxy):
-                          refresca la sesión, redirige a /login si no hay
+                          refresca la sesión, redirige a /login si no hay; deja pasar /api/cron/ (spec 10)
   app/                    rutas (App Router)
     (auth)/login/         página de login, formulario, acción signIn, esquema del login
     (app)/                layout protegido (menú lateral, cerrar sesión) y páginas
@@ -71,7 +74,7 @@ src/
                               diálogo de reemplazo (spec 06); backgrounds/[path]/ sirve los archivos privados
                               [id]/texts/ es la página Textos con su vista previa; [id]/preview/ sirve la vista previa (spec 07)
     (app)/settings/          página de Ajustes, Server Action, formulario y esquema: el correo destinatario (spec 09)
-    api/cron/daily/       despachador del cron (Etapa 6)
+    api/cron/daily/       tarea programada diaria, autorizada con CRON_SECRET (spec 10)
     error.tsx, not-found.tsx
   components/
     ui/                   componentes de shadcn/ui (de terceros, solo se editan estilos)
@@ -87,50 +90,52 @@ src/
     db/
       supabase-server.ts      cliente del servidor (cookies, clave anon, server-only)
       supabase-middleware.ts  refresco de sesión que usa proxy.ts
-                          supabase-admin.ts       cliente con clave de servicio, solo servidor, usado solo para escribir email_log (spec 09)
+                          supabase-admin.ts       cliente con clave de servicio, solo servidor, usado para escribir email_log (spec 09) y por la tarea programada (spec 10)
       internal-companies.ts  acceso a datos de empresas internas, solo servidor (spec 02)
       client-companies.ts    acceso a datos de empresas cliente, solo servidor (spec 03)
       clients.ts             acceso a datos de clientes, solo servidor (spec 04); listBirthdayClients (spec 08)
       templates.ts           acceso a datos de plantillas, solo servidor (spec 06); listAllActiveTemplates (spec 08)
       template-backgrounds.ts  subida, descarga y borrado de archivos de fondo, solo servidor (spec 06)
       settings.ts            la única fila de ajustes: correo destinatario, solo servidor (spec 09)
-      email-log.ts           historial de envíos (lee con la sesión, inserta con la clave de servicio), solo servidor (spec 09)
+      email-log.ts           historial de envíos (lee con la sesión, inserta con la clave de servicio), solo servidor (spec 09); hasSentSummary (spec 10)
       database.types.ts      generado por npm run db:types; no editar
     greetings.ts          felicitación de un cliente: elección de plantilla, textos e imagen, solo servidor (spec 07); el año es un parámetro (spec 08)
+    summaries.ts          envía los resúmenes que tocan en una fecha y los registra, solo servidor (spec 10)
     domain/               lógica de negocio pura, sin I/O, con pruebas Vitest (spec 04: fechas de nacimiento, hora de México, mensaje de BR-12)
                           (fechas, días hábiles, cobertura, selección de plantilla)
                           (spec 06: revisión de archivos de fondo, etiquetas de audiencia)
                           (spec 07: ajustes de texto, texto de cumpleaños y regla de ajuste, petición de vista previa, borrador del formulario)
                           (spec 08: periodos de cumpleaños, cumpleaños en un periodo, etiquetas; templateWarning en template-selection)
                           (spec 09: resumen de envíos de la felicitación, birthdayToGreet, formato de fecha y hora de México)
-    email/                greeting-email.ts (asunto, texto y HTML de E1) y resend.ts, el envoltorio de Resend, solo servidor (spec 09)
+                          (spec 10: días de cada resumen, semanas de un mes, lista de cumpleaños compartida, desglose mensual)
+    email/                greeting-email.ts (asunto, texto y HTML de E1) y resend.ts, el envoltorio de Resend, solo servidor (spec 09); summary-email.ts (E3 y E4), html.ts y message-hash.ts, compartidos por todos los correos (spec 10)
     images/               imágenes de felicitación (spec 07): fonts.ts (lee y mide las fuentes), greeting-image.tsx (diseño, textos con next/og, JPG con sharp), fonts/ (cuatro archivos .ttf y sus licencias)
 supabase/
   config.jsonc            configuración local de Supabase (formato de la CLI; registro desactivado)
   migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03, clients de la spec 04, plantillas y eliminación de empresas con plantillas de la spec 06, configuración de plantillas de la spec 07)
-                          email_log y settings de la spec 09 (20261224120000_email_log_settings.sql)
+                          email_log y settings de la spec 09 (20261224120000_email_log_settings.sql); period_start de la spec 10 (20261229120000_email_log_summaries.sql)
   seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas, 30 empresas cliente y 40 clientes)
 ```
 
 ## 4. Reglas transversales
-- **Zona horaria:** America/Mexico_City (UTC-6 fijo, sin horario de verano). Los crons de Vercel corren en UTC: 8:00 México = 14:00 UTC. Las fechas de negocio son cadenas `YYYY-MM-DD` en hora de México para evitar errores de desfase.
-- **Hora de envío:** fija en 8:00, definida en `vercel.json`; no se configura desde la pantalla de ajustes en el MVP.
+- **Zona horaria:** America/Mexico_City (UTC-6 fijo, sin horario de verano). La programación de `vercel.json` tiene su propia zona horaria, así que su hora es la de México. Las fechas de negocio son cadenas `YYYY-MM-DD` en hora de México para evitar errores de desfase.
+- **Hora de envío:** fija en 11:00, definida en `vercel.json`; no se configura desde la pantalla de ajustes en el MVP.
 - **Lógica del dominio:** días hábiles, cobertura, 29 de febrero y selección de plantilla siguen [business-rules.md](business-rules.md) y viven en `src/lib/domain/` con pruebas unitarias.
-- **Seguridad:** variables de entorno validadas al arranque; clave de servicio solo en archivos de servidor (spec 09: el historial de envíos lo escribe solo la acción de envío, con supabase-admin.ts); sin registro público en Supabase Auth; middleware que protege todas las rutas salvo `/login` y `/templates/backgrounds/`, que responde 401 por sí misma (spec 06); RLS en todas las tablas ([database.md](database.md#seguridad-a-nivel-de-fila-rls)).
+- **Seguridad:** variables de entorno validadas al arranque; clave de servicio solo en archivos de servidor (spec 09: el historial de envíos lo escribe solo el servidor, con supabase-admin.ts; spec 10: la tarea programada no tiene sesión de usuario, así que también lee con esta clave, pasando el cliente a las mismas consultas que usan las pantallas); sin registro público en Supabase Auth; middleware que protege todas las rutas salvo `/login` y `/templates/backgrounds/`, que responde 401 por sí misma (spec 06), y `/api/cron/`, que no tiene sesión y revisa `CRON_SECRET` (spec 10); RLS en todas las tablas ([database.md](database.md#seguridad-a-nivel-de-fila-rls)).
 - **Archivos en Storage (spec 06):** el bucket privado `template-backgrounds` guarda los fondos. El nombre del objeto es un UUID nuevo sin extensión, que se guarda en `background_path`, con el tipo de contenido guardado en el objeto. Un objeto nunca se sobrescribe: un fondo nuevo es un objeto nuevo y su URL puede cachearse. La subida va primero y después se escribe la fila; si la fila falla, el objeto nuevo se elimina. Los borrados van después de la fila: cuando cambia un fondo, se elimina una plantilla o se elimina una empresa, primero se escribe la fila y el objeto anterior se elimina al final. Si un borrado falla, el error se registra y el usuario sigue viendo éxito, porque el archivo sobrante no es accesible desde la aplicación. La única forma de leer un fondo es `GET /templates/backgrounds/[path]`, que revisa la sesión.
 - **Nombres de clientes y servicios de fuentes (spec 07):** las fuentes son los cuatro archivos .ttf del repositorio, que se leen del disco. El nombre de un cliente nunca se envía a un servicio de fuentes: `layoutGreeting` revisa cada carácter antes de dibujar, así que `next/og` nunca pide un glifo que falte.
 - **Pruebas:** unitarias con Vitest en fechas, días hábiles, cobertura, selección de plantilla y, en su etapa, validación de la importación.
 
-## 5. Automatización: un cron diario que despacha
-Un solo cron `0 14 * * *` llama a `/api/cron/daily` (protegida con `CRON_SECRET`). La ruta decide qué ejecutar según la fecha de hoy en México:
+## 5. Automatización: una programación diaria que despacha
+Una sola programación de Vercel, `0 11 * * *` en America/Mexico_City, llama a `GET /api/cron/daily` (protegida con `CRON_SECRET`). La ruta decide qué ejecutar según la fecha de hoy en México:
 
 | Condición | Tarea |
 |---|---|
-| Hoy es día 1 | Resumen mensual ([BR-09](business-rules.md#br-09-resumen-mensual)) |
-| Hoy es lunes | Resumen semanal ([BR-10](business-rules.md#br-10-resumen-semanal)) |
-| Hoy es día hábil | Felicitación diaria ([BR-03](business-rules.md#br-03-cobertura-diaria)) |
+| Hoy es día 1, 2 o 3, y todavía no se envió | Resumen mensual ([BR-09](business-rules.md#br-09-resumen-mensual)) |
+| Hoy es lunes, martes o miércoles, y todavía no se envió | Resumen semanal ([BR-10](business-rules.md#br-10-resumen-semanal)) |
+| Hoy es día hábil | Felicitación diaria ([BR-03](business-rules.md#br-03-cobertura-diaria)), en la Etapa 6 |
 
-Si coinciden varias condiciones (por ejemplo, lunes 1), se envían todos los correos correspondientes. Un solo cron evita depender de cuántos crons permite cada plan de Vercel.
+Si coinciden varias condiciones (por ejemplo, lunes 1), se envían todos los correos correspondientes. Vercel no reintenta una ejecución fallida, así que los días adicionales son los reintentos de los resúmenes. La ruta responde 500 cuando un resumen necesita atención, y Vercel muestra esa ejecución como error. La tarea corre solo en producción; con `npm run dev`, `?date=` prueba cualquier día.
 
 ### Flujo de la felicitación diaria
 ```
@@ -150,18 +155,19 @@ Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede en
 ## 7. Decisiones preliminares por etapa (se confirman en cada spec)
 - **Etapa 2 (decidida en la spec 07):** `next/og` dibuja los textos sobre una imagen transparente de 1700 × 1100; `sharp` los pone sobre el fondo y escribe el JPG final (calidad 90, 4:4:4), así que los fondos CMYK pasan a colores normales. Las fuentes son cuatro archivos .ttf estáticos; `opentype.js` las mide, porque `next/og` no soporta fuentes variables. La felicitación se genera bajo demanda y nunca se guarda.
 - **Etapa 3 (decidida y construida en la spec 09):** la spec 08 es la pantalla, sin correo. La spec 09 envía desde la página de la felicitación con el SDK de Resend (fijado en 6.51.2), imagen adjunta como Buffer. La sección Envío lee el último envío del cumpleaños desde `email_log` (`summarizeSends`), y un reenvío necesita la confirmación del usuario. La clave de idempotencia es la de Resend, armada con el cliente, la fecha objetivo, el número de envíos exitosos y un hash del mensaje ([emails.md](emails.md#e1-felicitación-manual)). El destinatario es la única fila de `settings`.
-- **Etapa 4:** correos de resumen como tabla HTML sencilla con enlace al sistema.
+- **Etapa 4 (resúmenes decididos y construidos en la spec 10):** los correos de resumen son una tabla HTML sencilla con versión de texto y un enlace a Cumpleaños ([emails.md](emails.md#e3-resumen-semanal)). El semanal usa la misma lista que la pantalla. El historial de envíos es `11-send-history`.
 - **Etapa 5:** mapeo de columnas, validación fila por fila con Zod, vista previa antes de confirmar.
 - **Etapa 6:** un correo por ejecución con todas las imágenes adjuntas; verificar el límite de tamaño total de adjuntos de Resend y decidir qué hacer un día con muchos cumpleaños. Pantalla de feriados con alta y baja, precargada con los feriados oficiales de México del año.
-- El plan Hobby de Vercel limita la frecuencia de los crons y sus términos son de uso no comercial: revisar si la empresa necesita el plan Pro.
+- El plan Hobby de Vercel limita la frecuencia de las tareas programadas, y sus términos son de uso no comercial: revisar si la empresa necesita el plan Pro.
 
 ## 8. Riesgos
 | Riesgo | Mitigación |
 |---|---|
 | Resend sin dominio solo envía al dueño de la cuenta | Crear la cuenta con el correo del destinatario; dominio propio después |
 | Satori no reproduce exactamente un diseño de Canva | Plantillas como fondo PNG más texto; validar una real al empezar la Etapa 2 |
-| Cron de Vercel con retrasos o fallos un día | Idempotencia, historial visible y envío manual como respaldo |
-| En el plan Hobby el cron puede ejecutarse en cualquier minuto de esa hora (8:00–8:59 México) | Aceptable para felicitaciones; avisar al destinatario; verificar la documentación vigente de Vercel; plan Pro si la hora exacta importa |
+| La tarea programada de Vercel se retrasa o falla un día | Idempotencia, dos intentos más para los resúmenes, historial visible y envío manual como respaldo |
+| Vercel cambia Schedules mientras está en beta | La ruta es un `GET` simple con un secreto; volver a Cron Jobs cambia solo `vercel.json` (`0 17 * * *` en UTC) |
+| En el plan Hobby la ejecución empieza dentro de los 15 minutos siguientes a su hora (11:00–11:15 México) | Aceptable; avisar al destinatario; plan Pro si la hora exacta importa |
 | Un día con muchas felicitaciones supera el tamaño de adjuntos | Verificar el límite; dividir en más de un correo si hace falta |
 | Feriados mal cargados provocan envíos tarde o de más | Calendario editable, precargado y revisado cada año |
 | Datos personales de clientes | RLS, claves solo en servidor, sin registro público |

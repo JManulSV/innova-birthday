@@ -1,8 +1,10 @@
 **English** · [Español](es/business-rules.md)
 
-# InnovaBirthday: Business rules (v0.6)
+# InnovaBirthday: Business rules (v0.7)
 
-Derived from [product-spec.md](product-spec.md) v0.12. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+Derived from [product-spec.md](product-spec.md) v0.13. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+
+**Changes v0.7:** [spec 10](../specs/10-summaries.md) gives BR-09 and BR-10 their content, the weeks trimmed to the month, the two extra attempts, and the table of the days on which each summary is due.
 
 **Changes v0.6:** [spec 09](../specs/09-manual-send.md) makes the manual resend of BR-07 a rule with a confirmation, and BR-13 says that deleting a client deletes its send history.
 
@@ -78,10 +80,22 @@ A client's birthday (client, target date) is greeted at most once with a success
 If an image cannot be generated (e.g. "no template"), the email is still sent with the other images and lists the failures. Each failure is logged.
 
 ## BR-09: Monthly summary
-Sent on day 1 of each month, every day of the week (business day or not). It counts the month's birthdays broken down by week. Not sent if there are no birthdays. At most one successful monthly summary per month.
+Sent on day 1 of each month, every day of the week (business day or not). It counts the month's birthdays broken down by week, and each week by internal company, with the name and birthday of each client. Weeks go from Monday to Sunday and are trimmed to the month, so they add up to its total: January 2027 has the weeks 1–3, 4–10, 11–17, 18–24 and 25–31. Weeks with no birthdays appear with 0. Not sent if there are no birthdays. At most one successful monthly summary per month. Without a successful send, it is tried again on days 2 and 3 (table in [BR-10](#br-10-weekly-summary)).
 
 ## BR-10: Weekly summary
-Sent every Monday, business day or not. It lists the birthdays from Monday to Sunday of that week. Not sent if there are no birthdays. At most one successful weekly summary per week. If Monday is day 1, both summaries are sent.
+Sent every Monday, business day or not. It lists the birthdays from Monday to Sunday of that week, with the internal company, the client company, and the same notices as the Cumpleaños screen: "Enviada", "Envío fallido", "Sin plantilla" and "Sin textos". Not sent if there are no birthdays. At most one successful weekly summary per week. Without a successful send, it is tried again on Tuesday and Wednesday, always for the full week. If Monday is day 1, both summaries are sent.
+
+Days on which each summary is due, if it was not sent yet:
+
+| Today | Weekday | Due |
+|---|---|---|
+| 2026-12-28 | Monday | Weekly 2026-12-28 |
+| 2026-12-30 | Wednesday | Weekly 2026-12-28 |
+| 2026-12-31 | Thursday | Nothing |
+| 2027-01-01 | Friday | Monthly 2027-01-01 |
+| 2027-01-03 | Sunday | Monthly 2027-01-01 |
+| 2027-02-01 | Monday | Monthly 2027-02-01 and weekly 2027-02-01 |
+| 2027-02-04 | Thursday | Nothing |
 
 ## BR-11: Active clients only
 Only active, non-deleted clients are covered by summaries and greetings.
