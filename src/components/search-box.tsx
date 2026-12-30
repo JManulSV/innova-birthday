@@ -12,7 +12,8 @@ import type { StatusFilter } from "@/lib/list-params";
  *
  * @param props.basePath - The list path the form submits to, e.g. `/internal-companies`.
  * @param props.q - The current search term, shown in the field.
- * @param props.status - The current status filter, kept when searching.
+ * @param props.status - The current status filter, kept when searching. Omit it
+ *   for lists with no active or inactive rows (Historial).
  * @param props.keep - Other URL parameters to keep, as hidden fields. Empty values are left out.
  */
 export function SearchBox({
@@ -23,12 +24,12 @@ export function SearchBox({
 }: {
   basePath: string;
   q: string;
-  status: StatusFilter;
+  status?: StatusFilter;
   keep?: Record<string, string>;
 }) {
   return (
     <form action={basePath} method="get" role="search" className="flex gap-2">
-      <input type="hidden" name="status" value={status} />
+      {status && <input type="hidden" name="status" value={status} />}
       {Object.entries(keep ?? {})
         .filter(([, value]) => value !== "")
         .map(([name, value]) => (
