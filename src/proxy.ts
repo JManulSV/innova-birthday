@@ -3,7 +3,8 @@
  * Refreshes the Supabase session and redirects:
  * - requests without a session to `/login`;
  * - requests for `/login` with a session to `/`.
- * Background images are the exception: their route answers 401 itself (SPEC 06).
+ * Two exceptions answer 401 themselves: background images (SPEC 06), and the
+ * scheduled task, which has no session and is authorized with a secret (SPEC 10).
  * Authorization is checked again in pages and actions (`requireUser()`).
  */
 import { NextResponse, type NextRequest } from "next/server";
@@ -15,6 +16,9 @@ const LOGIN_PATH = "/login";
 /** Background images: their route checks the session and answers 401 itself. */
 const BACKGROUNDS_PREFIX = "/templates/backgrounds/";
 
+/** Scheduled tasks: their route checks `CRON_SECRET`, and there is no session. */
+const CRON_PREFIX = "/api/cron/";
+
 /**
  * Runs before every matched request.
  *
@@ -22,8 +26,10 @@ const BACKGROUNDS_PREFIX = "/templates/backgrounds/";
  * @returns The request continued with fresh session cookies, or a redirect.
  */
 export async function proxy(request: NextRequest): Promise<NextResponse> {
-  const { response, user } = await updateSession(request);
   const { pathname } = request.nextUrl;
+  if (pathname.startsWith(CRON_PREFIX)) return NextResponse.next();
+
+  const { response, user } = await updateSession(request);
   if (pathname.startsWith(BACKGROUNDS_PREFIX)) return response;
 
   const isLoginPage = pathname === LOGIN_PATH;

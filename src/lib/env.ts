@@ -17,6 +17,17 @@ const envSchema = z.object({
     .string()
     .optional()
     .transform((value) => value || undefined),
+  /**
+   * Optional: authorizes the scheduled task. Without it, or when empty, the
+   * task answers 401 to everyone (SPEC 10).
+   */
+  CRON_SECRET: z
+    .string()
+    .optional()
+    .transform((value) => value || undefined)
+    .pipe(z.string().min(16).optional()),
+  /** Set by Next.js: "development" with `next dev`, "production" in a build. */
+  NODE_ENV: z.string().optional(),
   /** Optional, development only: hosts that may open the dev server, comma-separated. */
   DEV_ORIGIN: z.string().optional(),
 });
@@ -39,6 +50,8 @@ function parseEnv(): Env {
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
     APP_URL: process.env.APP_URL,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
+    CRON_SECRET: process.env.CRON_SECRET,
+    NODE_ENV: process.env.NODE_ENV,
     DEV_ORIGIN: process.env.DEV_ORIGIN,
   });
   if (result.success) return result.data;
