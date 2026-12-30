@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.14)
+# InnovaBirthday: Base de datos (v0.15)
 
-> Traducción de `database.md` v0.14. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.15. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.12. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+Deriva de [product-spec.md](product-spec.md) v0.13. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.15:** la [spec 10](../../specs/es/10-summaries.md) agrega `period_start` a `email_log`, su restricción y el índice único `email_log_summary_uniq` (migración `20261229120000_email_log_summaries.sql`). `service_role` puede leer `clients`, `internal_companies`, `client_companies` y `templates`, para la tarea programada.
 
 **Cambios v0.14:** la [spec 09](../../specs/es/09-manual-send.md) crea `email_log` y `settings` (migración `20261224120000_email_log_settings.sql`). Las dos tienen RLS y privilegios explícitos: `authenticated` no puede escribir el historial de envíos, y `anon` no tiene acceso. Al eliminar un cliente se elimina también su historial de envíos. Se cierran las dos preguntas abiertas de la Etapa 3.
 
@@ -160,13 +162,15 @@ create table email_log (
   type email_type not null,
   client_id uuid references clients(id) on delete cascade,  -- manual y daily; borrar un cliente borra su historial
   target_date date,                        -- manual y daily: fecha de cumpleaños cubierta, con su propio año (BR-04)
-  period_start date,                       -- weekly (lunes) y monthly (día 1); lo añade la spec 10
+  period_start date,                       -- weekly (lunes) y monthly (día 1); spec 10
   recipient text not null,
   status send_status not null,
   provider_id text,                        -- id del mensaje en Resend
   error text,
   sent_at timestamptz not null default now(),
-  check (type not in ('manual','daily') or (client_id is not null and target_date is not null))
+  check (type not in ('manual','daily') or (client_id is not null and target_date is not null)),
+  constraint email_log_period_check
+    check (type not in ('weekly','monthly') or period_start is not null)  -- spec 10
 );
 
 create table settings (                    -- una sola fila; sin fila significa "todavía no hay destinatario"
@@ -178,11 +182,12 @@ create table settings (                    -- una sola fila; sin fila significa 
 
 ## Idempotencia
 ```sql
-create unique index email_log_summary_uniq
+create unique index email_log_summary_uniq   -- spec 10
   on email_log (type, period_start) where type in ('weekly','monthly') and status = 'sent';
-create unique index email_log_daily_uniq
+create unique index email_log_daily_uniq     -- Etapa 6, todavía no existe
   on email_log (client_id, target_date) where type = 'daily' and status = 'sent';
 ```
+- Un resumen tiene como máximo una fila exitosa por tipo y periodo. Los intentos fallidos no se limitan, así que cada uno conserva su fila. La app también lo revisa antes de enviar, y Resend recibe una clave de idempotencia ([emails.md](emails.md#e3-resumen-semanal)).
 - La ejecución diaria también revisa, antes de enviar, si ya hay un envío `manual` exitoso ([BR-07](business-rules.md#br-07-sin-envíos-dobles)).
 - Los envíos manuales no tienen índice único: un reenvío después de un envío exitoso se permite cuando el usuario lo confirma ([BR-07](business-rules.md#br-07-sin-envíos-dobles), [spec 09](../../specs/es/09-manual-send.md)). La idempotencia de un envío manual es la clave de Resend, no la de la base de datos ([emails.md](emails.md#e1-felicitación-manual)).
 - Aunque el correo diario es uno por ejecución, `email_log` tiene una fila por cliente cubierto, para evitar duplicados y mostrar el historial por cliente.
@@ -205,6 +210,8 @@ create unique index email_log_daily_uniq
 - `email_log` tiene una fila por cada intento de envío, exitoso o fallido. `type` es `email_type` (`manual`, `daily`, `weekly`, `monthly`) y `status` es `send_status` (`sent`, `failed`). `provider_id` es el id del mensaje en Resend, y `error` es el `name: message` de Resend. Solo `insertEmailLog` escribe en la tabla, con la clave de servicio.
 - `settings` es una sola fila (`id = 1`). Sin fila no hay destinatario todavía, y la página de la felicitación pide configurarlo en Ajustes.
 - Privilegios: `authenticated` lee `email_log`, y lee, inserta y actualiza `settings`; no tiene `delete` sobre `settings` y no puede escribir el historial. `service_role` lee e inserta en `email_log` y lee `settings`. `anon` no tiene nada. La migración primero quita todos los privilegios a los tres roles, porque los valores por defecto de Supabase incluyen `TRUNCATE`, que salta RLS y podría vaciar el historial.
+- La tarea programada no tiene sesión de usuario, así que lee con `service_role`. La migración de la [spec 10](../../specs/es/10-summaries.md) le concede `select` en `clients`, `internal_companies`, `client_companies` y `templates`. No quita nada: donde Supabase da más privilegios a ese rol por defecto, como en la base local, los conserva.
+- Las filas semanales y mensuales tienen `period_start`, y no tienen cliente ni fecha objetivo.
 - Políticas: `email_log_select` para `authenticated`, y `settings_select`, `settings_insert` y `settings_update` para `authenticated`. `email_log` no tiene política de insertar, actualizar ni borrar.
 - Al eliminar un cliente, con un `delete` directo o con las funciones de [Eliminación de empresas](#eliminación-de-empresas-spec-05), sus filas de `email_log` se borran en cascada.
 - La clave de idempotencia de un envío manual no se guarda en la base de datos: la app la envía a Resend (`manual/<clientId>/<targetDate>/<sentCount>/<sha256>`), que la conserva 24 horas.

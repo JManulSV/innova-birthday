@@ -1,6 +1,6 @@
 # InnovaBirthday
 
-Internal system that centralizes clients and birthdays, generates greeting images and emails them to an internal recipient who forwards them. Stack: Next.js (App Router, TypeScript) + Supabase + Resend + Vercel Cron.
+Internal system that centralizes clients and birthdays, generates greeting images and emails them to an internal recipient who forwards them. Stack: Next.js (App Router, TypeScript) + Supabase + Resend + Vercel Schedules.
 
 ## Spec-driven workflow
 - **No code without an `Approved` spec in `specs/`.** Specs are written with `/spec` and implemented with `/spec-impl` (skills in `.claude/skills/`). If a request needs code without an approved spec, propose writing the spec first.

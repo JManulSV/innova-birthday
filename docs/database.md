@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.14)
+# InnovaBirthday: Database (v0.15)
 
-Derived from [product-spec.md](product-spec.md) v0.12. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+Derived from [product-spec.md](product-spec.md) v0.13. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.15:** [spec 10](../specs/10-summaries.md) adds `period_start` to `email_log`, its check and the unique index `email_log_summary_uniq` (migration `20261229120000_email_log_summaries.sql`). `service_role` can read `clients`, `internal_companies`, `client_companies` and `templates`, for the scheduled task.
 
 **Changes v0.14:** [spec 09](../specs/09-manual-send.md) creates `email_log` and `settings` (migration `20261224120000_email_log_settings.sql`). Both have RLS and explicit privileges: `authenticated` cannot write the send log, and `anon` has no access. Deleting a client deletes its send history. The two open questions of Stage 3 are closed.
 
@@ -158,13 +160,15 @@ create table email_log (
   type email_type not null,
   client_id uuid references clients(id) on delete cascade,  -- manual and daily; deleting a client deletes its history
   target_date date,                        -- manual and daily: the covered birthday date, in its own year (BR-04)
-  period_start date,                       -- weekly (Monday) and monthly (day 1); added by spec 10
+  period_start date,                       -- weekly (Monday) and monthly (day 1); spec 10
   recipient text not null,
   status send_status not null,
   provider_id text,                        -- Resend message id
   error text,
   sent_at timestamptz not null default now(),
-  check (type not in ('manual','daily') or (client_id is not null and target_date is not null))
+  check (type not in ('manual','daily') or (client_id is not null and target_date is not null)),
+  constraint email_log_period_check
+    check (type not in ('weekly','monthly') or period_start is not null)  -- spec 10
 );
 
 create table settings (                    -- single row; no row means "no recipient yet"
@@ -176,11 +180,12 @@ create table settings (                    -- single row; no row means "no recip
 
 ## Idempotency
 ```sql
-create unique index email_log_summary_uniq
+create unique index email_log_summary_uniq   -- spec 10
   on email_log (type, period_start) where type in ('weekly','monthly') and status = 'sent';
-create unique index email_log_daily_uniq
+create unique index email_log_daily_uniq     -- Stage 6, not created yet
   on email_log (client_id, target_date) where type = 'daily' and status = 'sent';
 ```
+- A summary has at most one successful row per type and period. Failed attempts are not limited, so each one keeps its row. The app also checks before sending, and Resend gets an idempotency key ([emails.md](emails.md#e3-weekly-summary)).
 - The daily run also checks for an earlier successful `manual` send before sending ([BR-07](business-rules.md#br-07-no-double-send)).
 - Manual sends have no unique index: a resend after a successful send is allowed when the user confirms it ([BR-07](business-rules.md#br-07-no-double-send), [spec 09](../specs/09-manual-send.md)). The idempotency of a manual send is Resend's key, not the database's ([emails.md](emails.md#e1-manual-greeting)).
 - Although the daily email is one per run, `email_log` has one row per covered client, to prevent duplicates and to show history per client.
@@ -203,6 +208,8 @@ create unique index email_log_daily_uniq
 - `email_log` has one row per send attempt, successful or failed. `type` is `email_type` (`manual`, `daily`, `weekly`, `monthly`) and `status` is `send_status` (`sent`, `failed`). `provider_id` is the Resend message id, and `error` is Resend's `name: message`. Only `insertEmailLog` writes it, with the service role key.
 - `settings` is a single row (`id = 1`). Without a row there is no recipient yet, and the greeting page asks to set one in Ajustes.
 - Privileges: `authenticated` reads `email_log`, and reads, inserts and updates `settings`; it has no delete on `settings` and cannot write the log. `service_role` reads and inserts into `email_log` and reads `settings`. `anon` has nothing. The migration first revokes all privileges from the three roles, because the Supabase defaults include `TRUNCATE`, which skips RLS and could empty the log.
+- The scheduled task has no user session, so it reads with `service_role`. The migration of [spec 10](../specs/10-summaries.md) grants it `select` on `clients`, `internal_companies`, `client_companies` and `templates`. It does not revoke anything: where Supabase gives the role more privileges by default, as in the local database, it keeps them.
+- Weekly and monthly rows have `period_start` and no client or target date.
 - Policies: `email_log_select` for `authenticated`, and `settings_select`, `settings_insert` and `settings_update` for `authenticated`. `email_log` has no insert, update or delete policy.
 - Deleting a client, with a plain `delete` or through the functions of [Company deletion](#company-deletion-spec-05), deletes its `email_log` rows by cascade.
 - The idempotency key of a manual send is not stored in the database: the app sends it to Resend (`manual/<clientId>/<targetDate>/<sentCount>/<sha256>`), which keeps it for 24 hours.

@@ -1,10 +1,12 @@
 [English](../product-spec.md) · **Español**
 
-# InnovaBirthday: Spec del producto (v0.12)
+# InnovaBirthday: Spec del producto (v0.13)
 
-> Traducción de `product-spec.md` v0.12. Si difieren, manda la versión en inglés.
+> Traducción de `product-spec.md` v0.13. Si difieren, manda la versión en inglés.
 
 > Método: desarrollo guiado por specs (ver [process.md](process.md)). Este documento define el alcance global y las etapas. Cada etapa se construye con una o más specs numeradas en `specs/`. Todo cambio de alcance se refleja primero aquí.
+
+**Cambios v0.13:** la Etapa 4 se divide en dos specs. La [spec 10](../../specs/es/10-summaries.md) decide el contenido de los resúmenes semanal y mensual, sus dos intentos adicionales y la tarea programada diaria; el historial de envíos va en `11-send-history`. Todos los correos automáticos se envían a las 11:00, hora de México, en lugar de las 8:00.
 
 **Cambios v0.12:** la Etapa 3 queda definida por la [spec 09](../../specs/es/09-manual-send.md): el envío manual desde la página de la felicitación, el historial de envíos y la pantalla de Ajustes (el correo destinatario), que pasa aquí desde la Etapa 4. Un reenvío pide confirmación. Se cierran las dos preguntas abiertas de la Etapa 3.
 
@@ -67,12 +69,16 @@ Decidido en la [spec 07](../../specs/es/07-greeting-images.md): cada plantilla t
 Pantalla "Cumpleaños" (Día / Semana / Mes), decidida en la [spec 08](../../specs/es/08-birthdays-screen.md): los cumpleaños de cada periodo, agrupados por día, con un enlace a cada felicitación. El envío se decide en la [spec 09](../../specs/es/09-manual-send.md): un botón de envío en la página de la felicitación, junto a la imagen. El correo va al destinatario configurado en Ajustes, con la imagen adjunta; cada intento queda registrado, y un reenvío pide confirmación. Ajustes es una pantalla con un solo campo, el correo destinatario. Correo: [emails.md](emails.md#e1-felicitación-manual).
 
 ### Etapa 4: Resúmenes mensual y semanal e historial (Parcialmente definida)
-Dos correos separados, ambos a las 8:00, hora de México ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-resumen-mensual)):
-- **Resumen mensual:** el día 1 de cada mes, con cuántos clientes cumplen años en el mes, desglosado por semana.
-- **Resumen semanal:** cada lunes, con los cumpleaños de esa semana (lunes a domingo).
+La etapa se divide en dos specs: la [spec 10](../../specs/es/10-summaries.md) son los resúmenes, y `11-send-history` el historial de envíos.
+
+Dos correos separados, ambos a las 11:00, hora de México ([emails.md](emails.md), [BR-09, BR-10](business-rules.md#br-09-resumen-mensual)):
+- **Resumen mensual:** el día 1 de cada mes, con cuántos clientes cumplen años en el mes, desglosado por semana y empresa interna, con el nombre y el cumpleaños de cada cliente.
+- **Resumen semanal:** cada lunes, con los cumpleaños de esa semana (lunes a domingo), con sus dos empresas, si la felicitación ya se envió, y un aviso cuando no se puede generar.
 - No se duplican y no se envían si no hay cumpleaños. Se envían aunque el día sea feriado o fin de semana, porque son informativos.
-- Historial de envíos (solo lectura).
-*A detallar:* contenido y formato de cada correo (por ejemplo, si el desglose incluye también empresa interna).
+- Un resumen sin envío exitoso se intenta otra vez en los dos días siguientes.
+- Historial de envíos (solo lectura), en `11-send-history`.
+
+*A detallar:* la pantalla del historial de envíos.
 
 ### Etapa 5: Importación de hoja de cálculo (Por detallar)
 Carga de .xlsx/.csv con mapeo de columnas, vista previa, manejo de duplicados y resumen final.
@@ -80,7 +86,7 @@ Carga de .xlsx/.csv con mapeo de columnas, vista previa, manejo de duplicados y 
 
 ### Etapa 6: Felicitación diaria automática y calendario de feriados (Parcialmente definida)
 El sistema genera y envía la felicitación el mismo día del cumpleaños.
-- Corre cada día a las 8:00, hora de México, y **solo envía en día hábil** ([BR-01](business-rules.md#br-01-día-hábil)).
+- Corre cada día a las 11:00, hora de México, y **solo envía en día hábil** ([BR-01](business-rules.md#br-01-día-hábil)).
 - Cada día hábil cubre los cumpleaños de ese día **más los de los días no hábiles que le siguen**, hasta el próximo día hábil ([BR-03](business-rules.md#br-03-cobertura-diaria)).
 - **Un solo correo por ejecución** con todas las felicitaciones del día (imágenes adjuntas). Si no hay nada que cubrir, no se envía correo ([emails.md](emails.md#e2-felicitación-diaria)).
 - Si falta plantilla o hay un error, queda en el historial y el correo lo indica.
@@ -100,12 +106,12 @@ Envío directo al cliente (correo y WhatsApp), dominio propio de correo, un corr
 - Cada plantilla tiene sus propios ajustes de texto; no hay una sola fuente para todas las felicitaciones.
 - El año de la felicitación es el año actual en Ciudad de México, nunca el año de nacimiento. Desde la pantalla "Cumpleaños" es el año del cumpleaños ([spec 08](../../specs/es/08-birthdays-screen.md)).
 - Envío automático en tres niveles: resumen mensual (día 1), resumen semanal (lunes) y felicitación diaria el mismo día del cumpleaños.
-- El resumen mensual (con desglose por semana) y el semanal son correos separados.
+- El resumen mensual (con desglose por semana) y el semanal son correos separados. Cada uno tiene dos intentos más, en los dos días siguientes ([spec 10](../../specs/es/10-summaries.md)).
 - La felicitación diaria se envía solo en días hábiles y cubre los fines de semana y feriados que le siguen.
 - Día hábil = lunes a viernes que no es feriado.
 - Feriados: oficiales de México más días propios de la empresa.
 - Un solo correo diario con todas las felicitaciones del día.
-- Hora de envío de todos los correos automáticos: 8:00, hora de México.
+- Hora de envío de todos los correos automáticos: 11:00, hora de México.
 - Correo con Resend en plan gratuito, sin dominio propio por ahora; todo va a un único destinatario interno que reenvía.
 - Las columnas del Excel y el detalle de imágenes se definen en sus etapas.
 

@@ -1,6 +1,6 @@
 /**
  * `GET /api/cron/daily`: the daily scheduled task. The schedule in
- * `vercel.json` calls it every day at 8:00 Mexico time, and it sends the
+ * `vercel.json` calls it every day at 11:00 Mexico time, and it sends the
  * summaries that are due. It has no user session: `CRON_SECRET` authorizes it,
  * and `src/proxy.ts` lets it through.
  *

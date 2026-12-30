@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.16)
+# InnovaBirthday: Roadmap (v0.17)
 
-> Traducción de `roadmap.md` v0.16. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.17. Si difieren, manda la versión en inglés.
 
-Deriva de [product-spec.md](product-spec.md) v0.12. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+Deriva de [product-spec.md](product-spec.md) v0.13. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.17:** la Etapa 4 se divide en [`10-summaries`](../../specs/es/10-summaries.md) (los resúmenes semanal y mensual y la tarea programada diaria) y `11-send-history` (la pantalla Historial). `10-summaries` está `Approved`: sus pasos están hechos en su rama y esperan la verificación de sus criterios de aceptación. Las specs previstas después suben un número: `12-holidays`, `13-daily-greeting` y `14-import`. El formato de los correos ya no bloquea la etapa.
 
 **Cambios v0.16:** la Etapa 3 queda definida: [`09-manual-send`](../../specs/es/09-manual-send.md) cubre el envío desde la página de la felicitación y la pantalla de Ajustes, que pasa aquí desde la Etapa 4. La spec 09 está `Implemented`: sus diez pasos están construidos en su rama, y sus criterios de aceptación están verificados salvo el CI del pull request. La Etapa 4 conserva los resúmenes y el historial; su spec es `10-summaries-history`. El destinatario por defecto es `sol.qfg@innovacorp.mx`, y la cuenta de Resend se creará con esa dirección.
 
@@ -57,9 +59,9 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 | 2 | 1. Catálogos y clientes | Definida | `02-internal-companies`, `03-client-companies`, `04-clients`, `05-physical-deletion` | `02`, `03`, `04`, `05`: `Implemented` | Etapa 0 |
 | 3 | 2. Plantillas e imágenes | Definida | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
 | 4 | 3. Envío manual y ajustes | Definida | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Implemented` | Cuenta de Resend (solo `09`) |
-| 5 | 4. Resúmenes e historial | Parcialmente definida | `10-summaries-history` | Sin empezar | Formato de los correos |
-| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `11-holidays`, `12-daily-greeting` | Sin empezar | Política de recuperación |
-| 7 | 5. Importación de hoja de cálculo | Por detallar | `13-import` | Sin empezar | Excel real |
+| 5 | 4. Resúmenes e historial | Parcialmente definida | [`10-summaries`](../../specs/es/10-summaries.md), `11-send-history` | `10`: `Approved`; `11`: Sin empezar | — |
+| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `12-holidays`, `13-daily-greeting` | Sin empezar | Política de recuperación |
+| 7 | 5. Importación de hoja de cálculo | Por detallar | `14-import` | Sin empezar | Excel real |
 
 **Nota sobre el orden:** la importación va al final porque necesita el Excel real. Si cargar los clientes existentes es urgente, puede pasar justo después de la Etapa 1; nada más depende de ella.
 
