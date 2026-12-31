@@ -1,10 +1,12 @@
 [English](../product-spec.md) · **Español**
 
-# InnovaBirthday: Spec del producto (v0.14)
+# InnovaBirthday: Spec del producto (v0.15)
 
-> Traducción de `product-spec.md` v0.14. Si difieren, manda la versión en inglés.
+> Traducción de `product-spec.md` v0.15. Si difieren, manda la versión en inglés.
 
 > Método: desarrollo guiado por specs (ver [process.md](process.md)). Este documento define el alcance global y las etapas. Cada etapa se construye con una o más specs numeradas en `specs/`. Todo cambio de alcance se refleja primero aquí.
+
+**Cambios v0.15:** la Etapa 6 registra el calendario de feriados de la [spec 12](../../specs/es/12-holidays.md): una pantalla Feriados por año; los feriados oficiales son los días de descanso obligatorio de la ley, cargados una vez por año con un botón en lugar de precargarse para todos los años; un aviso en Cumpleaños y en Feriados cuando falta un año; y el nombre del feriado en la lista de Cumpleaños. La etapa sigue `Parcialmente definida`, porque el saludo y su recuperación están en `13-daily-greeting`.
 
 **Cambios v0.14:** la Etapa 4 queda definida. La [spec 11](../../specs/es/11-send-history.md) decide el historial de envíos: una pantalla Historial de solo lectura con una fila por intento, búsqueda por cliente, filtros por resultado y tipo, la causa de cada fallo en español y un enlace a su felicitación o a su periodo. La base de datos no cambia.
 
@@ -93,10 +95,10 @@ El sistema genera y envía la felicitación el mismo día del cumpleaños.
 - **Un solo correo por ejecución** con todas las felicitaciones del día (imágenes adjuntas). Si no hay nada que cubrir, no se envía correo ([emails.md](emails.md#e2-felicitación-diaria)).
 - Si falta plantilla o hay un error, queda en el historial y el correo lo indica.
 - Un cumpleaños nunca se envía dos veces, incluidos los envíos manuales ([BR-07](business-rules.md#br-07-sin-envíos-dobles)).
-- **Calendario de feriados** editable desde una pantalla, con dos tipos: oficiales de México (precargados) y propios de la empresa (los agrega el administrador) ([BR-02](business-rules.md#br-02-feriados)).
+- **Calendario de feriados** editable desde una pantalla, un año a la vez, con dos tipos: oficiales de México (los días de descanso obligatorio de la ley, cargados cada año) y propios de la empresa (los agrega el administrador) ([BR-02](business-rules.md#br-02-feriados)).
 - Los cumpleaños del 29 de febrero se tratan como 28 de febrero en años no bisiestos ([BR-05](business-rules.md#br-05-29-de-febrero)).
 
-*A detallar:* contenido del correo diario (cómo se presenta cada cliente cuando hay varios), qué hacer si falla el proceso un día completo (recuperación), pantalla de feriados. Si en el futuro se prefiere un correo por cliente, es un cambio de esta etapa.
+*A detallar:* contenido del correo diario (cómo se presenta cada cliente cuando hay varios), qué hacer si falla el proceso un día completo (recuperación). Si en el futuro se prefiere un correo por cliente, es un cambio de esta etapa.
 
 ### Post-MVP
 Envío directo al cliente (correo y WhatsApp), dominio propio de correo, un correo por cliente si se prefiere.

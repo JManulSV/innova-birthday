@@ -83,6 +83,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"holidays": {
+                  Row: {
+                    "created_at": string,"date": string,"kind": Database["public"]['Enums']["holiday_kind"],"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"date": string,"kind"?: Database["public"]['Enums']["holiday_kind"],"name": string
+                  }
+                  Update: {
+                    "created_at"?: string,"date"?: string,"kind"?: Database["public"]['Enums']["holiday_kind"],"name"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"internal_companies": {
                   Row: {
                     "active": boolean,"created_at": string,"id": string,"name": string
@@ -153,7 +167,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "audience": "female"|"male"|"universal","email_type": "manual"|"daily"|"weekly"|"monthly","gender": "female"|"male"|"unspecified","send_status": "sent"|"failed"
+            "audience": "female"|"male"|"universal","email_type": "manual"|"daily"|"weekly"|"monthly","gender": "female"|"male"|"unspecified","holiday_kind": "official"|"company","send_status": "sent"|"failed"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -273,7 +287,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "audience": ["female", "male", "universal"],"email_type": ["manual", "daily", "weekly", "monthly"],"gender": ["female", "male", "unspecified"],"send_status": ["sent", "failed"]
+            "audience": ["female", "male", "universal"],"email_type": ["manual", "daily", "weekly", "monthly"],"gender": ["female", "male", "unspecified"],"holiday_kind": ["official", "company"],"send_status": ["sent", "failed"]
           }
         }
 } as const

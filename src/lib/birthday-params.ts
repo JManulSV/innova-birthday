@@ -8,8 +8,8 @@ import { isRealCalendarDate } from "@/lib/domain/birth-date";
 import type { BirthdayView } from "@/lib/domain/birthday-period";
 
 /** First and last year accepted in the URL. */
-const FIRST_YEAR = 2000;
-const LAST_YEAR = 2100;
+export const FIRST_YEAR = 2000;
+export const LAST_YEAR = 2100;
 
 const VIEWS: readonly BirthdayView[] = ["day", "week", "month"];
 

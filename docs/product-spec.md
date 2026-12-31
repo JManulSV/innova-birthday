@@ -1,8 +1,10 @@
 **English** · [Español](es/product-spec.md)
 
-# InnovaBirthday: Product spec (v0.14)
+# InnovaBirthday: Product spec (v0.15)
 
 > Method: spec-driven development (see [process.md](process.md)). This document defines the global scope and the stages. Each stage is built through one or more numbered specs in `specs/`. Any scope change is reflected here first.
+
+**Changes v0.15:** Stage 6 records the holiday calendar of [spec 12](../specs/12-holidays.md): a Feriados screen with one year at a time; official holidays are the mandatory rest days of the law, loaded once per year by a button instead of being preloaded for every year; a notice on Cumpleaños and Feriados when a year is missing; and the holiday name in the Cumpleaños list. The stage stays `Partially defined`, because the greeting and its recovery are in `13-daily-greeting`.
 
 **Changes v0.14:** Stage 4 is `Defined`. [Spec 11](../specs/11-send-history.md) decides the send history: a read-only Historial screen with one row per attempt, search by client, filters by result and type, the cause of each failure in Spanish, and a link to its greeting or its period. Nothing in the database changes.
 
@@ -89,10 +91,10 @@ The system generates and sends the greeting on the birthday itself.
 - **One email per run** with all of the day's greetings (images attached). No email when there is nothing to cover ([emails.md](emails.md#e2-daily-greeting)).
 - A missing template or an error is logged and flagged in the email.
 - A birthday is never sent twice, including manual sends ([BR-07](business-rules.md#br-07-no-double-send)).
-- **Holiday calendar** editable from a screen, with two kinds: official Mexican holidays (preloaded) and company holidays (added by the administrator) ([BR-02](business-rules.md#br-02-holidays)).
+- **Holiday calendar** editable from a screen, one year at a time, with two kinds: official Mexican holidays (the mandatory rest days of the law, loaded each year) and company holidays (added by the administrator) ([BR-02](business-rules.md#br-02-holidays)).
 - February 29 birthdays are treated as February 28 in non-leap years ([BR-05](business-rules.md#br-05-february-29)).
 
-*To detail:* daily email content (how each client is presented when there are several), what to do if the process fails for a whole day (recovery), holiday screen. If one email per client is preferred in the future, it is a change to this stage.
+*To detail:* daily email content (how each client is presented when there are several), what to do if the process fails for a whole day (recovery). If one email per client is preferred in the future, it is a change to this stage.
 
 ### Post-MVP
 Direct sending to the client (email and WhatsApp), custom email domain, one email per client if preferred.

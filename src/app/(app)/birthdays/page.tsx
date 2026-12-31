@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import { parseDate, parseView } from "@/lib/birthday-params";
 import { listBirthdayClients, listSelectableCompanies } from "@/lib/db/clients";
 import { listGreetingSends } from "@/lib/db/email-log";
+import { listHolidays } from "@/lib/db/holidays";
 import { listAllActiveTemplates } from "@/lib/db/templates";
 import { buildBirthdayDays } from "@/lib/domain/birthday-days";
 import {
@@ -21,6 +22,7 @@ import { periodTitle } from "@/lib/domain/birthday-labels";
 import { todayInMexico } from "@/lib/domain/mexico-date";
 import { parseCompanyParam } from "@/lib/list-params";
 
+import { MissingHolidaysNotice } from "../_components/missing-holidays-notice";
 import { BirthdayFilter } from "./_components/birthday-filter";
 import { BirthdayList } from "./_components/birthday-list";
 import { PeriodNav } from "./_components/period-nav";
@@ -50,17 +52,19 @@ export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
   const internalCompany = parseCompanyParam(params.internalCompany);
   const period = getPeriod(view, date);
 
-  const [clients, templates, companies, sends] = await Promise.all([
+  const [clients, templates, companies, sends, holidays] = await Promise.all([
     listBirthdayClients({ months: monthsInPeriod(period), internalCompany }),
     listAllActiveTemplates(),
     listSelectableCompanies(),
     listGreetingSends({ from: period.from, to: period.to }),
+    listHolidays({ from: period.from, to: period.to }),
   ]);
   const days = buildBirthdayDays({ clients, period, templates, sends });
 
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-semibold">Cumpleaños</h1>
+      <MissingHolidaysNotice today={today} />
       <PeriodNav
         view={view}
         date={date}
@@ -77,6 +81,7 @@ export default async function BirthdaysPage(props: PageProps<"/birthdays">) {
       <BirthdayList
         days={days}
         today={today}
+        holidayNames={new Map(holidays.map((h) => [h.date, h.name]))}
         back={{ view, date, internalCompany }}
         emptyMessage={
           internalCompany

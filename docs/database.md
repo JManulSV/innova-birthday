@@ -1,8 +1,10 @@
 **English** · [Español](es/database.md)
 
-# InnovaBirthday: Database (v0.15)
+# InnovaBirthday: Database (v0.16)
 
 Derived from [product-spec.md](product-spec.md) v0.13. Before v0.5 this was section 2 of the technical plan (`plan-tecnico.md` v0.4). This document describes the target schema; the real schema is created step by step through migrations in the specs that need it.
+
+**Changes v0.16:** [spec 12](../specs/12-holidays.md) gives the `holidays` table its checks on `date` and `name`, its policies and privileges, and the loading of the official holidays. Migration `20261230120000_holidays.sql` creates it with the 2027 official holidays.
 
 **Changes v0.15:** [spec 10](../specs/10-summaries.md) adds `period_start` to `email_log`, its check and the unique index `email_log_summary_uniq` (migration `20261229120000_email_log_summaries.sql`). `service_role` can read `clients`, `internal_companies`, `client_companies` and `templates`, for the scheduled task.
 
@@ -149,8 +151,8 @@ create unique index templates_active_uniq
   on templates (internal_company_id, audience) where active;
 
 create table holidays (                    -- editable holiday calendar
-  date date primary key,
-  name text not null,
+  date date primary key check (date between date '2000-01-01' and date '2100-12-31'),
+  name text not null check (char_length(name) between 1 and 100),
   kind holiday_kind not null default 'company',
   created_at timestamptz not null default now()
 );
@@ -214,6 +216,13 @@ create unique index email_log_daily_uniq     -- Stage 6, not created yet
 - Deleting a client, with a plain `delete` or through the functions of [Company deletion](#company-deletion-spec-05), deletes its `email_log` rows by cascade.
 - The idempotency key of a manual send is not stored in the database: the app sends it to Resend (`manual/<clientId>/<targetDate>/<sentCount>/<sha256>`), which keeps it for 24 hours.
 
+## Holidays (spec 12)
+- `holidays` has one row per date, so a date has at most one holiday ([BR-02](business-rules.md#br-02-holidays)). A range of dates is stored as one row per day. `kind` is `official` or `company`.
+- Policies: `holidays_select`, `holidays_insert`, `holidays_update` and `holidays_delete`, all for `authenticated`. Privileges: `select`, `insert`, `update` and `delete` for `authenticated`; `anon` has none.
+- The migration `20261230120000_holidays.sql` inserts the seven official holidays of 2027. `supabase/seed.sql` adds two company holidays of 2027 (Viernes Santo and Día de Muertos).
+- The official holidays of other years are not in a migration. `insertHolidays` loads them with the "Cargar feriados oficiales" button, under the user's session, as an upsert with `ignoreDuplicates` on `date`: a date that already has a holiday keeps its row. The button works only for the current year or a later one, and only while the year has no official holidays.
+- `updateHoliday` and `removeHoliday` change one row by its date. Moving a holiday to a date that already has one fails with `23505` and changes nothing.
+
 ## Company deletion (spec 05)
 - `delete_client_company(p_id uuid)` deletes a client company and every client that points to it, active and inactive, in one transaction. It returns the number of clients deleted, or `null` when the company does not exist.
 - `delete_internal_company(p_id uuid)` also deletes the company's templates, active and inactive. It returns one row with `deleted_clients` and `background_paths` (the `background_path` of each deleted template), or no rows when the company does not exist. The app removes those files after the transaction (spec 06, [Files in Storage](architecture.md#4-cross-cutting-rules)). The function was re-created in migration `20261222120100_company_deletion_templates.sql`, which also reapplies its grants.
@@ -227,14 +236,15 @@ create unique index email_log_daily_uniq     -- Stage 6, not created yet
 - `client_companies` has the same four policies for `authenticated` (spec 03).
 - `templates` has the same four policies for `authenticated` (spec 06). Its background files are in the private bucket `template-backgrounds`: `storage.objects` gives `authenticated` `select`, `insert` and `delete` on that bucket only, with no `update`, and nothing for `anon`.
 - `clients` has the same four policies for `authenticated` (spec 04).
+- `holidays` has the same four policies for `authenticated` (spec 12).
 - Anonymous users have no access.
-- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) grants them in its own migration, `20261211200000_client_companies.sql`. `clients` (spec 04) grants them in `20261211210000_clients.sql`, and `templates` (spec 06) in `20261222120000_templates.sql`.
+- RLS does not replace table privileges. Every migration that creates a table also grants `select`, `insert`, `update` and `delete` to `authenticated` and revokes everything from `anon`: production does not grant them by default, and without the grant the app fails with `permission denied` (spec 02 fix, migration `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) grants them in its own migration, `20261211200000_client_companies.sql`. `clients` (spec 04) grants them in `20261211210000_clients.sql`, and `templates` (spec 06) in `20261222120000_templates.sql`, and `holidays` (spec 12) in `20261230120000_holidays.sql`.
 - Scheduled jobs and email sending use the service role key, only in server code.
 
 ## Migrations and seed data
 - The schema changes only through migrations in `supabase/migrations/` (Supabase CLI), never by hand in production.
 - Every spec that changes the schema updates this document (and its Spanish copy) in the same change.
-- `supabase/seed.sql` holds fake data only, never real client data. Official holidays are loaded by a migration or seed per year.
+- `supabase/seed.sql` holds fake data only, never real client data. The official holidays of 2027 come from migration `20261230120000_holidays.sql`; later years are loaded from the app with a button, not by a migration (spec 12).
 
 ## Open questions
 - **Stage 5:** if the Excel file has rows without a birth year, either `birth_date` stores a placeholder year or the schema changes to `birth_month` + `birth_day` + optional `birth_year`.

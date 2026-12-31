@@ -1,8 +1,10 @@
 **English** · [Español](es/ui-ux.md)
 
-# InnovaBirthday: UI/UX (v0.11)
+# InnovaBirthday: UI/UX (v0.12)
 
 Derived from [product-spec.md](product-spec.md) v0.14. Global principles, navigation and common patterns. The exact behavior of each screen is defined in the spec of its stage.
+
+**Changes v0.12:** [spec 12](../specs/12-holidays.md) makes the Feriados screen a calendar of one year (§2), and adds to §3 the list by year, the notice of missing official holidays and the holiday name in Cumpleaños.
 
 **Changes v0.11:** [spec 11](../specs/11-send-history.md) adds the Historial screen to §2, between Plantillas and Ajustes, and two patterns to §3: the send result badges, with the cause of a failure in Spanish instead of the text from Resend, and the list controls without a status filter.
 
@@ -43,7 +45,7 @@ Side menu after login; on mobile it becomes a collapsible top bar. Spanish label
 | Empresas internas | Internal company list and form | 1 |
 | Empresas cliente | Client company list and form | 1 |
 | Plantillas | Templates per internal company, preview | 2 |
-| Feriados | Holiday calendar | 6 |
+| Feriados | Holiday calendar of one year: add (with an end date for a range), edit, delete, and load the official holidays of a year (spec 12) | 6 |
 | Historial | Send history (read-only): every email attempt, with its result and, when it failed, the cause in Spanish (spec 11) | 4 |
 | Importar | Spreadsheet import | 5 |
 | Ajustes | Recipient email, one field (spec 09) | 3 |
@@ -55,6 +57,9 @@ Home after login (`/`) redirects to **Cumpleaños** (`/birthdays`), the first li
 |---|---|
 | Lists | Table with search box and filters above it: search by name in `?q=`; status filter Activas / Inactivas / Todas in `?status=`, default Activas; server-side pagination of 25 rows with Anterior / Siguiente and "Página N de M" (`?page=`); on phones, one stacked card per row instead of a table; row actions in a menu at the end of the row; a list with images shows a small thumbnail first; every list uses the same shared controls (search, filter, pagination); a list can add its own filters (for example birth month and companies on clients) in the same URL |
 | Lists by period (Cumpleaños) | The whole period in one list, with no pages: a page break could hide a birthday. The Day, Week and Month views and the Anterior / Hoy / Siguiente links keep the company filter. A row with one action shows it as a direct link ("Ver felicitación"), not in a menu |
+| Lists by year (Feriados) | One year per screen, with the Anterior / Siguiente links around the year and no pages. The year is in `?year=`; an invalid value shows the current year ([spec 12](../specs/12-holidays.md)) |
+| Notice | A line at the top of Cumpleaños and Feriados when the official holidays of a year are missing, with a link to that year in Feriados. It disappears when the year is loaded ([spec 12](../specs/12-holidays.md)) |
+| Holiday name | On a day of the Cumpleaños list that is a holiday, its name shows as "Feriado: <name>" next to the day heading. It wraps on a phone ([spec 12](../specs/12-holidays.md)) |
 | Forms | One column; required fields marked; validation with Zod on the server and shown next to each field; Save / Cancel buttons at the bottom; an empty optional text field is stored as nothing (`null`), never as an empty string |
 | File upload | The rules (format, size, dimensions) are written under the field. The browser checks type and size before sending; the server repeats the checks and also reads the dimensions. After an error the typed values and the chosen file are kept. On an edit form the current file is shown, and a new one is optional |
 | Replace | When a new or reactivated template would deactivate the active one of the same company and audience, a dialog names that template and asks to confirm. Cancelar keeps the form as it is ([BR-14](business-rules.md#br-14-one-active-template-per-company-and-audience)) |

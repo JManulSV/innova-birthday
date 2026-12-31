@@ -1,10 +1,12 @@
 [English](../database.md) · **Español**
 
-# InnovaBirthday: Base de datos (v0.15)
+# InnovaBirthday: Base de datos (v0.16)
 
-> Traducción de `database.md` v0.15. Si difieren, manda la versión en inglés.
+> Traducción de `database.md` v0.16. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.13. Antes de la v0.5 era la sección 2 del plan técnico (`plan-tecnico.md` v0.4). Este documento describe el esquema objetivo; el esquema real se crea paso a paso con migraciones en las specs que lo necesitan.
+
+**Cambios v0.16:** la [spec 12](../../specs/es/12-holidays.md) da a la tabla `holidays` sus restricciones sobre `date` y `name`, sus políticas y privilegios, y la carga de los feriados oficiales. La migración `20261230120000_holidays.sql` la crea con los feriados oficiales de 2027.
 
 **Cambios v0.15:** la [spec 10](../../specs/es/10-summaries.md) agrega `period_start` a `email_log`, su restricción y el índice único `email_log_summary_uniq` (migración `20261229120000_email_log_summaries.sql`). `service_role` puede leer `clients`, `internal_companies`, `client_companies` y `templates`, para la tarea programada.
 
@@ -151,8 +153,8 @@ create unique index templates_active_uniq
   on templates (internal_company_id, audience) where active;
 
 create table holidays (                    -- calendario de feriados (editable)
-  date date primary key,
-  name text not null,
+  date date primary key check (date between date '2000-01-01' and date '2100-12-31'),
+  name text not null check (char_length(name) between 1 and 100),
   kind holiday_kind not null default 'company',
   created_at timestamptz not null default now()
 );
@@ -216,6 +218,13 @@ create unique index email_log_daily_uniq     -- Etapa 6, todavía no existe
 - Al eliminar un cliente, con un `delete` directo o con las funciones de [Eliminación de empresas](#eliminación-de-empresas-spec-05), sus filas de `email_log` se borran en cascada.
 - La clave de idempotencia de un envío manual no se guarda en la base de datos: la app la envía a Resend (`manual/<clientId>/<targetDate>/<sentCount>/<sha256>`), que la conserva 24 horas.
 
+## Feriados (spec 12)
+- `holidays` tiene una fila por fecha, así que una fecha tiene como máximo un feriado ([BR-02](business-rules.md#br-02-feriados)). Un rango de fechas se guarda como una fila por día. `kind` es `official` o `company`.
+- Políticas: `holidays_select`, `holidays_insert`, `holidays_update` y `holidays_delete`, todas para `authenticated`. Privilegios: `select`, `insert`, `update` y `delete` para `authenticated`; `anon` no tiene ninguno.
+- La migración `20261230120000_holidays.sql` inserta los siete feriados oficiales de 2027. `supabase/seed.sql` agrega dos feriados de la empresa de 2027 (Viernes Santo y Día de Muertos).
+- Los feriados oficiales de los demás años no están en una migración. `insertHolidays` los carga con el botón "Cargar feriados oficiales", con la sesión del usuario, como un upsert con `ignoreDuplicates` sobre `date`: una fecha que ya tiene feriado conserva su fila. El botón funciona solo para el año actual o uno posterior, y solo mientras el año no tiene feriados oficiales.
+- `updateHoliday` y `removeHoliday` cambian una fila por su fecha. Mover un feriado a una fecha que ya tiene uno falla con `23505` y no cambia nada.
+
 ## Eliminación de empresas (spec 05)
 - `delete_client_company(p_id uuid)` elimina una empresa cliente y todos los clientes que apuntan a ella, activos e inactivos, en una sola transacción. Devuelve el número de clientes eliminados, o `null` si la empresa no existe.
 - `delete_internal_company(p_id uuid)` también elimina las plantillas de la empresa, activas e inactivas. Devuelve una fila con `deleted_clients` y `background_paths` (la `background_path` de cada plantilla eliminada), o ninguna fila si la empresa no existe. La aplicación elimina esos archivos después de la transacción (spec 06, [Archivos en Storage](architecture.md#4-reglas-transversales)). La función se volvió a crear en la migración `20261222120100_company_deletion_templates.sql`, que también vuelve a aplicar sus grants.
@@ -228,15 +237,16 @@ create unique index email_log_daily_uniq     -- Etapa 6, todavía no existe
 - `internal_companies` tiene políticas `select`, `insert`, `update` y `delete` para `authenticated` (spec 02). La aplicación desactiva las filas por defecto; el borrado físico (spec 05) elimina un cliente con un `delete` directo de su fila, y una empresa con las funciones de [Eliminación de empresas](#eliminación-de-empresas-spec-05) ([BR-13](business-rules.md#br-13-borrado-lógico)).
 - `client_companies` tiene las mismas cuatro políticas para `authenticated` (spec 03).
 - `clients` tiene las mismas cuatro políticas para `authenticated` (spec 04).
+- `holidays` tiene las mismas cuatro políticas para `authenticated` (spec 12).
 - `templates` tiene las mismas cuatro políticas para `authenticated` (spec 06). Sus archivos de fondo están en el bucket privado `template-backgrounds`: `storage.objects` da a `authenticated` `select`, `insert` y `delete` solo en ese bucket, sin `update`, y nada para `anon`.
 - Los usuarios anónimos no tienen acceso.
-- RLS no sustituye los privilegios de tabla. Cada migración que crea una tabla también concede `select`, `insert`, `update` y `delete` a `authenticated` y quita todo a `anon`: producción no los concede por defecto, y sin el grant la aplicación falla con `permission denied` (corrección de la spec 02, migración `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) los concede en su propia migración, `20261211200000_client_companies.sql`. `clients` (spec 04) los concede en `20261211210000_clients.sql`, y `templates` (spec 06) en `20261222120000_templates.sql`.
+- RLS no sustituye los privilegios de tabla. Cada migración que crea una tabla también concede `select`, `insert`, `update` y `delete` a `authenticated` y quita todo a `anon`: producción no los concede por defecto, y sin el grant la aplicación falla con `permission denied` (corrección de la spec 02, migración `20261211185211_internal_companies_grants.sql`). `client_companies` (spec 03) los concede en su propia migración, `20261211200000_client_companies.sql`. `clients` (spec 04) los concede en `20261211210000_clients.sql`, y `templates` (spec 06) en `20261222120000_templates.sql`, y `holidays` (spec 12) en `20261230120000_holidays.sql`.
 - Las tareas programadas y el envío de correos usan la clave de servicio, solo en código de servidor.
 
 ## Migraciones y datos de prueba
 - El esquema cambia solo con migraciones en `supabase/migrations/` (Supabase CLI), nunca a mano en producción.
 - Toda spec que cambie el esquema actualiza este documento (y su versión en inglés) en el mismo cambio.
-- `supabase/seed.sql` solo contiene datos falsos, nunca datos reales de clientes. Los feriados oficiales se cargan por migración o seed cada año.
+- `supabase/seed.sql` solo contiene datos falsos, nunca datos reales de clientes. Los feriados oficiales de 2027 vienen de la migración `20261230120000_holidays.sql`; los años siguientes se cargan desde la app con un botón, no por migración (spec 12).
 
 ## Preguntas abiertas
 - **Etapa 5:** si el Excel trae filas sin año de nacimiento, o `birth_date` guarda un año de relleno, o el esquema cambia a `birth_month` + `birth_day` + `birth_year` opcional.
