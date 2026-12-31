@@ -175,13 +175,16 @@ export async function getTemplate(id: string): Promise<TemplateRow | null> {
  * selection (BR-06).
  *
  * @param internalCompanyId - UUID of the internal company (validate it before calling).
+ * @param db - Supabase client to read with; the signed-in user's session when
+ *   not given. The scheduled task passes the service role client (SPEC 13).
  * @returns The active templates, in no particular order.
  * @throws The Supabase error when the query fails.
  */
 export async function listActiveTemplates(
   internalCompanyId: string,
+  db?: SupabaseClient<Database>,
 ): Promise<Tables<"templates">[]> {
-  const supabase = await createSupabaseServerClient();
+  const supabase = db ?? (await createSupabaseServerClient());
   const { data, error } = await supabase
     .from("templates")
     .select("*")

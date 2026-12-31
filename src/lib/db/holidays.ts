@@ -7,6 +7,9 @@
  */
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Database } from "@/lib/db/database.types";
 import { createSupabaseServerClient } from "@/lib/db/supabase-server";
 
 /** Kind of a holiday: official (law) or company (added by the administrator). */
@@ -19,16 +22,21 @@ export type Holiday = { date: string; name: string; kind: HolidayKind };
  * Reads the holidays between two dates, both included, in date order.
  *
  * @param period - The first and last date, as `YYYY-MM-DD`.
+ * @param db - Supabase client to read with; the signed-in user's session when
+ *   not given. The scheduled task passes the service role client (SPEC 13).
  * @returns The holidays of the period, sorted by date; empty when there are none.
  * @throws The Supabase error when the query fails.
  * @example
  * listHolidays({ from: "2027-01-01", to: "2027-12-31" })
  */
-export async function listHolidays(period: {
-  from: string;
-  to: string;
-}): Promise<Holiday[]> {
-  const supabase = await createSupabaseServerClient();
+export async function listHolidays(
+  period: {
+    from: string;
+    to: string;
+  },
+  db?: SupabaseClient<Database>,
+): Promise<Holiday[]> {
+  const supabase = db ?? (await createSupabaseServerClient());
   const { data, error } = await supabase
     .from("holidays")
     .select("date, name, kind")

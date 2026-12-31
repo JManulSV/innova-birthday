@@ -10,7 +10,10 @@
  */
 import "server-only";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 import type { ClientRow } from "@/lib/db/clients";
+import type { Database } from "@/lib/db/database.types";
 import {
   backgroundExists,
   downloadBackground,
@@ -39,6 +42,8 @@ export type PreparedGreeting =
  *
  * @param client - The client, with the columns of `getClient`.
  * @param year - The year of the birthday printed in the greeting.
+ * @param db - Supabase client to read with; the signed-in user's session when
+ *   not given. The scheduled task passes the service role client (SPEC 13).
  * @returns The template and the fitted layout, or the error and, when a
  *   template was chosen, its id (to link to its Textos page). `background-missing`
  *   when the background file of the template is gone.
@@ -48,10 +53,11 @@ export type PreparedGreeting =
 export async function prepareGreeting(
   client: ClientRow,
   year: number,
+  db?: SupabaseClient<Database>,
 ): Promise<PreparedGreeting> {
   if (!client.active) return { ok: false, error: "client-inactive" };
 
-  const templates = await listActiveTemplates(client.internal_company_id);
+  const templates = await listActiveTemplates(client.internal_company_id, db);
   const template = selectTemplate(client.gender, templates);
   if (!template) return { ok: false, error: "no-template" };
 
@@ -67,7 +73,7 @@ export async function prepareGreeting(
     return { ok: false, error: layout.error, templateId: template.id };
   }
 
-  if (!(await backgroundExists(template.background_path))) {
+  if (!(await backgroundExists(template.background_path, db))) {
     return { ok: false, error: "background-missing", templateId: template.id };
   }
 
@@ -87,6 +93,8 @@ export async function prepareGreeting(
  *
  * @param client - The client, with the columns of `getClient`.
  * @param year - The year of the birthday printed in the greeting.
+ * @param db - Supabase client to read with; the signed-in user's session when
+ *   not given. The scheduled task passes the service role client (SPEC 13).
  * @returns The JPG bytes, or the error to show.
  * @throws The Storage or Supabase error when a query fails for another reason.
  * @see SPEC 07, "Greeting of a client"
@@ -94,11 +102,15 @@ export async function prepareGreeting(
 export async function generateGreeting(
   client: ClientRow,
   year: number,
+  db?: SupabaseClient<Database>,
 ): Promise<{ ok: true; image: Buffer } | { ok: false; error: GreetingError }> {
-  const prepared = await prepareGreeting(client, year);
+  const prepared = await prepareGreeting(client, year, db);
   if (!prepared.ok) return { ok: false, error: prepared.error };
 
-  const background = await downloadBackground(prepared.template.backgroundPath);
+  const background = await downloadBackground(
+    prepared.template.backgroundPath,
+    db,
+  );
   if (!background) return { ok: false, error: "background-missing" };
 
   const image = await renderGreeting(
