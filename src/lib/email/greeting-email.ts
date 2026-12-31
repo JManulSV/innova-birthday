@@ -37,7 +37,7 @@ const INTRO =
  * @param data - The greeting data.
  * @returns Pairs of label and value, in display order.
  */
-function detailLines(data: GreetingEmailData): [string, string][] {
+export function detailLines(data: GreetingEmailData): [string, string][] {
   const lines: [string, string | null][] = [
     ["Cliente", data.fullName],
     [
