@@ -39,3 +39,94 @@ export async function listHolidays(period: {
 
   return data;
 }
+
+/**
+ * Reads one holiday by its date.
+ *
+ * @param date - The date as `YYYY-MM-DD`.
+ * @returns The holiday, or `null` when that date has none.
+ * @throws The Supabase error when the query fails.
+ */
+export async function getHoliday(date: string): Promise<Holiday | null> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("holidays")
+    .select("date, name, kind")
+    .eq("date", date)
+    .maybeSingle();
+  if (error) throw error;
+
+  return data;
+}
+
+/**
+ * Tells which of the given years already have at least one official holiday.
+ *
+ * @param years - The years to check, such as `[2027, 2028]`.
+ * @returns The years, among these, that have an official holiday.
+ * @throws The Supabase error when the query fails.
+ */
+export async function listOfficialYears(years: number[]): Promise<Set<number>> {
+  const loaded = new Set<number>();
+  if (years.length === 0) return loaded;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("holidays")
+    .select("date")
+    .eq("kind", "official")
+    .gte("date", `${Math.min(...years)}-01-01`)
+    .lte("date", `${Math.max(...years)}-12-31`);
+  if (error) throw error;
+
+  for (const row of data) loaded.add(Number(row.date.slice(0, 4)));
+  return new Set(years.filter((year) => loaded.has(year)));
+}
+
+/**
+ * Saves holidays in one statement. A date that already has a holiday keeps
+ * its current row and is not counted.
+ *
+ * @param rows - The holidays to save.
+ * @returns How many rows were inserted.
+ * @throws The Supabase error when the insert fails.
+ */
+export async function insertHolidays(rows: Holiday[]): Promise<number> {
+  if (rows.length === 0) return 0;
+
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("holidays")
+    .upsert(rows, { onConflict: "date", ignoreDuplicates: true })
+    .select("date");
+  if (error) throw error;
+
+  return data.length;
+}
+
+/**
+ * Changes a holiday's date, name and kind. Moving it onto a date that already
+ * has a holiday changes nothing and returns `duplicate`.
+ *
+ * @param date - The current date of the holiday.
+ * @param input - The new values, with the new date.
+ * @returns `{ ok: true }`, or the reason it was not saved.
+ * @throws The Supabase error when the update fails for another reason.
+ */
+export async function updateHoliday(
+  date: string,
+  input: Holiday,
+): Promise<{ ok: true } | { ok: false; reason: "duplicate" | "not_found" }> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("holidays")
+    .update({ date: input.date, name: input.name, kind: input.kind })
+    .eq("date", date)
+    .select("date");
+  if (error) {
+    if (error.code === "23505") return { ok: false, reason: "duplicate" };
+    throw error;
+  }
+
+  return data.length === 0 ? { ok: false, reason: "not_found" } : { ok: true };
+}

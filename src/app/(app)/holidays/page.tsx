@@ -6,6 +6,9 @@
  * @see SPEC 12, "Screen"
  */
 import type { Metadata } from "next";
+import Link from "next/link";
+
+import { buttonVariants } from "@/components/ui/button";
 
 import { parseBirthdayYear } from "@/lib/birthday-params";
 import { listHolidays } from "@/lib/db/holidays";
@@ -38,7 +41,12 @@ export default async function HolidaysPage(props: PageProps<"/holidays">) {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Feriados</h1>
+      <div className="flex items-center justify-between gap-4">
+        <h1 className="text-2xl font-semibold">Feriados</h1>
+        <Link href="/holidays/new" className={buttonVariants()}>
+          Agregar
+        </Link>
+      </div>
 
       <YearNav year={year} />
 
