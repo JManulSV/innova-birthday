@@ -35,17 +35,20 @@ const WARNING_LABELS = {
  *
  * @param props.days - The days with birthdays, in date order.
  * @param props.today - Today in Mexico, as `YYYY-MM-DD`; its block gets the "Hoy" badge.
+ * @param props.holidayNames - Holiday name by date; a block on a holiday shows "Feriado: <name>".
  * @param props.emptyMessage - Text shown when `days` is empty.
  * @param props.back - The screen state to return to from each greeting.
  */
 export function BirthdayList({
   days,
   today,
+  holidayNames,
   emptyMessage,
   back,
 }: {
   days: BirthdayDay[];
   today: string;
+  holidayNames: ReadonlyMap<string, string>;
   emptyMessage: string;
   back: BirthdayLinkParams;
 }) {
@@ -64,9 +67,14 @@ export function BirthdayList({
             key={day.date}
             className={`flex flex-col gap-3 rounded-lg border p-4 ${isToday ? "border-primary" : ""}`}
           >
-            <header className="flex items-center gap-2">
+            <header className="flex flex-wrap items-center gap-2">
               <h2 className="font-semibold">{dayHeading(day.date)}</h2>
               {isToday && <Badge>Hoy</Badge>}
+              {holidayNames.has(day.date) && (
+                <span className="text-sm text-muted-foreground">
+                  Feriado: {holidayNames.get(day.date)}
+                </span>
+              )}
             </header>
             <ul className="flex flex-col gap-2">
               {day.clients.map((client) => (

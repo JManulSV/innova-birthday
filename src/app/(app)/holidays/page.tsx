@@ -14,6 +14,7 @@ import { parseBirthdayYear } from "@/lib/birthday-params";
 import { listHolidays, listOfficialYears } from "@/lib/db/holidays";
 import { todayInMexico } from "@/lib/domain/mexico-date";
 
+import { MissingHolidaysNotice } from "../_components/missing-holidays-notice";
 import { LoadOfficialButton } from "./_components/load-official-button";
 import { YearNav } from "./_components/year-nav";
 import { HolidayCards, HolidayTable } from "./_components/holiday-table";
@@ -30,7 +31,8 @@ export const metadata: Metadata = {
  */
 export default async function HolidaysPage(props: PageProps<"/holidays">) {
   const params = await props.searchParams;
-  const currentYear = Number(todayInMexico().slice(0, 4));
+  const today = todayInMexico();
+  const currentYear = Number(today.slice(0, 4));
   const year = parseBirthdayYear(params.year, currentYear);
 
   const holidays = await listHolidays({
@@ -49,6 +51,8 @@ export default async function HolidaysPage(props: PageProps<"/holidays">) {
           Agregar
         </Link>
       </div>
+
+      <MissingHolidaysNotice today={today} />
 
       <YearNav year={year} />
 
