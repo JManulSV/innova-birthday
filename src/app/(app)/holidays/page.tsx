@@ -11,9 +11,10 @@ import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 
 import { parseBirthdayYear } from "@/lib/birthday-params";
-import { listHolidays } from "@/lib/db/holidays";
+import { listHolidays, listOfficialYears } from "@/lib/db/holidays";
 import { todayInMexico } from "@/lib/domain/mexico-date";
 
+import { LoadOfficialButton } from "./_components/load-official-button";
 import { YearNav } from "./_components/year-nav";
 import { HolidayCards, HolidayTable } from "./_components/holiday-table";
 
@@ -29,15 +30,16 @@ export const metadata: Metadata = {
  */
 export default async function HolidaysPage(props: PageProps<"/holidays">) {
   const params = await props.searchParams;
-  const year = parseBirthdayYear(
-    params.year,
-    Number(todayInMexico().slice(0, 4)),
-  );
+  const currentYear = Number(todayInMexico().slice(0, 4));
+  const year = parseBirthdayYear(params.year, currentYear);
 
   const holidays = await listHolidays({
     from: `${year}-01-01`,
     to: `${year}-12-31`,
   });
+  // The button only for this year or a later one, and only while it has no official holidays.
+  const loaded = await listOfficialYears([year]);
+  const canLoadOfficial = year >= currentYear && !loaded.has(year);
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,6 +51,8 @@ export default async function HolidaysPage(props: PageProps<"/holidays">) {
       </div>
 
       <YearNav year={year} />
+
+      {canLoadOfficial && <LoadOfficialButton year={year} />}
 
       {holidays.length === 0 ? (
         <p className="text-muted-foreground">No hay feriados en {year}.</p>

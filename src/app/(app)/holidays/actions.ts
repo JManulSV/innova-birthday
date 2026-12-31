@@ -8,16 +8,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 
+import { FIRST_YEAR, LAST_YEAR } from "@/lib/birthday-params";
 import { requireUser } from "@/lib/auth";
 import {
   getHoliday,
   insertHolidays,
   listHolidays,
   listOfficialYears,
+  removeHoliday,
   updateHoliday as updateHolidayRow,
 } from "@/lib/db/holidays";
 import { isRealCalendarDate } from "@/lib/domain/birth-date";
+import { todayInMexico } from "@/lib/domain/mexico-date";
+import { officialHolidays } from "@/lib/domain/official-holidays";
 import { planHolidayDates } from "@/lib/domain/holiday-range";
 
 import {
@@ -50,6 +55,17 @@ const ALL_SKIPPED_MESSAGE =
 
 /** Message for a holiday that does not exist. */
 const NOT_FOUND_MESSAGE = "No se encontró el feriado.";
+
+/** Message when the year of the official holidays is outside 2000 to 2100. */
+const YEAR_RANGE_MESSAGE = `El año debe estar entre ${FIRST_YEAR} y ${LAST_YEAR}.`;
+
+/** Message when the official holidays of a past year are asked for. */
+const PAST_YEAR_MESSAGE =
+  "Solo se cargan los feriados oficiales del año actual o de un año posterior.";
+
+/** What the delete and load actions show: a message, or the error. */
+export type HolidayActionResult =
+  { ok: true; message: string } | { ok: false; error: string };
 
 /**
  * Message for an official holiday in a year whose official holidays are not loaded.
@@ -235,4 +251,79 @@ export async function updateHoliday(
 
   refreshHolidays();
   return { ok: true, year, message: "Feriado guardado." };
+}
+
+/**
+ * Deletes one holiday after its confirmation dialog. Nothing else changes: if
+ * it was the last official holiday of its year, the load button comes back.
+ *
+ * @param date - The date of the holiday, as `YYYY-MM-DD`.
+ * @returns The message to show, or the error.
+ * @throws The Supabase error when a query fails.
+ * @see SPEC 12, "Screen"
+ */
+export async function deleteHoliday(
+  date: string,
+): Promise<HolidayActionResult> {
+  await requireUser();
+
+  if (!isRealCalendarDate(date)) {
+    return { ok: false, error: NOT_FOUND_MESSAGE };
+  }
+  const removed = await removeHoliday(date);
+  if (!removed) return { ok: false, error: NOT_FOUND_MESSAGE };
+
+  refreshHolidays();
+  return { ok: true, message: "Feriado eliminado." };
+}
+
+/**
+ * Adds the official holidays of one year, from the "Cargar feriados oficiales"
+ * button. It works only for the current year or a later one, and only when the
+ * year has no official holidays yet. A company holiday already on an official
+ * date keeps its row.
+ *
+ * @param year - The year to load, such as 2028.
+ * @returns The number of holidays added, or the error.
+ * @throws The Supabase error when a query fails.
+ * @see SPEC 12, "Load the official holidays"
+ */
+export async function loadOfficialHolidays(
+  year: number,
+): Promise<HolidayActionResult> {
+  await requireUser();
+
+  const parsed = z
+    .number()
+    .int()
+    .min(FIRST_YEAR)
+    .max(LAST_YEAR)
+    .safeParse(year);
+  if (!parsed.success) return { ok: false, error: YEAR_RANGE_MESSAGE };
+
+  const currentYear = Number(todayInMexico().slice(0, 4));
+  if (parsed.data < currentYear) {
+    return { ok: false, error: PAST_YEAR_MESSAGE };
+  }
+
+  const loaded = await listOfficialYears([parsed.data]);
+  if (loaded.has(parsed.data)) {
+    return {
+      ok: false,
+      error: `Los feriados oficiales de ${parsed.data} ya están cargados.`,
+    };
+  }
+
+  const inserted = await insertHolidays(
+    officialHolidays(parsed.data).map((holiday) => ({
+      ...holiday,
+      kind: "official" as const,
+    })),
+  );
+
+  refreshHolidays();
+  return {
+    ok: true,
+    message: `Feriados oficiales agregados: ${inserted}.`,
+  };
 }

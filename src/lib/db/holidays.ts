@@ -130,3 +130,23 @@ export async function updateHoliday(
 
   return data.length === 0 ? { ok: false, reason: "not_found" } : { ok: true };
 }
+
+/**
+ * Deletes one holiday. Only the row goes: a company holiday on an official
+ * date is not restored, and nothing else is affected.
+ *
+ * @param date - The date of the holiday, as `YYYY-MM-DD`.
+ * @returns `true` when a row was deleted, `false` when the date had no holiday.
+ * @throws The Supabase error when the delete fails.
+ */
+export async function removeHoliday(date: string): Promise<boolean> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("holidays")
+    .delete()
+    .eq("date", date)
+    .select("date");
+  if (error) throw error;
+
+  return data.length > 0;
+}

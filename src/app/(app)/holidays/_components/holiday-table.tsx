@@ -1,7 +1,6 @@
 /**
  * Rows of Feriados: a table on desktop and stacked cards on phones. Both show
- * the same data: date, name and type. Row actions come with spec 12, steps 5
- * and 6.
+ * the same data: date, name and type, and the row menu (edit and delete).
  *
  * @see SPEC 12, "Screen"
  */
@@ -17,6 +16,8 @@ import {
 } from "@/components/ui/table";
 import type { Holiday, HolidayKind } from "@/lib/db/holidays";
 import { dayHeading } from "@/lib/domain/birthday-labels";
+
+import { HolidayRowActions } from "./holiday-row-actions";
 
 /**
  * The Spanish name of a holiday kind, as the Tipo column shows it.
@@ -42,6 +43,9 @@ export function HolidayTable({ holidays }: { holidays: Holiday[] }) {
             <TableHead>Fecha</TableHead>
             <TableHead>Nombre</TableHead>
             <TableHead>Tipo</TableHead>
+            <TableHead>
+              <span className="sr-only">Acciones</span>
+            </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -50,6 +54,9 @@ export function HolidayTable({ holidays }: { holidays: Holiday[] }) {
               <TableCell>{dayHeading(holiday.date)}</TableCell>
               <TableCell className="font-medium">{holiday.name}</TableCell>
               <TableCell>{holidayKindLabel(holiday.kind)}</TableCell>
+              <TableCell>
+                <HolidayRowActions holiday={holiday} />
+              </TableCell>
             </TableRow>
           ))}
         </TableBody>
@@ -68,14 +75,17 @@ export function HolidayCards({ holidays }: { holidays: Holiday[] }) {
     <div className="flex flex-col gap-2 md:hidden">
       {holidays.map((holiday) => (
         <Card key={holiday.date}>
-          <CardContent className="flex flex-col gap-1">
-            <span className="text-sm text-muted-foreground">
-              {dayHeading(holiday.date)}
-            </span>
-            <span className="font-medium">{holiday.name}</span>
-            <Badge variant="outline" className="w-fit">
-              {holidayKindLabel(holiday.kind)}
-            </Badge>
+          <CardContent className="flex items-start justify-between gap-2">
+            <div className="flex flex-col gap-1">
+              <span className="text-sm text-muted-foreground">
+                {dayHeading(holiday.date)}
+              </span>
+              <span className="font-medium">{holiday.name}</span>
+              <Badge variant="outline" className="w-fit">
+                {holidayKindLabel(holiday.kind)}
+              </Badge>
+            </div>
+            <HolidayRowActions holiday={holiday} />
           </CardContent>
         </Card>
       ))}
