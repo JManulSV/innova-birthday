@@ -26,7 +26,7 @@ Archivo único bilingüe. La documentación usa el término en inglés, la inter
 | Feriado | Holiday | `holidays` | Non-working day in the holiday calendar. |
 | Feriado oficial | Official holiday | `holiday_kind = 'official'` | Mexican official holiday, preloaded. |
 | Feriado de la empresa | Company holiday | `holiday_kind = 'company'` | Day added by the administrator. |
-| Cobertura | Coverage | `coveredDates` | Dates covered by one daily run ([BR-03](business-rules.md#br-03-daily-coverage)). |
+| Cobertura | Coverage | `getCoveredDates` | Dates covered by one daily run ([BR-03](business-rules.md#br-03-daily-coverage)). |
 | Fecha objetivo | Target date | `target_date` | Date a birthday falls on, in that date's own year ([BR-04](business-rules.md#br-04-birthday-target-date)). |
 | Historial de envíos | Send history | `email_log` | Log of every send, successful or failed. |
 | Ajustes | Settings | `settings` | Settings screen, with the recipient email (one row). |

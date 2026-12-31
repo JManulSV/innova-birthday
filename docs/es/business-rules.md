@@ -1,10 +1,12 @@
 [English](../business-rules.md) · **Español**
 
-# InnovaBirthday: Reglas de negocio (v0.7)
+# InnovaBirthday: Reglas de negocio (v0.8)
 
-> Traducción de `business-rules.md` v0.7. Si difieren, manda la versión en inglés.
+> Traducción de `business-rules.md` v0.8. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.13. Es la fuente única de las reglas del dominio: las specs y el código las citan por su ID (`BR-xx`). Cada tabla de ejemplos está pensada para convertirse en una prueba unitaria (Vitest).
+
+**Cambios v0.8:** la [spec 12](../../specs/es/12-holidays.md) da a BR-02 su contenido: los días oficiales de la ley, la carga única de cada año y su botón, el aviso y la regla para los rangos de fechas.
 
 **Cambios v0.7:** la [spec 10](../../specs/es/10-summaries.md) da a BR-09 y BR-10 su contenido, las semanas recortadas al mes, los dos intentos adicionales y la tabla de los días en que toca cada resumen.
 
@@ -30,9 +32,14 @@ Un día hábil es un día de lunes a viernes cuya fecha no está en el calendari
 | 2026-12-25 | Vie | Sí | No |
 
 ## BR-02: Feriados
-- Dos tipos: `official` (feriados oficiales de México, precargados cada año) y `company` (los agrega el administrador).
+- Dos tipos: `official` (feriados oficiales de México, cargados cada año, ver abajo) y `company` (los agrega el administrador).
 - Ambos tipos cuentan igual para BR-01.
 - Como máximo un feriado por fecha.
+- Los feriados oficiales son los días de descanso obligatorio del artículo 74 de la Ley Federal del Trabajo: 1 de enero; el primer lunes de febrero; el tercer lunes de marzo; 1 de mayo; 16 de septiembre; el tercer lunes de noviembre; 25 de diciembre; y el 1 de octubre, cada seis años desde 2024 (el siguiente es en 2030). Los días de elección no se incluyen: la de 2027 cae en domingo.
+- Los feriados oficiales de un año se cargan una sola vez, con el botón "Cargar feriados oficiales". El botón aparece mientras el año no tiene ninguno y es el año actual o uno posterior, y los agrega sin diálogo. Un día eliminado después no se restaura. Un feriado de la empresa que ya está en una fecha oficial conserva su propia fila.
+- Un feriado oficial solo se puede guardar en un año que ya tiene feriados oficiales.
+- El aviso "Faltan los feriados oficiales de <año>" aparece en Cumpleaños y en Feriados cuando el año actual no tiene ninguno. Desde el 1 de diciembre revisa también el año siguiente.
+- Un rango de fechas agrega un feriado por día, hasta 31 días. Omite fines de semana y fechas que ya son feriado, y dice cuántos días omitió.
 - La lista oficial se revisa cada año, incluidos casos especiales como el cambio de gobierno cada seis años (el próximo es el 1 de octubre de 2030).
 
 ## BR-03: Cobertura diaria

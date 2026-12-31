@@ -1,10 +1,12 @@
 [English](../ui-ux.md) · **Español**
 
-# InnovaBirthday: UI/UX (v0.11)
+# InnovaBirthday: UI/UX (v0.12)
 
-> Traducción de `ui-ux.md` v0.11. Si difieren, manda la versión en inglés.
+> Traducción de `ui-ux.md` v0.12. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.14. Principios globales, navegación y patrones comunes. El comportamiento exacto de cada pantalla se define en la spec de su etapa.
+
+**Cambios v0.12:** la [spec 12](../../specs/es/12-holidays.md) convierte la pantalla Feriados en un calendario de un año (§2), y agrega a §3 el listado por año, el aviso de feriados oficiales faltantes y el nombre del feriado en Cumpleaños.
 
 **Cambios v0.11:** [spec 11](../../specs/es/11-send-history.md) agrega la pantalla Historial a la §2, entre Plantillas y Ajustes, y dos patrones a la §3: las insignias de resultado de envío, con la causa de un fallo en español en lugar del texto de Resend, y los controles de listado sin filtro de estado.
 
@@ -45,7 +47,7 @@ Menú lateral después del login; en móvil se vuelve una barra superior plegabl
 | Empresas internas | Lista y formulario de empresas internas | 1 |
 | Empresas cliente | Lista y formulario de empresas cliente | 1 |
 | Plantillas | Plantillas por empresa interna, vista previa | 2 |
-| Feriados | Calendario de feriados | 6 |
+| Feriados | Calendario de feriados de un año: agregar (con fecha final para un rango), editar, eliminar y cargar los feriados oficiales de un año (spec 12) | 6 |
 | Historial | Historial de envíos (solo lectura): cada intento de correo, con su resultado y, si falló, la causa en español (spec 11) | 4 |
 | Importar | Importación de hoja de cálculo | 5 |
 | Ajustes | Correo destinatario, un solo campo (spec 09) | 3 |
@@ -57,6 +59,9 @@ Inicio después del login (`/`) redirige a **Cumpleaños** (`/birthdays`), prime
 |---|---|
 | Listas | Tabla con buscador y filtros arriba: búsqueda por nombre en `?q=`; filtro de estado Activas / Inactivas / Todas en `?status=`, por defecto Activas; paginación en el servidor de 25 filas con Anterior / Siguiente y "Página N de M" (`?page=`); en el teléfono, una tarjeta apilada por fila en lugar de tabla; acciones de la fila en un menú al final; una lista con imágenes muestra primero una miniatura pequeña; todos los listados usan los mismos controles compartidos (búsqueda, filtro, paginación); un listado puede agregar sus propios filtros (por ejemplo mes de nacimiento y empresas en clientes) en la misma URL |
 | Listas por periodo (Cumpleaños) | Toda la lista del periodo en una sola página, sin paginación: un corte de página podría ocultar un cumpleaños. Las vistas Día / Semana / Mes y los enlaces Anterior / Hoy / Siguiente conservan el filtro de empresa. Si una fila tiene una sola acción, se muestra como enlace directo ("Ver felicitación"), no en un menú |
+| Listas por año (Feriados) | Un año por pantalla, con los enlaces Anterior / Siguiente alrededor del año y sin paginación. El año va en `?year=`; un valor inválido muestra el año actual ([spec 12](../../specs/es/12-holidays.md)) |
+| Aviso | Una línea arriba de Cumpleaños y Feriados cuando faltan los feriados oficiales de un año, con un enlace a ese año en Feriados. Desaparece al cargar el año ([spec 12](../../specs/es/12-holidays.md)) |
+| Nombre del feriado | En un día de la lista de Cumpleaños que es feriado, su nombre aparece como «Feriado: <nombre>» junto al encabezado del día. Se ajusta en el teléfono ([spec 12](../../specs/es/12-holidays.md)) |
 | Formularios | Una columna; campos obligatorios marcados; validación con Zod en el servidor, mostrada junto a cada campo; botones Guardar / Cancelar abajo; un campo opcional de texto se guarda vacío como nada (`null`), nunca como cadena vacía |
 | Subida de archivos | Las reglas (formato, tamaño, dimensiones) se escriben debajo del campo. El navegador revisa tipo y tamaño antes de enviar; el servidor repite las revisiones y además lee las dimensiones. Tras un error se conservan los valores escritos y el archivo elegido. En un formulario de edición se muestra el archivo actual, y uno nuevo es opcional |
 | Reemplazo | Cuando una plantilla nueva o reactivada desactivaría la activa de la misma empresa y audiencia, un diálogo nombra esa plantilla y pide confirmar. Cancelar deja el formulario como está ([BR-14](business-rules.md#br-14-una-plantilla-activa-por-empresa-y-audiencia)) |

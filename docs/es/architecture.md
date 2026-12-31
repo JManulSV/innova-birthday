@@ -1,10 +1,12 @@
 [English](../architecture.md) · **Español**
 
-# InnovaBirthday: Arquitectura (v0.15)
+# InnovaBirthday: Arquitectura (v0.16)
 
-> Traducción de `architecture.md` v0.15. Si difieren, manda la versión en inglés.
+> Traducción de `architecture.md` v0.16. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.14. Si algo aquí contradice la spec del producto, manda la spec del producto. Antes de la v0.5 era el plan técnico (`plan-tecnico.md` v0.4); el modelo de datos ahora está en [database.md](database.md) y las reglas del dominio en [business-rules.md](business-rules.md).
+
+**Cambios v0.16:** la [spec 12](../../specs/es/12-holidays.md) agrega la pantalla Feriados a la §3 (sus páginas, acciones, esquema, formulario, tabla y tarjetas, menú de fila, botón de carga y enlaces de año), el aviso compartido por Cumpleaños y Feriados, el acceso a datos de feriados y las funciones puras de días hábiles, cobertura, feriados oficiales y el plan de rangos. La §7 registra las decisiones de feriados de la Etapa 6 tal como se construyeron, y la §8 actualiza el riesgo de feriados.
 
 **Cambios v0.15:** [spec 11](../../specs/es/11-send-history.md) agrega la pantalla Historial a la §3 (su página, estado de carga, filtros, tabla y tarjetas del teléfono), la consulta del historial, las funciones puras de la causa de un fallo y de las etiquetas de cada fila, `escapeLike` en su propio archivo y el estado opcional de los controles de listado compartidos. La §7 recoge las decisiones de la Etapa 4 tal como se construyeron.
 
@@ -76,6 +78,8 @@ src/
                               diálogo de reemplazo (spec 06); backgrounds/[path]/ sirve los archivos privados
                               [id]/texts/ es la página Textos con su vista previa; [id]/preview/ sirve la vista previa (spec 07)
     (app)/history/           página Historial, estado de carga y _components/: history-filters, history-table (la tabla y las tarjetas del teléfono) (spec 11)
+    (app)/holidays/         página Feriados, estado de carga, Server Actions, esquema y _components/: holiday-form, holiday-table (la tabla y las tarjetas del teléfono), holiday-row-actions, load-official-button, year-nav; páginas new/ y [date]/edit/ (spec 12)
+    (app)/_components/      componentes compartidos de las páginas protegidas: missing-holidays-notice, que aparece en Cumpleaños y Feriados (spec 12)
     (app)/settings/          página de Ajustes, Server Action, formulario y esquema: el correo destinatario (spec 09)
     api/cron/daily/       tarea programada diaria, autorizada con CRON_SECRET (spec 10)
     error.tsx, not-found.tsx
@@ -102,6 +106,7 @@ src/
       settings.ts            la única fila de ajustes: correo destinatario, solo servidor (spec 09)
       escape-like.ts          escapeLike, para la búsqueda de todos los listados (spec 11)
       email-log.ts           historial de envíos (lee con la sesión, inserta con la clave de servicio), solo servidor (spec 09); hasSentSummary (spec 10); listEmailHistory (spec 11)
+      holidays.ts            acceso a datos de feriados, solo servidor (spec 12)
       database.types.ts      generado por npm run db:types; no editar
     greetings.ts          felicitación de un cliente: elección de plantilla, textos e imagen, solo servidor (spec 07); el año es un parámetro (spec 08)
     summaries.ts          envía los resúmenes que tocan en una fecha y los registra, solo servidor (spec 10)
@@ -113,12 +118,14 @@ src/
                           (spec 09: resumen de envíos de la felicitación, birthdayToGreet, formato de fecha y hora de México)
                           (spec 10: días de cada resumen, semanas de un mes, lista de cumpleaños compartida, desglose mensual)
                           (spec 11: causa de un envío fallido, filas del historial y su título)
+                          (spec 12: días hábiles y cobertura, feriados oficiales y año faltante, plan de rangos de feriados)
     email/                greeting-email.ts (asunto, texto y HTML de E1) y resend.ts, el envoltorio de Resend, solo servidor (spec 09); summary-email.ts (E3 y E4), html.ts y message-hash.ts, compartidos por todos los correos (spec 10)
     images/               imágenes de felicitación (spec 07): fonts.ts (lee y mide las fuentes), greeting-image.tsx (diseño, textos con next/og, JPG con sharp), fonts/ (cuatro archivos .ttf y sus licencias)
 supabase/
   config.jsonc            configuración local de Supabase (formato de la CLI; registro desactivado)
   migrations/             SQL versionado (internal_companies de la spec 02, client_companies de la spec 03, clients de la spec 04, plantillas y eliminación de empresas con plantillas de la spec 06, configuración de plantillas de la spec 07)
                           email_log y settings de la spec 09 (20261224120000_email_log_settings.sql); period_start de la spec 10 (20261229120000_email_log_summaries.sql)
+                          holidays de la spec 12 (20261230120000_holidays.sql)
   seed.sql                solo datos falsos (usuario de prueba local, 30 empresas internas, 30 empresas cliente y 40 clientes)
 ```
 
@@ -162,7 +169,7 @@ Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede en
 - **Etapa 3 (decidida y construida en la spec 09):** la spec 08 es la pantalla, sin correo. La spec 09 envía desde la página de la felicitación con el SDK de Resend (fijado en 6.51.2), imagen adjunta como Buffer. La sección Envío lee el último envío del cumpleaños desde `email_log` (`summarizeSends`), y un reenvío necesita la confirmación del usuario. La clave de idempotencia es la de Resend, armada con el cliente, la fecha objetivo, el número de envíos exitosos y un hash del mensaje ([emails.md](emails.md#e1-felicitación-manual)). El destinatario es la única fila de `settings`.
 - **Etapa 4 (resúmenes decididos y construidos en la spec 10):** los correos de resumen son una tabla HTML sencilla con versión de texto y un enlace a Cumpleaños ([emails.md](emails.md#e3-resumen-semanal)). El semanal usa la misma lista que la pantalla. El historial de envíos (spec 11) es una pantalla de solo lectura sobre `email_log`, sin cambios en el esquema. La causa de cada fallo es un texto en español elegido por el nombre y el mensaje del error; el error original nunca llega a la página.
 - **Etapa 5:** mapeo de columnas, validación fila por fila con Zod, vista previa antes de confirmar.
-- **Etapa 6:** un correo por ejecución con todas las imágenes adjuntas; verificar el límite de tamaño total de adjuntos de Resend y decidir qué hacer un día con muchos cumpleaños. Pantalla de feriados con alta y baja, precargada con los feriados oficiales de México del año.
+- **Etapa 6:** un correo por ejecución con todas las imágenes adjuntas; verificar el límite de tamaño total de adjuntos de Resend y decidir qué hacer un día con muchos cumpleaños. Pantalla de feriados con alta y baja. Construida en la spec 12: los feriados oficiales son los días de descanso obligatorio de la ley, cargados una vez por año con un botón, y un aviso aparece cuando falta un año.
 - El plan Hobby de Vercel limita la frecuencia de las tareas programadas, y sus términos son de uso no comercial: revisar si la empresa necesita el plan Pro.
 
 ## 8. Riesgos
@@ -174,5 +181,5 @@ Con el remitente de pruebas de Resend (`onboarding@resend.dev`) solo se puede en
 | Vercel cambia Schedules mientras está en beta | La ruta es un `GET` simple con un secreto; volver a Cron Jobs cambia solo `vercel.json` (`0 17 * * *` en UTC) |
 | En el plan Hobby la ejecución empieza dentro de los 15 minutos siguientes a su hora (11:00–11:15 México) | Aceptable; avisar al destinatario; plan Pro si la hora exacta importa |
 | Un día con muchas felicitaciones supera el tamaño de adjuntos | Verificar el límite; dividir en más de un correo si hace falta |
-| Feriados mal cargados provocan envíos tarde o de más | Calendario editable, precargado y revisado cada año |
+| Feriados mal cargados provocan envíos tarde o de más | Calendario editable; feriados oficiales cargados cada año con un botón, y un aviso cuando falta un año ([spec 12](../../specs/es/12-holidays.md)); la ley se revisa cada año |
 | Datos personales de clientes | RLS, claves solo en servidor, sin registro público |

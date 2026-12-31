@@ -1,8 +1,10 @@
 **English** · [Español](es/business-rules.md)
 
-# InnovaBirthday: Business rules (v0.7)
+# InnovaBirthday: Business rules (v0.8)
 
 Derived from [product-spec.md](product-spec.md) v0.13. This is the single source for domain rules: specs and code refer to them by ID (`BR-xx`). Every example table is meant to become a unit test (Vitest).
+
+**Changes v0.8:** [spec 12](../specs/12-holidays.md) gives BR-02 its content: the official days of the law, the single load of each year and its button, the notice, and the rule for ranges of dates.
 
 **Changes v0.7:** [spec 10](../specs/10-summaries.md) gives BR-09 and BR-10 their content, the weeks trimmed to the month, the two extra attempts, and the table of the days on which each summary is due.
 
@@ -28,9 +30,14 @@ A business day is a Monday to Friday whose date is not in the holiday calendar (
 | 2026-12-25 | Fri | Yes | No |
 
 ## BR-02: Holidays
-- Two kinds: `official` (Mexican official holidays, preloaded each year) and `company` (added by the administrator).
+- Two kinds: `official` (Mexican official holidays, loaded each year, see below) and `company` (added by the administrator).
 - Both kinds count the same for BR-01.
 - At most one holiday per date.
+- Official holidays are the mandatory rest days of article 74 of the Ley Federal del Trabajo: January 1; the first Monday of February; the third Monday of March; May 1; September 16; the third Monday of November; December 25; and October 1, every six years from 2024 (the next one is in 2030). Election days are not listed: the one of 2027 falls on a Sunday.
+- The official holidays of a year are loaded once, with the "Cargar feriados oficiales" button. It is shown while the year has none and is the current year or a later one, and it adds them with no dialog. A day deleted afterwards is not restored. A company holiday already on an official date keeps its own row.
+- An official holiday can be saved only in a year that already has official holidays.
+- The notice "Faltan los feriados oficiales de <year>" appears on Cumpleaños and Feriados when the current year has none. From December 1 it also checks the next year.
+- A date range adds one holiday per day, up to 31 days. It skips weekends and dates that already have a holiday, and it says how many days it skipped.
 - The official list is reviewed every year, including special cases such as the presidential inauguration every six years (October 1, 2030 next).
 
 ## BR-03: Daily coverage

@@ -1,10 +1,12 @@
 [English](../roadmap.md) · **Español**
 
-# InnovaBirthday: Roadmap (v0.18)
+# InnovaBirthday: Roadmap (v0.19)
 
-> Traducción de `roadmap.md` v0.18. Si difieren, manda la versión en inglés.
+> Traducción de `roadmap.md` v0.19. Si difieren, manda la versión en inglés.
 
 Deriva de [product-spec.md](product-spec.md) v0.14. Cada etapa se construye con una o más specs numeradas en `specs/` (se escriben con `/spec` y se implementan con `/spec-impl`, ver [process.md](process.md)). Los nombres de las specs son tentativos: `/spec` puede dividir una etapa si es muy grande. Las fechas están por definir.
+
+**Cambios v0.19:** la Etapa 6 tiene su primera spec: [`12-holidays`](../../specs/es/12-holidays.md), que está `Approved` e implementada en su rama, a la espera de revisión. Agrega el calendario de feriados, la pantalla Feriados, la carga de los feriados oficiales, el aviso y el nombre del feriado en Cumpleaños. `13-daily-greeting` sigue; las reglas de día hábil y de cobertura que necesita ya están hechas. La etapa sigue `Parcialmente definida`.
 
 **Cambios v0.18:** la Etapa 4 queda `Definida`. Sus dos specs son [`10-summaries`](../../specs/es/10-summaries.md), que está `Implemented`, y [`11-send-history`](../../specs/es/11-send-history.md), que está `Approved` e implementada en su rama, a la espera de revisión. La pantalla Historial es de solo lectura y no cambia nada en la base de datos.
 
@@ -62,7 +64,7 @@ La Etapa 4 depende de la Etapa 3 por el envío de correos y el historial que reu
 | 3 | 2. Plantillas e imágenes | Definida | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
 | 4 | 3. Envío manual y ajustes | Definida | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Implemented` | Cuenta de Resend (solo `09`) |
 | 5 | 4. Resúmenes e historial | Definida | [`10-summaries`](../../specs/es/10-summaries.md), [`11-send-history`](../../specs/es/11-send-history.md) | `10`: `Implemented`; `11`: `Approved`, implementada en su rama, a la espera de revisión | — |
-| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | `12-holidays`, `13-daily-greeting` | Sin empezar | Política de recuperación |
+| 6 | 6. Felicitación diaria y feriados | Parcialmente definida | [`12-holidays`](../../specs/es/12-holidays.md), `13-daily-greeting` | `12`: `Approved`, implementada en su rama, a la espera de revisión; `13`: sin empezar | Política de recuperación (solo `13`) |
 | 7 | 5. Importación de hoja de cálculo | Por detallar | `14-import` | Sin empezar | Excel real |
 
 **Nota sobre el orden:** la importación va al final porque necesita el Excel real. Si cargar los clientes existentes es urgente, puede pasar justo después de la Etapa 1; nada más depende de ella.
