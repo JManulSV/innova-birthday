@@ -1,6 +1,6 @@
 # SPEC 12 — Holiday calendar
 
-> **Status:** Approved
+> **Status:** Implemented
 > **Depends on:** SPEC 08
 > **Date:** 2026-12-30
 > **Objective:** Let signed-in users keep a yearly calendar of official and company holidays, which decides the business days of the automatic greeting.
@@ -267,29 +267,29 @@ src/
 ## Acceptance criteria
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` pass locally, and the CI workflow passes on the pull request.
-- [ ] `npm run db:reset` applies the migration and the seed with no errors, and the official rows of 2027 match `officialHolidays(2027)`.
-- [ ] The database refuses a second holiday on the same date, and `anon` can neither read nor write the table.
-- [ ] Every row of the BR-01 and BR-03 tables passes as a unit test.
-- [ ] `officialHolidays` returns 7 days for 2027 and 2028, and 8 for 2030, with October 1.
-- [ ] Every row of the `missingOfficialYear` and `planHolidayDates` tables passes as a unit test.
-- [ ] "Feriados" appears in the menu between "Plantillas" and "Historial". Without a session, `/holidays` redirects to `/login`.
-- [ ] The list shows only the holidays of the chosen year, by date, with their type. An invalid `year` shows the current one.
-- [ ] Adding a day without an end date creates one holiday, also on a Saturday or a Sunday.
-- [ ] Adding 2027-12-21 to 2028-01-01 creates 9 holidays and the message says that 3 days were skipped.
-- [ ] A range of 32 days, an end before the start, and a range with every day skipped show their error and save nothing.
-- [ ] Adding or moving a holiday to a date that already has one shows "Ya hay un feriado en esa fecha." and changes nothing.
+- [x] `npm run db:reset` applies the migration and the seed with no errors, and the official rows of 2027 match `officialHolidays(2027)`.
+- [x] The database refuses a second holiday on the same date, and `anon` can neither read nor write the table.
+- [x] Every row of the BR-01 and BR-03 tables passes as a unit test.
+- [x] `officialHolidays` returns 7 days for 2027 and 2028, and 8 for 2030, with October 1.
+- [x] Every row of the `missingOfficialYear` and `planHolidayDates` tables passes as a unit test.
+- [x] "Feriados" appears in the menu between "Plantillas" and "Historial". Without a session, `/holidays` redirects to `/login`.
+- [x] The list shows only the holidays of the chosen year, by date, with their type. An invalid `year` shows the current one.
+- [x] Adding a day without an end date creates one holiday, also on a Saturday or a Sunday.
+- [x] Adding 2027-12-21 to 2028-01-01 creates 9 holidays and the message says that 3 days were skipped.
+- [x] A range of 32 days, an end before the start, and a range with every day skipped show their error and save nothing.
+- [x] Adding or moving a holiday to a date that already has one shows "Ya hay un feriado en esa fecha." and changes nothing.
 - [ ] Date, name and type can be edited in both kinds of holiday.
-- [ ] Deleting asks for confirmation with the name and the date. Cancelar deletes nothing.
+- [x] Deleting asks for confirmation with the name and the date. Cancelar deletes nothing.
 - [ ] The button appears in the current and later years without official holidays, and in no other year.
-- [ ] The button adds the official holidays of that year and then disappears. It does not return after deleting only some of them.
-- [ ] A company holiday on an official date is still there, unchanged, after the load.
-- [ ] Saving an official holiday in a year without official holidays is refused with its message.
-- [ ] The notice appears in Cumpleaños and Feriados when the current year has no official holidays, and its link opens that year. It disappears after the load.
+- [x] The button adds the official holidays of that year and then disappears. It does not return after deleting only some of them.
+- [x] A company holiday on an official date is still there, unchanged, after the load.
+- [x] Saving an official holiday in a year without official holidays is refused with its message.
+- [x] The notice appears in Cumpleaños and Feriados when the current year has no official holidays, and its link opens that year. It disappears after the load.
 - [ ] Cumpleaños shows "Feriado: <name>" on a day with birthdays that is a holiday, in the three views, and nothing on other days.
-- [ ] The weekly and monthly summaries do not change: their tests pass without edits.
+- [x] The weekly and monthly summaries do not change: their tests pass without edits.
 - [ ] On a phone-width screen, Feriados shows cards, and neither Feriados nor Cumpleaños has horizontal scroll.
 - [ ] Every created or changed module and exported symbol has its TSDoc comment (`database.types.ts` excluded).
-- [ ] The documents in step 8 and their `docs/es/` copies are updated.
+- [x] The documents in step 8 and their `docs/es/` copies are updated.
 
 ## Decisions
 

@@ -1,8 +1,10 @@
 **English** · [Español](es/roadmap.md)
 
-# InnovaBirthday: Roadmap (v0.19)
+# InnovaBirthday: Roadmap (v0.20)
 
 Derived from [product-spec.md](product-spec.md) v0.14. Each stage is built through one or more numbered specs in `specs/` (written with `/spec`, implemented with `/spec-impl`, see [process.md](process.md)). Planned spec names are tentative: `/spec` may split a stage when it is too big. Dates are to be defined.
+
+**Changes v0.20:** [`12-holidays`](../specs/12-holidays.md) is `Implemented`: its acceptance criteria are checked, except the CI on the pull request and the items left open in the spec. Stage 6 stays `Partially defined`; `13-daily-greeting` is next.
 
 **Changes v0.19:** Stage 6 has its first spec: [`12-holidays`](../specs/12-holidays.md), which is `Approved` and implemented on its branch, awaiting review. It adds the holiday calendar, the Feriados screen, the load of the official holidays, the notice and the holiday name in Cumpleaños. `13-daily-greeting` comes next; the business-day and coverage rules it needs are already in place. The stage stays `Partially defined`.
 
@@ -62,7 +64,7 @@ Stage 4 depends on Stage 3 for the email sending and the history it reuses.
 | 3 | 2. Templates and images | Defined | `06-templates`, `07-greeting-images` | `06`: `Implemented`; `07`: `Implemented` | — |
 | 4 | 3. Manual sending and settings | Defined | `08-birthdays-screen`, `09-manual-send` | `08`: `Implemented`; `09`: `Implemented` | Resend account (`09` only) |
 | 5 | 4. Summaries and history | Defined | [`10-summaries`](../specs/10-summaries.md), [`11-send-history`](../specs/11-send-history.md) | `10`: `Implemented`; `11`: `Approved`, implemented on its branch, awaiting review | — |
-| 6 | 6. Daily greeting and holidays | Partially defined | [`12-holidays`](../specs/12-holidays.md), `13-daily-greeting` | `12`: `Approved`, implemented on its branch, awaiting review; `13`: `Not started` | Recovery policy (`13` only) |
+| 6 | 6. Daily greeting and holidays | Partially defined | [`12-holidays`](../specs/12-holidays.md), `13-daily-greeting` | `12`: `Implemented`; `13`: `Not started` | Recovery policy (`13` only) |
 | 7 | 5. Spreadsheet import | To be detailed | `14-import` | Not started | Real Excel file |
 
 **Order note:** import goes last because it needs the real Excel file. If loading the existing clients is urgent, it can move right after Stage 1; nothing else depends on it.

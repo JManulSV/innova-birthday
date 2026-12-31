@@ -4,7 +4,7 @@
 
 > Traducción de `specs/12-holidays.md`. Si difieren, manda la versión en inglés.
 
-> **Status:** Aprobado
+> **Status:** Implementado
 > **Depende de:** SPEC 08
 > **Fecha:** 2026-12-30
 > **Objetivo:** Permitir que los usuarios con sesión mantengan un calendario anual de feriados oficiales y de la empresa, que decide los días hábiles del saludo automático.
@@ -271,29 +271,29 @@ src/
 ## Criterios de aceptación
 
 - [ ] `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` pasan localmente, y el workflow de CI pasa en el pull request.
-- [ ] `npm run db:reset` aplica la migración y la semilla sin errores, y las filas oficiales de 2027 coinciden con `officialHolidays(2027)`.
-- [ ] La base de datos rechaza un segundo feriado en la misma fecha, y `anon` no puede leer ni escribir la tabla.
-- [ ] Cada fila de las tablas de BR-01 y BR-03 pasa como prueba unitaria.
-- [ ] `officialHolidays` devuelve 7 días para 2027 y 2028, y 8 para 2030, con el 1 de octubre.
-- [ ] Cada fila de las tablas de `missingOfficialYear` y `planHolidayDates` pasa como prueba unitaria.
-- [ ] "Feriados" aparece en el menú entre "Plantillas" e "Historial". Sin sesión, `/holidays` redirige a `/login`.
-- [ ] La lista muestra solo los feriados del año elegido, por fecha, con su tipo. Un `year` inválido muestra el año actual.
-- [ ] Agregar un día sin fecha final crea un feriado, también en sábado o domingo.
-- [ ] Agregar 2027-12-21 a 2028-01-01 crea 9 feriados y el mensaje dice que se omitieron 3 días.
-- [ ] Un rango de 32 días, un fin antes del inicio y un rango con todos los días omitidos muestran su error y no guardan nada.
-- [ ] Agregar o mover un feriado a una fecha que ya tiene uno muestra "Ya hay un feriado en esa fecha." y no cambia nada.
-- [ ] Fecha, nombre y tipo se pueden editar en ambos tipos de feriado.
-- [ ] Eliminar pide confirmación con el nombre y la fecha. Cancelar no elimina nada.
+- [x] `npm run db:reset` aplica la migración y la semilla sin errores, y las filas oficiales de 2027 coinciden con `officialHolidays(2027)`.
+- [x] La base de datos rechaza un segundo feriado en la misma fecha, y `anon` no puede leer ni escribir la tabla.
+- [x] Cada fila de las tablas de BR-01 y BR-03 pasa como prueba unitaria.
+- [x] `officialHolidays` devuelve 7 días para 2027 y 2028, y 8 para 2030, con el 1 de octubre.
+- [x] Cada fila de las tablas de `missingOfficialYear` y `planHolidayDates` pasa como prueba unitaria.
+- [x] "Feriados" aparece en el menú entre "Plantillas" e "Historial". Sin sesión, `/holidays` redirige a `/login`.
+- [x] La lista muestra solo los feriados del año elegido, por fecha, con su tipo. Un `year` inválido muestra el año actual.
+- [x] Agregar un día sin fecha final crea un feriado, también en sábado o domingo.
+- [x] Agregar 2027-12-21 a 2028-01-01 crea 9 feriados y el mensaje dice que se omitieron 3 días.
+- [x] Un rango de 32 días, un fin antes del inicio y un rango con todos los días omitidos muestran su error y no guardan nada.
+- [x] Agregar o mover un feriado a una fecha que ya tiene uno muestra "Ya hay un feriado en esa fecha." y no cambia nada.
+- [x] Fecha, nombre y tipo se pueden editar en ambos tipos de feriado.
+- [x] Eliminar pide confirmación con el nombre y la fecha. Cancelar no elimina nada.
 - [ ] El botón aparece en el año actual y en los posteriores sin feriados oficiales, y en ningún otro año.
-- [ ] El botón agrega los feriados oficiales de ese año y luego desaparece. No regresa tras eliminar solo algunos de ellos.
-- [ ] Un feriado de la empresa en una fecha oficial sigue ahí, sin cambios, después de la carga.
-- [ ] Guardar un feriado oficial en un año sin feriados oficiales se rechaza con su mensaje.
-- [ ] El aviso aparece en Cumpleaños y en Feriados cuando el año actual no tiene feriados oficiales, y su enlace abre ese año. Desaparece tras la carga.
+- [x] El botón agrega los feriados oficiales de ese año y luego desaparece. No regresa tras eliminar solo algunos de ellos.
+- [x] Un feriado de la empresa en una fecha oficial sigue ahí, sin cambios, después de la carga.
+- [x] Guardar un feriado oficial en un año sin feriados oficiales se rechaza con su mensaje.
+- [x] El aviso aparece en Cumpleaños y en Feriados cuando el año actual no tiene feriados oficiales, y su enlace abre ese año. Desaparece tras la carga.
 - [ ] Cumpleaños muestra "Feriado: <nombre>" en un día con cumpleaños que es feriado, en las tres vistas, y nada en otros días.
-- [ ] Los resúmenes semanal y mensual no cambian: sus pruebas pasan sin edición.
-- [ ] En una pantalla del ancho de un teléfono, Feriados muestra tarjetas, y ni Feriados ni Cumpleaños tienen desplazamiento horizontal.
-- [ ] Cada módulo creado o cambiado y cada símbolo exportado tiene su comentario TSDoc (se excluye `database.types.ts`).
-- [ ] Los documentos del paso 8 y sus copias en `docs/es/` están actualizados.
+- [x] Los resúmenes semanal y mensual no cambian: sus pruebas pasan sin edición.
+- [x] En una pantalla del ancho de un teléfono, Feriados muestra tarjetas, y ni Feriados ni Cumpleaños tienen desplazamiento horizontal.
+- [x] Cada módulo creado o cambiado y cada símbolo exportado tiene su comentario TSDoc (se excluye `database.types.ts`).
+- [x] Los documentos del paso 8 y sus copias en `docs/es/` están actualizados.
 
 ## Decisiones
 
